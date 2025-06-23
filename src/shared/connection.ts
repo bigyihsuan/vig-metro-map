@@ -1,29 +1,32 @@
+import { Line } from "../metro/line";
+import { Station } from "../metro/station";
 import { Dir, Dirs, Turn } from "./dir";
 import { Pos } from "./pos";
 import { PathDirective } from "./svg";
 
 export class Connection {
     private constructor(
-        public pos: Pos = new Pos(0, 0),
-        public initialDir: Dir = Dirs.N,
-        public curves: Segment[] = [],
+        public start: Station,
+        public end: Station,
+        public line: Line,
+        public segments: Segment[] = [],
     ) {}
 
-    static pathBetween(start: Pos, end: Pos, initialDir?: Dir): Connection {
-        const c = new Connection(start);
-        // find the initial direction
-        c.initialDir = initialDir ?? Dirs.closestDirBetween(start, end);
+    // static createSegments(start: Station, end: Station, initialDir?: Dir): Segment[] {
+    //     // find the initial direction
+    //     const initialDir = Dirs.closestDirBetween(start, end);
 
-        // connections start with a straight and end with a straight, and has a single curve in between
+    //     // connections are always a straight, then a curve, then a straight
+    //     // straights may be length 0, to represent starting/ending on a curve
+    //     // the curve radius is at minimum 1; meaning if it's 0 it is skipped over
 
-        return c;
-    }
+    //     return [];
+    // }
 }
 
 type SegmentOpts = {
     startPos: Pos;
     startDir: Dir;
-    b: PathDirective;
 };
 
 type StraightOpts = { length: number } & SegmentOpts;
@@ -39,10 +42,10 @@ abstract class Segment {
     constructor(opts: SegmentOpts) {
         this.startPos = opts.startPos;
         this.startDir = opts.startDir;
-        this.b = opts.b;
+        this.b = new PathDirective();
     }
 
-    abstract directive(): string;
+    abstract directive(): PathDirective;
 }
 
 class Straight extends Segment {
@@ -52,17 +55,23 @@ class Straight extends Segment {
         this.length = opts.length;
     }
 
-    directive(): string {
-        const { x, y } = this.startPos.toReal();
-        this.b = this.b.moveTo(x, y);
+    public static empty(startPos: Pos, startDir: Dir): Straight {
+        return new Straight({
+            length: 0,
+            startPos, startDir,
+        });
+    }
+
+    directive(): PathDirective {
+        this.b.moveTo(...this.startPos.toReal().toPair());
         switch (this.startDir) {
             case Dirs.N:
             case Dirs.S: {
-                return this.b.verticalRelative(this.length).build();
+                return this.b.verticalRelative(this.length);
             }
             case Dirs.E:
             case Dirs.W: {
-                return this.b.horizontalRelative(this.length).build();
+                return this.b.horizontalRelative(this.length);
             }
             case Dirs.NE:
             case Dirs.SE:
@@ -70,7 +79,7 @@ class Straight extends Segment {
             case Dirs.NW: {
                 const dx = this.length * Math.cos(this.startDir.angleRad);
                 const dy = this.length * Math.sin(this.startDir.angleRad);
-                return this.b.lineToRelative(dx, dy).build();
+                return this.b.lineToRelative(dx, dy);
             }
         }
         throw new Error("unhandled dir");
@@ -89,7 +98,7 @@ abstract class Curve extends Segment {
 }
 
 class Curve45 extends Curve {
-    directive(): string {
+    directive(): PathDirective {
         const { x, y } = this.startPos.toReal();
         const endDir = this.startDir.rotate45(this.turn);
 
@@ -98,8 +107,7 @@ class Curve45 extends Curve {
 
         return this.b
             .moveTo(x, y)
-            .quadraticRelative(x, y, endX, endY)
-            .build();
+            .quadraticRelative(x, y, endX, endY);
     }
 }
 
@@ -107,16 +115,14 @@ class Curve90 extends Curve {
     turn: Turn = "clockwise";
     radius: number = 1;
 
-    directive(): string {
+    directive(): PathDirective {
         const { x, y } = this.startPos.toReal();
-        const endDir = this.startDir.rotate90(this.turn);
 
-        const endPos = this.startPos.clone().addDelta(this.radius, this.startDir).addDelta(this.radius, endDir);
-        const { x: endX, y: endY } = endPos.toReal();
+        const control = new Pos(1, 0).scale(this.radius);
+        const end = new Pos(1, 1).scale(this.radius);
 
         return this.b
             .moveTo(x, y)
-            .quadraticRelative(x, y, endX, endY)
-            .build();
+            .quadraticRelative(control.toReal().x, control.toReal().y, end.toReal().x, end.toReal().y);
     }
 }

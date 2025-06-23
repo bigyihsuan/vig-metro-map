@@ -15,14 +15,25 @@ function setup() {
 
     const first = new Station(metro, metro.stationsGroup, "first", new Pos(5, 5), Dirs.N);
     const second = new Station(metro, metro.stationsGroup, "second", new Pos(15, 10), Dirs.E);
-    const third = new Station(metro, metro.stationsGroup, "third", new Pos(10, 10), Dirs.E);
+
+    const third = new Station(metro, metro.stationsGroup, "third", new Pos(5, 20), Dirs.N);
+    const fourth = new Station(metro, metro.stationsGroup, "fourth", new Pos(17, 25), Dirs.NE);
 
     const stations = [first, second];
+    const stations2 = [third, fourth];
 
     const styles: BulletStyle[] = ["local", "diamond", "empty", "limited", "local", "empty", "empty", "local"];
     for (const [idx, style] of styles.entries()) {
         const c = new Char(String.fromCharCode("A".charCodeAt(0) + idx) + "trash");
         for (const station of stations) {
+            station.addBullet(new Bullet(station, c, style));
+        }
+    }
+
+    const foo: BulletStyle[] = ["local", "local", "local"];
+    for (const [idx, style] of foo.entries()) {
+        const c = new Char(String.fromCharCode("1".charCodeAt(0) + idx) + "trash");
+        for (const station of stations2) {
             station.addBullet(new Bullet(station, c, style));
         }
     }
@@ -37,8 +48,13 @@ function setup() {
     const h = new Line(metro, metro.linesGroup, "H", new Char("H"), Colors.purple, stations);
     const lines = [a, b, c, d, e, f, g, h];
 
-    metro.lines.push(...lines);
-    metro.stations.push(...stations);
+    const one = new Line(metro, metro.linesGroup, "1", new Char("1"), Colors.red, stations2);
+    const two = new Line(metro, metro.linesGroup, "2", new Char("2"), Colors.lime, stations2);
+    const three = new Line(metro, metro.linesGroup, "3", new Char("3"), Colors.blue, stations2);
+    const lines2 = [one, two, three];
+
+    metro.lines.push(...lines, ...lines2);
+    metro.stations.push(...stations, ...stations2);
 
     metro.draw();
     metro.init();
