@@ -48,8 +48,10 @@ export class Metro {
         this.zoomPx = initialWidth;
 
         this.svg = svg("svg", {
-            width: this.pixelWidth.toString(),
-            height: this.pixelHeight.toString(),
+            "width": this.pixelWidth.toString(),
+            "height": this.pixelHeight.toString(),
+            "xmlns": "http://www.w3.org/2000/svg",
+            "xmlns:xlink": "http://www.w3.org/1999/xlink",
         });
         this.svg.classList.add("metro-map");
 

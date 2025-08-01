@@ -2,7 +2,7 @@ import { Char } from "../interface/char.js";
 import { Arrays } from "../shared/array.js";
 import { Color, Colors } from "../shared/color.js";
 import { Connection } from "../shared/connection.js";
-import { CELL_WIDTH_PX, P, U } from "../shared/constant.js";
+import { P, U } from "../shared/constant.js";
 import { Dirs } from "../shared/dir.js";
 import { Pos } from "../shared/pos.js";
 import { PathDirective as Directive, svg, SvgOptions } from "../shared/svg.js";
@@ -65,8 +65,6 @@ export class Line {
                 const bulletIdx = first.getBulletIdx(this.bullet) + 1;
                 d.moveTo(...firstBullet.pos.toReal().toPair());
                 d.horizontalRelative(deltas.add(new Pos(-bulletIdx, 0)).toReal().x - deltas.toReal().y);
-                // TODO: curve
-                // 45 deg
                 const control = new Pos(bulletIdx, 0);
                 const end = new Pos(bulletIdx + 1, 1);
                 d.quadraticRelative(control.toReal().x, control.toReal().y, end.toReal().x, end.toReal().y);
@@ -77,10 +75,12 @@ export class Line {
             const line = svg("path", {
                 ...this.lineStyle,
                 d: d.build(),
+                id: `line-${this.name}`,
             }) as SVGPathElement;
             const padding = svg("path", {
                 ...this.paddingStyle,
                 d: d.build(),
+                id: `line-${this.name}-padding`,
             }) as SVGPathElement;
 
             this.parentSvg.appendChild(padding);

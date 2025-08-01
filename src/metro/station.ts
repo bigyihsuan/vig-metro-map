@@ -39,7 +39,9 @@ export class Station {
             if (group.length === 1 || !start || !end) {
                 continue;
             }
-            station.appendChild(Transfers.intraTransfer(start, end));
+            const transfer = Transfers.intraTransfer(start, end);
+            transfer.setAttribute("id", `transfer-intra-${this.name}-${start.c}-${end.c}`);
+            station.appendChild(transfer);
         }
 
         // draw line transfers between groups of bullets
@@ -49,12 +51,16 @@ export class Station {
             if (start === end) {
                 continue;
             }
-            station.appendChild(Transfers.lineTransfer(start, end));
+            const transfer = Transfers.lineTransfer(start, end);
+            transfer.setAttribute("id", `transfer-line-${this.name}-${start.c}-${end.c}`);
+            station.appendChild(transfer);
         }
 
         // draw bullets
         for (const bullet of this.bullets) {
-            station.appendChild(bullet.draw());
+            const b = bullet.draw();
+            b.setAttribute("id", `bullet-${this.name}-${bullet.c}`);
+            station.appendChild(b);
         }
 
         // draw label
@@ -89,6 +95,7 @@ export class Station {
             "font-color": Colors.black,
             "text-anchor": "end",
             "dominant-baseline": "central",
+            "id": `label-${this.name}`,
         }) as SVGTextElement;
         label.textContent = this.name;
         return label;

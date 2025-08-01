@@ -6,5 +6,5 @@ export const MIN_VISUAL_CELL_WIDTH_PX = 12;
 
 export const MIN_CELLS = 5; // minimum number of cells in a row to display on the canvas
 
-export const FONT = "Helvetica";
+export const FONT = "Helvetica Neue";
 export const BULLET_FONT_SIZE = U - 2 * P;
