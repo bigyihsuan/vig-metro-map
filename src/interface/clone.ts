@@ -1,3 +1,3 @@
-export default interface Copy<T> {
+export default interface Clone<T> {
     clone(): T;
 }

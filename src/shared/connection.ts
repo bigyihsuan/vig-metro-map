@@ -63,7 +63,7 @@ class Straight extends Segment {
     }
 
     directive(): PathDirective {
-        this.b.moveTo(...this.startPos.toReal().toPair());
+        this.b.moveTo(...this.startPos.asTup());
         switch (this.startDir) {
             case Dirs.N:
             case Dirs.S: {

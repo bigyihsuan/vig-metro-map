@@ -1,66 +1,57 @@
-import { Bullet, BulletStyle } from "./metro/bullet.js";
 import { Metro } from "./metro/metro.js";
 import { Pos } from "./shared/pos.js";
 import { Station } from "./metro/station.js";
 import { Dirs } from "./shared/dir.js";
 import { CELL_WIDTH_PX } from "./shared/constant.js";
-import { Char } from "./interface/char.js";
 import { Line } from "./metro/line.js";
+import { Char } from "./interface/char.js";
 import { Colors } from "./shared/color.js";
+import { Bullet } from "./metro/bullet.js";
 
 document.addEventListener("DOMContentLoaded", setup);
 
 function setup() {
     const metro = new Metro(CELL_WIDTH_PX / 2);
 
-    // const first = new Station(metro, metro.stationsGroup, "first", new Pos(5, 5), Dirs.N);
-    // const second = new Station(metro, metro.stationsGroup, "second", new Pos(15, 10), Dirs.E);
+    const center = new Pos(15, 15);
+    const centers = [
+        new Station(metro, metro.stationsGroup, Dirs.N.toString() + "c", center.add(Pos.from(Dirs.N.unitOffset).scale(2)), Dirs.N.rotate90("clockwise")),
+        new Station(metro, metro.stationsGroup, Dirs.E.toString() + "c", center.add(Pos.from(Dirs.E.unitOffset).scale(2)), Dirs.E.rotate90("clockwise")),
+        new Station(metro, metro.stationsGroup, Dirs.S.toString() + "c", center.add(Pos.from(Dirs.S.unitOffset).scale(2)), Dirs.S.rotate90("clockwise")),
+        new Station(metro, metro.stationsGroup, Dirs.W.toString() + "c", center.add(Pos.from(Dirs.W.unitOffset).scale(2)), Dirs.W.rotate90("clockwise")),
+    ];
+    centers.forEach((s, i) => {
+        s.addBullet(new Bullet(s, new Char((2 * i).toString())));
+        s.addBullet(new Bullet(s, new Char((2 * i + 1).toString())));
+    });
+    const ends = [
+        new Station(metro, metro.stationsGroup, Dirs.N.toString(), center.add(Pos.from(Dirs.N.unitOffset).scale(10)).offset(+5, 0), Dirs.N.opposite),
+        new Station(metro, metro.stationsGroup, Dirs.NE.toString(), center.add(Pos.from(Dirs.NE.unitOffset).scale(10)).offset(0, 0), Dirs.NE.opposite),
+        new Station(metro, metro.stationsGroup, Dirs.E.toString(), center.add(Pos.from(Dirs.E.unitOffset).scale(10)).offset(0, +5), Dirs.E.opposite),
+        new Station(metro, metro.stationsGroup, Dirs.SE.toString(), center.add(Pos.from(Dirs.SE.unitOffset).scale(10)).offset(0, 0), Dirs.SE.opposite),
+        new Station(metro, metro.stationsGroup, Dirs.S.toString(), center.add(Pos.from(Dirs.S.unitOffset).scale(10)).offset(-5, 0), Dirs.S.opposite),
+        new Station(metro, metro.stationsGroup, Dirs.SW.toString(), center.add(Pos.from(Dirs.SW.unitOffset).scale(10)).offset(0, 0), Dirs.SW.opposite),
+        new Station(metro, metro.stationsGroup, Dirs.W.toString(), center.add(Pos.from(Dirs.W.unitOffset).scale(10)).offset(0, -5), Dirs.W.opposite),
+        new Station(metro, metro.stationsGroup, Dirs.NW.toString(), center.add(Pos.from(Dirs.NW.unitOffset).scale(10)).offset(0, 0), Dirs.NW.opposite),
+    ];
+    ends.forEach((s, i) => {
+        s.addBullet(new Bullet(s, new Char((i).toString())));
+    });
+    metro.stations.push(...centers, ...ends);
 
-    const third = new Station(metro, metro.stationsGroup, "third", new Pos(3, 3), Dirs.N);
-    const fourth = new Station(metro, metro.stationsGroup, "fourth", new Pos(14, 8), Dirs.NE);
-
-    // const stations = [first, second];
-    const stations2 = [third, fourth];
-
-    // const styles: BulletStyle[] = ["local", "diamond", "empty", "limited", "local", "empty", "empty", "local"];
-    // for (const [idx, style] of styles.entries()) {
-    //     const c = new Char(String.fromCharCode("A".charCodeAt(0) + idx) + "trash");
-    //     for (const station of stations) {
-    //         station.addBullet(new Bullet(station, c, style));
-    //     }
-    // }
-
-    const foo: BulletStyle[] = ["local", "local", "local"];
-    for (const [idx, style] of foo.entries()) {
-        const c = new Char(String.fromCharCode("1".charCodeAt(0) + idx) + "trash");
-        for (const station of stations2) {
-            station.addBullet(new Bullet(station, c, style));
-        }
-    }
-
-    // const a = new Line(metro, metro.linesGroup, "A", new Char("A"), Colors.red, stations);
-    // const b = new Line(metro, metro.linesGroup, "B", new Char("B"), Colors.orange, stations);
-    // const c = new Line(metro, metro.linesGroup, "C", new Char("C"), Colors.yellow, stations);
-    // const d = new Line(metro, metro.linesGroup, "D", new Char("D"), Colors.lime, stations);
-    // const e = new Line(metro, metro.linesGroup, "E", new Char("E"), Colors.green, stations);
-    // const f = new Line(metro, metro.linesGroup, "F", new Char("F"), Colors.turquoise, stations);
-    // const g = new Line(metro, metro.linesGroup, "G", new Char("G"), Colors.blue, stations);
-    // const h = new Line(metro, metro.linesGroup, "H", new Char("H"), Colors.purple, stations);
-    // const lines = [a, b, c, d, e, f, g, h];
-
-    const one = new Line(metro, metro.linesGroup, "1", new Char("1"), Colors.red, stations2);
-    const two = new Line(metro, metro.linesGroup, "2", new Char("2"), Colors.lime, stations2);
-    const three = new Line(metro, metro.linesGroup, "3", new Char("3"), Colors.blue, stations2);
-    const lines2 = [one, two, three];
-
-    // metro.lines.push(...lines);
-    metro.lines.push(...lines2);
-    // metro.stations.push(...stations);
-    metro.stations.push(...stations2);
+    const lines = [
+        new Line(metro, metro.linesGroup, "0", new Char("0"), Colors.red, [centers.at(0)!, ends.at(0)!]),
+        new Line(metro, metro.linesGroup, "1", new Char("1"), Colors.orange, [centers.at(0)!, ends.at(1)!]),
+        new Line(metro, metro.linesGroup, "2", new Char("2"), Colors.yellow, [centers.at(1)!, ends.at(2)!]),
+        new Line(metro, metro.linesGroup, "3", new Char("3"), Colors.lime, [centers.at(1)!, ends.at(3)!]),
+        new Line(metro, metro.linesGroup, "4", new Char("4"), Colors.green, [centers.at(2)!, ends.at(4)!]),
+        new Line(metro, metro.linesGroup, "5", new Char("5"), Colors.turquoise, [centers.at(2)!, ends.at(5)!]),
+        new Line(metro, metro.linesGroup, "6", new Char("6"), Colors.blue, [centers.at(3)!, ends.at(6)!]),
+        new Line(metro, metro.linesGroup, "7", new Char("7"), Colors.purple, [centers.at(3)!, ends.at(7)!]),
+    ];
+    metro.lines.push(...lines);
 
     metro.draw();
     metro.init();
     metro.zoom(metro.scale);
-
-    // console.log(JSON.stringify(metro, null, 4));
 }
