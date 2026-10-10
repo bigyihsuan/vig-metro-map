@@ -14,7 +14,6 @@
     "react-dom": "^19.2.8"
   },
   "devDependencies": {
-    "@eslint/css": "^2.0.0",
     "@eslint/js": "^10.0.1",
     "@types/node": "^24.13.3",
     "@types/react": "^19.2.18",
