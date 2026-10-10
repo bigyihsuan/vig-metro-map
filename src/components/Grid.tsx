@@ -26,7 +26,9 @@ export default function Grid(): JSX.Element {
         offsetY: 0,
     });
     const dragRef = useRef<Drag | null>(null);
-    const redrawRef = useRef<() => void>(() => {});
+    const redrawRef = useRef<() => void>(() => {
+        /* empty */
+    });
 
     useEffect(() => {
         const canvas = canvasRef.current;
@@ -141,7 +143,9 @@ export default function Grid(): JSX.Element {
             resizeObserver.disconnect();
             window.removeEventListener("resize", resize);
             canvas.removeEventListener("wheel", handleWheel);
-            redrawRef.current = () => {};
+            redrawRef.current = () => {
+                /* empty */
+            };
         };
     }, []);
 
@@ -160,7 +164,7 @@ export default function Grid(): JSX.Element {
     const handlePointerMove = (event: PointerEvent<HTMLCanvasElement>) => {
         const drag = dragRef.current;
 
-        if (!drag || drag.pointerId !== event.pointerId) {
+        if (drag?.pointerId !== event.pointerId) {
             return;
         }
 
