@@ -1,18 +1,18 @@
 import { useEffect, useRef, type JSX, type PointerEvent } from "react";
 
-type Viewport = {
+interface Viewport {
     scale: number;
     offsetX: number;
     offsetY: number;
-};
+}
 
-type Drag = {
+interface Drag {
     pointerId: number;
     startX: number;
     startY: number;
     offsetX: number;
     offsetY: number;
-};
+}
 
 const BASE_GRID_SIZE = 40;
 const MIN_SCALE = 0.2;
@@ -43,10 +43,7 @@ export default function Grid(): JSX.Element {
         const draw = () => {
             const { scale, offsetX, offsetY } = viewportRef.current;
             const rawGridSize = BASE_GRID_SIZE * scale;
-            const gridMultiplier =
-                rawGridSize < 20
-                    ? 2 ** Math.ceil(Math.log2(20 / rawGridSize))
-                    : 1;
+            const gridMultiplier = rawGridSize < 20 ? 2 ** Math.ceil(Math.log2(20 / rawGridSize)) : 1;
             const gridSize = rawGridSize * gridMultiplier;
             const originX = width / 2 + offsetX;
             const originY = height / 2 + offsetY;
@@ -59,11 +56,7 @@ export default function Grid(): JSX.Element {
             context.beginPath();
             context.strokeStyle = "#e8edf2";
 
-            for (
-                let column = firstColumn;
-                originX + column * gridSize <= width;
-                column += 1
-            ) {
+            for (let column = firstColumn; originX + column * gridSize <= width; column += 1) {
                 if (column % 5 !== 0) {
                     const x = originX + column * gridSize;
                     context.moveTo(x, 0);
@@ -71,11 +64,7 @@ export default function Grid(): JSX.Element {
                 }
             }
 
-            for (
-                let row = firstRow;
-                originY + row * gridSize <= height;
-                row += 1
-            ) {
+            for (let row = firstRow; originY + row * gridSize <= height; row += 1) {
                 if (row % 5 !== 0) {
                     const y = originY + row * gridSize;
                     context.moveTo(0, y);
@@ -87,11 +76,7 @@ export default function Grid(): JSX.Element {
             context.beginPath();
             context.strokeStyle = "#d5dde6";
 
-            for (
-                let column = firstColumn;
-                originX + column * gridSize <= width;
-                column += 1
-            ) {
+            for (let column = firstColumn; originX + column * gridSize <= width; column += 1) {
                 if (column % 5 === 0) {
                     const x = originX + column * gridSize;
                     context.moveTo(x, 0);
@@ -99,11 +84,7 @@ export default function Grid(): JSX.Element {
                 }
             }
 
-            for (
-                let row = firstRow;
-                originY + row * gridSize <= height;
-                row += 1
-            ) {
+            for (let row = firstRow; originY + row * gridSize <= height; row += 1) {
                 if (row % 5 === 0) {
                     const y = originY + row * gridSize;
                     context.moveTo(0, y);
@@ -141,14 +122,8 @@ export default function Grid(): JSX.Element {
 
             viewportRef.current = {
                 scale: nextScale,
-                offsetX:
-                    pointerX -
-                    bounds.width / 2 -
-                    (pointerX - bounds.width / 2 - viewport.offsetX) * zoomRatio,
-                offsetY:
-                    pointerY -
-                    bounds.height / 2 -
-                    (pointerY - bounds.height / 2 - viewport.offsetY) * zoomRatio,
+                offsetX: pointerX - bounds.width / 2 - (pointerX - bounds.width / 2 - viewport.offsetX) * zoomRatio,
+                offsetY: pointerY - bounds.height / 2 - (pointerY - bounds.height / 2 - viewport.offsetY) * zoomRatio,
             };
 
             draw();
@@ -189,10 +164,8 @@ export default function Grid(): JSX.Element {
             return;
         }
 
-        viewportRef.current.offsetX =
-            drag.offsetX + event.clientX - drag.startX;
-        viewportRef.current.offsetY =
-            drag.offsetY + event.clientY - drag.startY;
+        viewportRef.current.offsetX = drag.offsetX + event.clientX - drag.startX;
+        viewportRef.current.offsetY = drag.offsetY + event.clientY - drag.startY;
         redrawRef.current();
     };
 
