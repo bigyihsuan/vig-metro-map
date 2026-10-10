@@ -28,6 +28,8 @@ This project is to be a metro map maker that *specifically* does NYC Subway 2025
 
 ![g-90degturn](img/specimens/g-90degturn.png)
 
+![q-bus-replacement](img/specimens/q-bus-replacement.png)
+
 ## Sources
 
 - Grid code from <https://www.sandromaglione.com/articles/infinite-canvas-html-with-zoom-and-pan> and <https://github.com/SandroMaglione/infinite-html-canvas>
