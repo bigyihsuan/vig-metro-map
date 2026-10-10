@@ -1,4 +1,4 @@
-import { Bullet } from "./bullet.js";
+import { Bullet, BulletStyle } from "./bullet.js";
 import { FONT, U } from "../shared/constant.js";
 import { Dir, Dirs } from "../shared/dir.js";
 import { Metro } from "./metro.js";
@@ -8,6 +8,7 @@ import { Colors } from "../shared/color.js";
 import { Arrays } from "../shared/array.js";
 import { Transfers } from "./transfer.js";
 import { Char } from "../interface/char.js";
+import { Line } from "./line.js";
 
 export class Station {
     constructor(
@@ -16,7 +17,10 @@ export class Station {
         public name: string = "",
         public root: Pos = new Pos(0, 0), // the location of the root of this station.
         public dir: Dir = Dirs.S, // the direction that bullets will be added to this station from the root.
-        public bullets: Bullet[] = [], // the ordered list of bullets, starting from the root.
+        public lines: { line: Line; bulletStyle: BulletStyle }[] = [], // the ordered list of lines that service this station
+
+        private _bullets: Bullet[] | null = [],
+        private _adjacentBullets: Bullet[][] | null = null,
     ) { }
 
     toJSON() {
@@ -24,7 +28,7 @@ export class Station {
             name: this.name,
             root: this.root,
             dir: this.dir,
-            bullets: this.bullets,
+            lines: this.lines,
         };
     }
 
@@ -70,13 +74,24 @@ export class Station {
         this.parentSvg.appendChild(station);
     }
 
+    get bullets(): Bullet[] {
+        if (this._bullets === null) {
+            this._bullets = [];
+            this.lines.forEach((pair) => {
+                const bullet = new Bullet(this, pair.line.letter, pair.bulletStyle);
+                this.addBullet(bullet, this.dir);
+            });
+        }
+        return this._bullets;
+    }
+
     addBullet(bullet: Bullet, direction: Dir = this.dir) {
-        if (this.bullets.length === 0) {
+        if (this._bullets === null) {
             bullet.pos = this.root.clone();
         } else {
             bullet.pos = this.lastBulletLocation.addDelta(1, direction);
         }
-        this.bullets.push(bullet);
+        this._bullets!.push(bullet);
     }
 
     private get lastBulletLocation(): Pos {
@@ -102,6 +117,9 @@ export class Station {
     }
 
     get adjacentBullets(): Bullet[][] {
+        if (this._adjacentBullets !== null) {
+            return this._adjacentBullets;
+        }
         const groups: Bullet[][] = [];
         let group: Bullet[] = [];
         for (let i = 0; i < this.bullets.length; i++) {
@@ -119,7 +137,8 @@ export class Station {
         if (group.length !== 0) {
             groups.push(group);
         }
-        return groups;
+        this._adjacentBullets = groups;
+        return this._adjacentBullets;
     }
 
     get emptyBulletIndexes(): number[] {

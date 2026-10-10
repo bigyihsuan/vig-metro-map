@@ -19,16 +19,15 @@ export class Line {
         public metro: Metro,
         public parentSvg: SVGElement,
         public name: string,
-        public bullet: Char = new Char(name),
         public color: Color = Color.random(),
-        public stations: Station[] = [],
-        public conns: Connection[] = [],
+        public connections: Connection[] = [],
+        public letter: Char = new Char(name),
     ) { }
 
     draw() {
-        for (const { first, second } of Arrays.successivePairs(this.stations)) {
-            const firstBullet = first.getBullet(this.bullet)!;
-            const secondBullet = second.getBullet(this.bullet)!;
+        for (const connection of this.connections) {
+            const firstBullet = connection.start.getBullet(this.letter)!;
+            const secondBullet = connection.end.getBullet(this.letter)!;
 
             const d = new Directive();
             d.moveTo(...firstBullet.pos.toReal().asTup());
@@ -66,13 +65,6 @@ export class Line {
         }
     }
 
-    addStation(station: Station) {
-        if (!station.hasBullet(this.bullet)) {
-            throw Error(`station ${station.name} does not have bullet ${this.bullet}`);
-        }
-        this.stations.push(station);
-    }
-
     get lineStyle(): SvgOptions {
         return {
             "stroke": this.color,
@@ -96,9 +88,9 @@ export class Line {
     toJSON() {
         return {
             name: this.name,
-            bullet: this.bullet,
+            letter: this.letter,
             color: this.color,
-            stations: this.stations.map((s) => s.name),
+            connections: this.connections,
         };
     }
 }

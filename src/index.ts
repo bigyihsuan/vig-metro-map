@@ -7,6 +7,7 @@ import { Line } from "./metro/line.js";
 import { Char } from "./interface/char.js";
 import { Colors } from "./shared/color.js";
 import { Bullet } from "./metro/bullet.js";
+import { Connection, Curve90 } from "./shared/connection.js";
 
 document.addEventListener("DOMContentLoaded", setup);
 
@@ -40,14 +41,14 @@ function setup() {
     metro.stations.push(...centers, ...ends);
 
     const lines = [
-        new Line(metro, metro.linesGroup, "0", new Char("0"), Colors.red, [centers.at(0)!, ends.at(0)!]),
-        new Line(metro, metro.linesGroup, "1", new Char("1"), Colors.orange, [centers.at(0)!, ends.at(1)!]),
-        new Line(metro, metro.linesGroup, "2", new Char("2"), Colors.yellow, [centers.at(1)!, ends.at(2)!]),
-        new Line(metro, metro.linesGroup, "3", new Char("3"), Colors.lime, [centers.at(1)!, ends.at(3)!]),
-        new Line(metro, metro.linesGroup, "4", new Char("4"), Colors.green, [centers.at(2)!, ends.at(4)!]),
-        new Line(metro, metro.linesGroup, "5", new Char("5"), Colors.turquoise, [centers.at(2)!, ends.at(5)!]),
-        new Line(metro, metro.linesGroup, "6", new Char("6"), Colors.blue, [centers.at(3)!, ends.at(6)!]),
-        new Line(metro, metro.linesGroup, "7", new Char("7"), Colors.purple, [centers.at(3)!, ends.at(7)!]),
+        new Line(metro, metro.linesGroup, "0", Colors.red, [new Connection(centers.at(0)!, ends.at(0)!, [new Curve90({ turn: "clockwise", radius: 5, startPos: centers.at(0)!.getBullet(new Char("0"))!.pos, startDir: centers.at(0)!.dir })])]),
+        new Line(metro, metro.linesGroup, "1", Colors.orange, [new Connection(centers.at(0)!, ends.at(1)!, [new Curve90({ turn: "clockwise", radius: 5, startPos: centers.at(0)!.getBullet(new Char("1"))!.pos, startDir: centers.at(0)!.dir })])]),
+        new Line(metro, metro.linesGroup, "2", Colors.yellow, [new Connection(centers.at(1)!, ends.at(2)!, [new Curve90({ turn: "clockwise", radius: 5, startPos: centers.at(1)!.getBullet(new Char("2"))!.pos, startDir: centers.at(1)!.dir })])]),
+        new Line(metro, metro.linesGroup, "3", Colors.lime, [new Connection(centers.at(1)!, ends.at(3)!, [new Curve90({ turn: "clockwise", radius: 5, startPos: centers.at(1)!.getBullet(new Char("3"))!.pos, startDir: centers.at(1)!.dir })])]),
+        new Line(metro, metro.linesGroup, "4", Colors.green, [new Connection(centers.at(2)!, ends.at(4)!, [new Curve90({ turn: "clockwise", radius: 5, startPos: centers.at(2)!.getBullet(new Char("4"))!.pos, startDir: centers.at(2)!.dir })])]),
+        new Line(metro, metro.linesGroup, "5", Colors.turquoise, [new Connection(centers.at(2)!, ends.at(5)!, [new Curve90({ turn: "clockwise", radius: 5, startPos: centers.at(2)!.getBullet(new Char("5"))!.pos, startDir: centers.at(2)!.dir })])]),
+        new Line(metro, metro.linesGroup, "6", Colors.blue, [new Connection(centers.at(3)!, ends.at(6)!, [new Curve90({ turn: "clockwise", radius: 5, startPos: centers.at(3)!.getBullet(new Char("6"))!.pos, startDir: centers.at(3)!.dir })])]),
+        new Line(metro, metro.linesGroup, "7", Colors.purple, [new Connection(centers.at(3)!, ends.at(7)!, [new Curve90({ turn: "clockwise", radius: 5, startPos: centers.at(3)!.getBullet(new Char("7"))!.pos, startDir: centers.at(3)!.dir })])]),
     ];
     metro.lines.push(...lines);
 

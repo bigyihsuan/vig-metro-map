@@ -1,14 +1,12 @@
-import { Line } from "../metro/line";
 import { Station } from "../metro/station";
 import { Dir, Dirs, Turn } from "./dir";
 import { Pos } from "./pos";
 import { PathDirective } from "./svg";
 
 export class Connection {
-    private constructor(
+    constructor(
         public start: Station,
         public end: Station,
-        public line: Line,
         public segments: Segment[] = [],
     ) {}
 
@@ -29,8 +27,8 @@ type SegmentOpts = {
     startDir: Dir;
 };
 
-type StraightOpts = { length: number } & SegmentOpts;
-type CurveOpts = {
+export type StraightOpts = { length: number } & SegmentOpts;
+export type CurveOpts = {
     turn: "clockwise" | "counterclockwise";
     radius: number;
 } & SegmentOpts;
@@ -48,7 +46,7 @@ abstract class Segment {
     abstract directive(): PathDirective;
 }
 
-class Straight extends Segment {
+export class Straight extends Segment {
     length: number;
     constructor(opts: StraightOpts) {
         super(opts);
@@ -97,7 +95,7 @@ abstract class Curve extends Segment {
     };
 }
 
-class Curve45 extends Curve {
+export class Curve45 extends Curve {
     directive(): PathDirective {
         const { x, y } = this.startPos.toReal();
         const endDir = this.startDir.rotate45(this.turn);
@@ -111,7 +109,7 @@ class Curve45 extends Curve {
     }
 }
 
-class Curve90 extends Curve {
+export class Curve90 extends Curve {
     turn: Turn = "clockwise";
     radius: number = 1;
 
