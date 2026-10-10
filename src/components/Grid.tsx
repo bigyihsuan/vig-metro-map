@@ -213,10 +213,11 @@ export default function Grid(): JSX.Element {
             style={{
                 position: "fixed",
                 inset: 0,
+                zIndex: 0,
                 display: "block",
                 width: "100vw",
                 height: "100vh",
-                background: "#ffffff",
+                background: "transparent",
                 cursor: "grab",
                 touchAction: "none",
             }}
