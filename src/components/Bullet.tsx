@@ -1,5 +1,6 @@
 import type { JSX } from "react/jsx-runtime";
 import { useViewport } from "./ViewportContext";
+import { UNIT_PX } from "../constants";
 
 export default function Bullet(): JSX.Element {
     const { scale, offsetX, offsetY } = useViewport();
@@ -10,8 +11,8 @@ export default function Bullet(): JSX.Element {
                 position: "fixed",
                 left: `calc(50% + ${offsetX}px)`,
                 top: `calc(50% + ${offsetY}px)`,
-                width: 40 * scale,
-                height: 40 * scale,
+                width: UNIT_PX * scale,
+                height: UNIT_PX * scale,
                 transform: "translate(-50%, -50%)",
                 zIndex: 1,
                 pointerEvents: "none",
