@@ -3,3 +3,11 @@
     font-weight: 700;
     fill: white;
 }
+
+.bullet-letter-black {
+    fill: white;
+}
+
+.bullet-letter-white {
+    fill: black;
+}
