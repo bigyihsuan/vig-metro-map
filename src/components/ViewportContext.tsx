@@ -51,8 +51,6 @@ export function ViewportProvider({ children }: { children: ReactNode }): JSX.Ele
     const dragRef = useRef<Drag | null>(null);
 
     const handleWheel = (event: WheelEvent<HTMLDivElement>) => {
-        event.preventDefault();
-
         const bounds = event.currentTarget.getBoundingClientRect();
         const pointerX = event.clientX - bounds.left;
         const pointerY = event.clientY - bounds.top;
