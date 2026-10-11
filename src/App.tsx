@@ -20,7 +20,13 @@ export default function App(): JSX.Element {
                     overflow: "visible",
                 }}
             >
-                <Bullet coordinate={{ x: 0, y: 0 }} />
+                <Bullet coordinate={{ x: 0, y: 0 }} letter={"A"} />
+                <Bullet coordinate={{ x: -1, y: -1 }} letter={"B"} />
+                <Bullet coordinate={{ x: -0, y: -1 }} letter={"C"} />
+                <Bullet coordinate={{ x: -1, y: 0 }} letter={"D"} />
+                <Bullet coordinate={{ x: 1, y: 0 }} letter={"Á"} />
+                <Bullet coordinate={{ x: 0, y: 1 }} letter={"🏳️‍⚧️"} />
+                <Bullet coordinate={{ x: 1, y: 1 }} letter={"\u1E9B\u0323"} />
             </svg>
         </ViewportProvider>
     );
