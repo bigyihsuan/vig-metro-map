@@ -1,7 +1,9 @@
 import { useCallback, useEffect, useRef, type JSX } from "react";
 import { useViewport } from "./ViewportContext";
 
-const BASE_GRID_SIZE_PX = 40;
+const UNIT_PX = 48;
+const PADDING_PX = UNIT_PX / 8;
+const CELL_SIZE_PX = UNIT_PX + PADDING_PX;
 
 export default function Grid(): JSX.Element {
     const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -17,9 +19,7 @@ export default function Grid(): JSX.Element {
 
         const width = canvas.clientWidth;
         const height = canvas.clientHeight;
-        const rawGridSizePx = BASE_GRID_SIZE_PX * viewport.scale;
-        const gridMultiplier = rawGridSizePx < 20 ? 2 ** Math.ceil(Math.log2(20 / rawGridSizePx)) : 1;
-        const gridSize = rawGridSizePx * gridMultiplier;
+        const gridSize = CELL_SIZE_PX * viewport.scale;
         const originX = width / 2 + viewport.offsetX;
         const originY = height / 2 + viewport.offsetY;
         const firstColumn = Math.ceil(-originX / gridSize);
