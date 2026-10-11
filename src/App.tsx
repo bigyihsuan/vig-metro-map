@@ -8,9 +8,20 @@ export default function App(): JSX.Element {
     return (
         <ViewportProvider>
             <Grid />
-            <div style={{ position: "relative", zIndex: 1, pointerEvents: "none" }}>
+            <svg
+                aria-hidden="true"
+                style={{
+                    position: "fixed",
+                    inset: 0,
+                    width: "100vw",
+                    height: "100vh",
+                    zIndex: 1,
+                    pointerEvents: "none",
+                    overflow: "visible",
+                }}
+            >
                 <Bullet coordinate={{ x: 0, y: 0 }} />
-            </div>
+            </svg>
         </ViewportProvider>
     );
 }

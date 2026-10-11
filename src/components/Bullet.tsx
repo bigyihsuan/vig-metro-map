@@ -11,21 +11,14 @@ export default function Bullet({ coordinate }: BulletProps): JSX.Element {
     const position = useGridPosition(coordinate);
 
     return (
-        <svg
+        <g
             style={{
-                position: "fixed",
-                left: `calc(50% + ${position.x}px)`,
-                top: `calc(50% + ${position.y}px)`,
-                width: UNIT_PX * scale,
-                height: UNIT_PX * scale,
-                transform: "translate(-50%, -50%)",
-                zIndex: 1,
-                pointerEvents: "none",
+                transform: `translate(calc(50vw + ${position.x}px), calc(50vh + ${position.y}px)) scale(${scale})`,
+                transformBox: "view-box",
+                transformOrigin: "0 0",
             }}
-            viewBox="0 0 100 100"
-            aria-hidden="true"
         >
-            <circle cx="50" cy="50" r="50" />
-        </svg>
+            <circle cx="0" cy="0" r={UNIT_PX / 2} />
+        </g>
     );
 }
