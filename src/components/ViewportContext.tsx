@@ -8,6 +8,7 @@ import {
     type ReactNode,
     type WheelEvent,
 } from "react";
+import { MAX_SCALE, MIN_SCALE } from "../constants";
 
 export interface Viewport {
     scale: number;
@@ -28,8 +29,6 @@ interface ViewportContextValue {
 }
 
 const ViewportContext = createContext<ViewportContextValue | null>(null);
-const MIN_SCALE = 0.2;
-const MAX_SCALE = 8;
 
 export function ViewportProvider({ children }: { children: ReactNode }): JSX.Element {
     const [viewport, setViewport] = useState<Viewport>({

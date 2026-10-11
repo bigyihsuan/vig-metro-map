@@ -1,9 +1,6 @@
 import { useCallback, useEffect, useRef, type JSX } from "react";
 import { useViewport } from "./ViewportContext";
-
-const UNIT_PX = 48;
-const PADDING_PX = UNIT_PX / 8;
-const CELL_SIZE_PX = UNIT_PX + PADDING_PX;
+import { CELL_SIZE_PX } from "../constants";
 
 export default function Grid(): JSX.Element {
     const canvasRef = useRef<HTMLCanvasElement>(null);
