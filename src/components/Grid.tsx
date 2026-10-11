@@ -17,8 +17,8 @@ export default function Grid(): JSX.Element {
         const width = canvas.clientWidth;
         const height = canvas.clientHeight;
         const gridSize = CELL_SIZE_PX * viewport.scale;
-        const originX = width / 2 + viewport.offsetX;
-        const originY = height / 2 + viewport.offsetY;
+        const originX = width / 2 + viewport.offsetX + gridSize / 2;
+        const originY = height / 2 + viewport.offsetY + gridSize / 2;
         const firstColumn = Math.ceil(-originX / gridSize);
         const firstRow = Math.ceil(-originY / gridSize);
 
@@ -29,7 +29,7 @@ export default function Grid(): JSX.Element {
         context.strokeStyle = "#e8edf2";
 
         for (let column = firstColumn; originX + column * gridSize <= width; column += 1) {
-            if (column % 5 !== 0) {
+            if ((column + 3) % 5 !== 0) {
                 const x = originX + column * gridSize;
                 context.moveTo(x, 0);
                 context.lineTo(x, height);
@@ -37,7 +37,7 @@ export default function Grid(): JSX.Element {
         }
 
         for (let row = firstRow; originY + row * gridSize <= height; row += 1) {
-            if (row % 5 !== 0) {
+            if ((row + 3) % 5 !== 0) {
                 const y = originY + row * gridSize;
                 context.moveTo(0, y);
                 context.lineTo(width, y);
@@ -49,7 +49,7 @@ export default function Grid(): JSX.Element {
         context.strokeStyle = "#d5dde6";
 
         for (let column = firstColumn; originX + column * gridSize <= width; column += 1) {
-            if (column % 5 === 0) {
+            if ((column + 3) % 5 === 0) {
                 const x = originX + column * gridSize;
                 context.moveTo(x, 0);
                 context.lineTo(x, height);
@@ -57,7 +57,7 @@ export default function Grid(): JSX.Element {
         }
 
         for (let row = firstRow; originY + row * gridSize <= height; row += 1) {
-            if (row % 5 === 0) {
+            if ((row + 3) % 5 === 0) {
                 const y = originY + row * gridSize;
                 context.moveTo(0, y);
                 context.lineTo(width, y);

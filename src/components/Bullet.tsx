@@ -1,16 +1,21 @@
 import type { JSX } from "react/jsx-runtime";
-import { useViewport } from "./ViewportContext";
+import { useGridPosition, useViewport, type GridCoordinate } from "./ViewportContext";
 import { UNIT_PX } from "../constants";
 
-export default function Bullet(): JSX.Element {
-    const { scale, offsetX, offsetY } = useViewport();
+interface BulletProps {
+    coordinate: GridCoordinate;
+}
+
+export default function Bullet({ coordinate }: BulletProps): JSX.Element {
+    const { scale } = useViewport();
+    const position = useGridPosition(coordinate);
 
     return (
         <svg
             style={{
                 position: "fixed",
-                left: `calc(50% + ${offsetX}px)`,
-                top: `calc(50% + ${offsetY}px)`,
+                left: `calc(50% + ${position.x}px)`,
+                top: `calc(50% + ${position.y}px)`,
                 width: UNIT_PX * scale,
                 height: UNIT_PX * scale,
                 transform: "translate(-50%, -50%)",

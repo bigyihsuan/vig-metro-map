@@ -8,12 +8,22 @@ import {
     type ReactNode,
     type WheelEvent,
 } from "react";
-import { MAX_SCALE, MIN_SCALE } from "../constants";
+import { CELL_SIZE_PX, MAX_SCALE, MIN_SCALE } from "../constants";
 
 export interface Viewport {
     scale: number;
     offsetX: number;
     offsetY: number;
+}
+
+export interface GridCoordinate {
+    x: number;
+    y: number;
+}
+
+export interface ViewportPosition {
+    x: number;
+    y: number;
 }
 
 interface Drag {
@@ -26,6 +36,7 @@ interface Drag {
 
 interface ViewportContextValue {
     viewport: Viewport;
+    toViewportPosition: (coordinate: GridCoordinate) => ViewportPosition;
 }
 
 const ViewportContext = createContext<ViewportContextValue | null>(null);
@@ -97,7 +108,23 @@ export function ViewportProvider({ children }: { children: ReactNode }): JSX.Ele
     };
 
     return (
-        <ViewportContext.Provider value={{ viewport }}>
+        <ViewportContext.Provider
+            value={{
+                viewport,
+                toViewportPosition: (coordinate) => {
+                    if (!Number.isInteger(coordinate.x) || !Number.isInteger(coordinate.y)) {
+                        throw new RangeError("Grid coordinates must be integers.");
+                    }
+
+                    const cellSize = CELL_SIZE_PX * viewport.scale;
+
+                    return {
+                        x: viewport.offsetX + coordinate.x * cellSize,
+                        y: viewport.offsetY + coordinate.y * cellSize,
+                    };
+                },
+            }}
+        >
             <div
                 onWheel={handleWheel}
                 onPointerDown={handlePointerDown}
@@ -129,4 +156,18 @@ export function useViewport(): Viewport {
     }
 
     return context.viewport;
+}
+
+/**
+ * Converts an integer grid coordinate into an offset from the viewport center.
+ */
+// eslint-disable-next-line react-refresh/only-export-components
+export function useGridPosition(coordinate: GridCoordinate): ViewportPosition {
+    const context = useContext(ViewportContext);
+
+    if (!context) {
+        throw new Error("useGridPosition must be used within a ViewportProvider.");
+    }
+
+    return context.toViewportPosition(coordinate);
 }

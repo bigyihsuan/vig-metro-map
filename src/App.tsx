@@ -9,7 +9,7 @@ export default function App(): JSX.Element {
         <ViewportProvider>
             <Grid />
             <div style={{ position: "relative", zIndex: 1, pointerEvents: "none" }}>
-                <Bullet />
+                <Bullet coordinate={{ x: 0, y: 0 }} />
             </div>
         </ViewportProvider>
     );
