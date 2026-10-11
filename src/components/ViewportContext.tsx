@@ -118,6 +118,9 @@ export function ViewportProvider({ children }: { children: ReactNode }): JSX.Ele
     );
 }
 
+/**
+ * `useViewport` allows components to pan and zoom with all other components.
+ */
 // eslint-disable-next-line react-refresh/only-export-components
 export function useViewport(): Viewport {
     const context = useContext(ViewportContext);
