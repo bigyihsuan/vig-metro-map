@@ -1,43 +1,79 @@
 import type { JSX } from "react/jsx-runtime";
 import { useGridPosition, useViewport, type GridCoordinate } from "../ViewportContext";
-import { CELL_SIZE_PX, PADDING_PX, UNIT_PX } from "../../constants";
-import { toRune, type Rune } from "../../util/rune";
+import { CELL_SIZE_PX, LINE_WIDTH, PADDING_PX } from "../../constants";
+import { toRune } from "../../util/rune";
 import "./Bullet.css";
 import clsx from "clsx";
 import { Color, NYCT } from "../../colors";
 
+// type BulletType = "regular" | "express" | "limited";
 type BulletColor = "black" | "white" | "gray";
 type BulletShape = "circle" | "diamond";
 
-interface BulletProps {
+export interface BulletProps {
     coordinate: GridCoordinate;
-    letter: Rune<string>;
-    color: BulletColor;
-    shape: BulletShape;
+    letter: string;
+    color?: BulletColor;
+    shape?: BulletShape;
+}
+
+function fillColor(color?: BulletColor): string {
+    switch (color) {
+        case "black":
+            return Color.BLACK;
+        case "white":
+            return Color.WHITE;
+        case "gray":
+            return NYCT.LIGHT_GRAY;
+        default:
+            return Color.BLACK;
+    }
+}
+
+function strokeColor(color?: BulletColor): string {
+    switch (color) {
+        case "black":
+            return "none";
+        case "gray":
+        case "white":
+            return Color.BLACK;
+        default:
+            return "none";
+    }
+}
+
+function baseShape(shape?: BulletShape, color?: BulletColor): JSX.Element {
+    const radius = LINE_WIDTH / 2;
+    const sideLength = CELL_SIZE_PX / Math.SQRT2;
+
+    const fill = fillColor(color);
+    const stroke = strokeColor(color);
+    const strokeWidth = PADDING_PX / 2;
+    const shapeStyle: React.CSSProperties = { fill, stroke, strokeWidth };
+
+    switch (shape) {
+        case "circle":
+        default:
+            return <circle cx={0} cy={0} r={radius} style={shapeStyle} />;
+        case "diamond":
+            return (
+                <rect
+                    x={(-CELL_SIZE_PX * Math.SQRT1_2) / 2}
+                    y={(-CELL_SIZE_PX * Math.SQRT1_2) / 2}
+                    width={sideLength}
+                    height={sideLength}
+                    transform={`rotate(45)`}
+                    style={shapeStyle}
+                />
+            );
+    }
 }
 
 export default function Bullet({ coordinate, letter, color, shape }: BulletProps): JSX.Element {
     const { scale } = useViewport();
     const position = useGridPosition(coordinate);
-
-    const fill = color === "white" ? Color.WHITE : color === "gray" ? NYCT.LIGHT_GRAY : Color.BLACK;
-    const radius = UNIT_PX / 2 + PADDING_PX / 4;
-    const stroke = color === "white" || color === "gray" ? Color.BLACK : Color.WHITE;
-    const strokeWidth = PADDING_PX / 2;
-    const sideLength = CELL_SIZE_PX / Math.SQRT2;
-    const baseShape =
-        shape === "circle" ? (
-            <circle cx={0} cy={0} r={radius} style={{ fill, stroke, strokeWidth }} />
-        ) : (
-            <rect
-                x={(-CELL_SIZE_PX * Math.SQRT1_2) / 2}
-                y={(-CELL_SIZE_PX * Math.SQRT1_2) / 2}
-                width={sideLength}
-                height={sideLength}
-                transform={`rotate(45)`}
-                style={{ fill, stroke, strokeWidth }}
-            />
-        );
+    const bulletShape = baseShape(shape, color);
+    const fontSize = CELL_SIZE_PX / 1.4;
 
     return (
         <g
@@ -47,13 +83,14 @@ export default function Bullet({ coordinate, letter, color, shape }: BulletProps
                 transformOrigin: "0 0",
             }}
         >
-            {baseShape}
+            {bulletShape}
             <text
                 x={0}
                 y={0}
                 textAnchor="middle"
+                dominantBaseline="central"
                 alignmentBaseline="central"
-                fontSize={UNIT_PX / 1.25}
+                fontSize={fontSize}
                 className={clsx("bullet-letter", `bullet-letter-${color}`)}
             >
                 {toRune(letter)}
