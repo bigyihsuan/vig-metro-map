@@ -1,18 +1,14 @@
 import type { JSX } from "react/jsx-runtime";
 import { pairwise } from "../../util/array";
-import type { BulletProps } from "../Bullet/Bullet";
+import type { BulletProps } from "../bullets/Bullet";
 import { CELL_SIZE_PX } from "../../constants";
 import { useViewport } from "../ViewportContext";
+import type { TransferProps } from "./TransferProps";
 
-interface BulletGroupProps {
-    children: JSX.Element[];
-}
-
-export default function BulletGroup({ children }: BulletGroupProps): JSX.Element {
+export default function TrunkTransfer({ children }: TransferProps): JSX.Element {
     const { scale, offsetX, offsetY } = useViewport();
-    const bulletPairs = pairwise(
-        children.map((child) => (child.props as BulletProps).coordinate).toSorted((a, b) => a.x - b.x || a.y - b.y),
-    );
+    const childProps = children.map((child) => child.props as BulletProps);
+    const bulletPairs = pairwise(childProps.map((c) => c.coordinate).toSorted((a, b) => a.x - b.x || a.y - b.y));
     const transferLines = bulletPairs.map(([a, b]) => {
         return (
             <path
