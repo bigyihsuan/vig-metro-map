@@ -9,16 +9,12 @@ import {
     type WheelEvent,
 } from "react";
 import { CELL_SIZE_PX, MAX_SCALE, MIN_SCALE } from "../constants";
+import type { GridCoordinate } from "../util/grid";
 
 export interface Viewport {
     scale: number;
     offsetX: number;
     offsetY: number;
-}
-
-export interface GridCoordinate {
-    x: number;
-    y: number;
 }
 
 export interface ViewportPosition {

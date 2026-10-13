@@ -1,10 +1,11 @@
 import type { JSX } from "react/jsx-runtime";
-import { useGridPosition, useViewport, type GridCoordinate } from "../ViewportContext";
+import { useGridPosition, useViewport } from "../ViewportContext";
 import { CELL_SIZE_PX, LINE_WIDTH, PADDING_PX } from "../../constants";
 import { toRune } from "../../util/rune";
 import "./Bullet.css";
 import clsx from "clsx";
 import { Color, NYCT } from "../../colors";
+import type { GridCoordinate } from "../../util/grid";
 
 // type BulletType = "regular" | "express" | "limited";
 type BulletColor = "black" | "white" | "gray";

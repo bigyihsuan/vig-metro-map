@@ -44,11 +44,12 @@ export default function App(): JSX.Element {
                     <RegularBullet coordinate={{ x: 4, y: 0 }} letter={"E"} />
                 </TrunkTransfer>
 
-                {/* <TrunkTransfer> */}
-                <RegularBullet coordinate={{ x: 5, y: 5 }} letter={"F"} />
-                {/* </TrunkTransfer> */}
                 <ThinTransfer>
-                    <RegularBullet coordinate={{ x: 5, y: 6 }} letter={"E"} />
+                    <RegularBullet coordinate={{ x: 4, y: 3 }} letter={"M"} />
+                    <TrunkTransfer>
+                        <RegularBullet coordinate={{ x: 5, y: 5 }} letter={"F"} />
+                        <RegularBullet coordinate={{ x: 5, y: 6 }} letter={"E"} />
+                    </TrunkTransfer>
                     <RegularBullet coordinate={{ x: 5, y: 8 }} letter={"G"} />
                 </ThinTransfer>
             </svg>
