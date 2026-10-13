@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, type JSX } from "react";
 import { useViewport } from "./ViewportContext";
 import { CELL_SIZE_PX } from "../constants";
+import { Color, GridLines } from "../colors";
 
 export default function Grid(): JSX.Element {
     const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -26,7 +27,7 @@ export default function Grid(): JSX.Element {
         context.lineWidth = 1;
 
         context.beginPath();
-        context.strokeStyle = "#e8edf2";
+        context.strokeStyle = GridLines.MINOR;
 
         for (let column = firstColumn; originX + column * gridSize <= width; column += 1) {
             if ((column + 3) % 5 !== 0) {
@@ -46,7 +47,7 @@ export default function Grid(): JSX.Element {
         context.stroke();
 
         context.beginPath();
-        context.strokeStyle = "#d5dde6";
+        context.strokeStyle = GridLines.MAJOR;
 
         for (let column = firstColumn; originX + column * gridSize <= width; column += 1) {
             if ((column + 3) % 5 === 0) {
@@ -107,7 +108,7 @@ export default function Grid(): JSX.Element {
                 display: "block",
                 width: "100vw",
                 height: "100vh",
-                background: "transparent",
+                background: Color.WHITE,
                 pointerEvents: "none",
             }}
         />
