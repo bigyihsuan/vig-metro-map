@@ -1,5 +1,6 @@
 import type { JSX } from "react/jsx-runtime";
-import { useViewport } from "../ViewportContext";
+import { useGridPosition, useViewport } from "../ViewportContext";
+import { bulletCoordinates } from "../../util/grid";
 
 interface StationProps {
     children: JSX.Element;
@@ -7,16 +8,25 @@ interface StationProps {
 }
 
 export default function Station({ children, name }: StationProps): JSX.Element {
-    const { scale, offsetX, offsetY } = useViewport();
+    const { scale } = useViewport();
+    // station can have either bullet or trunk transfer
+    const childCoordinates = bulletCoordinates(children);
+    const topLeft = childCoordinates.at(0)!;
+    const topLeftGrid = useGridPosition({ x: topLeft.x, y: topLeft.y - 1 });
 
     return (
         <g>
             <text
+                x={0}
+                y={0}
                 style={{
-                    transform: `translate(calc(50vw + ${offsetX}px), calc(50vh + ${offsetY}px)) scale(${scale})`,
+                    transform: `translate(calc(50vw + ${topLeftGrid.x}px), calc(50vh + ${topLeftGrid.y}px)) scale(${scale})`,
                     transformBox: "view-box",
                     transformOrigin: "0 0",
                 }}
+                textAnchor="start"
+                dominantBaseline="central"
+                alignmentBaseline="central"
             >
                 {name}
             </text>

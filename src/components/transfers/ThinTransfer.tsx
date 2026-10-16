@@ -1,34 +1,20 @@
 import type { JSX } from "react/jsx-runtime";
 import { useViewport } from "../ViewportContext";
 import type { TransferProps } from "./TransferProps";
-import type { BulletProps } from "../bullets/Bullet";
 import { CELL_SIZE_PX } from "../../constants";
-import TrunkTransfer from "./TrunkTransfer";
-import { compareCoordinates, type GridCoordinate } from "../../util/grid";
-
-function childCoordinates(child: JSX.Element): GridCoordinate[] {
-    const coordinates =
-        child.type === TrunkTransfer
-            ? (child.props as TransferProps).children.flatMap(childCoordinates)
-            : [(child.props as BulletProps).coordinate];
-
-    return coordinates.toSorted(compareCoordinates);
-}
+import { bulletCoordinates, compareCoordinates, type GridCoordinate } from "../../util/grid";
 
 function stationCoordinates(station: JSX.Element): GridCoordinate[] {
     const { children } = station.props as { children: JSX.Element };
 
-    return childCoordinates(children);
+    return bulletCoordinates(children);
 }
 
 function closestBulletPair(
     firstStation: GridCoordinate[],
     secondStation: GridCoordinate[],
 ): readonly [GridCoordinate, GridCoordinate] {
-    let closestPair: readonly [GridCoordinate, GridCoordinate] = [
-        firstStation[0],
-        secondStation[0],
-    ];
+    let closestPair: readonly [GridCoordinate, GridCoordinate] = [firstStation[0], secondStation[0]];
     let shortestDistance = Number.POSITIVE_INFINITY;
 
     for (const first of firstStation) {
