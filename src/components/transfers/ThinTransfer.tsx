@@ -15,24 +15,52 @@ function childCoordinates(child: JSX.Element): GridCoordinate[] {
     return coordinates.toSorted(compareCoordinates);
 }
 
+function stationCoordinates(station: JSX.Element): GridCoordinate[] {
+    const { children } = station.props as { children: JSX.Element };
+
+    return childCoordinates(children);
+}
+
+function closestBulletPair(
+    firstStation: GridCoordinate[],
+    secondStation: GridCoordinate[],
+): readonly [GridCoordinate, GridCoordinate] {
+    let closestPair: readonly [GridCoordinate, GridCoordinate] = [
+        firstStation[0],
+        secondStation[0],
+    ];
+    let shortestDistance = Number.POSITIVE_INFINITY;
+
+    for (const first of firstStation) {
+        for (const second of secondStation) {
+            const deltaX = first.x - second.x;
+            const deltaY = first.y - second.y;
+            const distance = deltaX * deltaX + deltaY * deltaY;
+
+            if (distance < shortestDistance) {
+                closestPair = [first, second];
+                shortestDistance = distance;
+            }
+        }
+    }
+
+    return closestPair;
+}
+
 export default function ThinTransfer({ children }: TransferProps): JSX.Element {
     const { scale, offsetX, offsetY } = useViewport();
 
     const connectionGroups = children
-        .map(childCoordinates) // JSX.Element to GridCoordinate[]
+        .map(stationCoordinates) // Station JSX.Element to GridCoordinate[]
         .filter((coordinates) => coordinates.length > 0) // get only non-empty children
         .toSorted((a, b) => compareCoordinates(a.at(0)!, b.at(0)!)); // sort coordinates
     const bulletPairs = connectionGroups
         .slice(0, -1) // take all connection groups except the last one
         .flatMap((group, index) => {
-            // map and flatten to...
-            const start = group.at(-1);
-            const end = connectionGroups.at(index + 1)?.at(0);
+            const nextGroup = connectionGroups[index + 1];
 
-            return start && end
-                ? [[start, end] as const] // a tuple of start and end coords if both exist
-                : []; // otherwise nothing
-        }); // flatMap removes the empty arrays
+            return nextGroup ? [closestBulletPair(group, nextGroup)] : [];
+        });
 
     const transferLines = bulletPairs.map(([a, b]) => {
         return (
