@@ -10,6 +10,9 @@
     "preview": "vite preview"
   },
   "dependencies": {
+    "@m3e/icons": "^1.0.20",
+    "@m3e/react": "^2.10.2",
+    "@m3e/web": "^2.10.2",
     "clsx": "^2.1.1",
     "react": "^19.2.8",
     "react-dom": "^19.2.8"
