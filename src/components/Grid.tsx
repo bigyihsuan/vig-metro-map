@@ -104,7 +104,7 @@ export default function Grid(): JSX.Element {
             style={{
                 position: "fixed",
                 inset: 0,
-                zIndex: 0,
+                zIndex: -999,
                 display: "block",
                 width: "100vw",
                 height: "100vh",

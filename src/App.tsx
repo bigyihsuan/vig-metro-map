@@ -7,25 +7,25 @@ import ExpressBullet from "./components/bullets/ExpressBullet";
 import TrunkTransfer from "./components/transfers/TrunkTransfer";
 import ThinTransfer from "./components/transfers/ThinTransfer";
 import Station from "./components/station/Station";
-import { M3eToolbar } from "@m3e/react/toolbar";
-import { M3eIcon } from "@m3e/react/icon";
-import { M3eIconButton } from "@m3e/react/icon-button";
-import "@m3e/icons";
-import { M3eTooltip } from "@m3e/react/tooltip";
+// import { useState } from "react";
+
+// type EditorState = "none" | "adding-bullet" | "adding-line";
 
 export default function App(): JSX.Element {
+    // const [editorState, setEditorState] = useState<EditorState>("none");
+
     return (
-        <div id="container">
+        <>
             <ViewportProvider>
                 <Grid />
                 <svg
                     aria-hidden="true"
                     style={{
-                        position: "fixed",
+                        position: "absolute",
                         inset: 0,
                         width: "100vw",
                         height: "100vh",
-                        zIndex: 1,
+                        zIndex: -1,
                         pointerEvents: "none",
                         overflow: "visible",
                     }}
@@ -62,19 +62,6 @@ export default function App(): JSX.Element {
                     </ThinTransfer>
                 </svg>
             </ViewportProvider>
-
-            <div id="toolbar">
-                <M3eToolbar elevated={true} shape="rounded">
-                    <M3eIconButton id="add-bullet" variant="filled">
-                        <M3eIcon name="add"></M3eIcon>
-                    </M3eIconButton>
-                    <M3eIconButton id="add-line">
-                        <M3eIcon name="route"></M3eIcon>
-                    </M3eIconButton>
-                    <M3eTooltip htmlFor="add-bullet">Add Bullet</M3eTooltip>
-                    <M3eTooltip htmlFor="add-line">Add Line</M3eTooltip>
-                </M3eToolbar>
-            </div>
-        </div>
+        </>
     );
 }
