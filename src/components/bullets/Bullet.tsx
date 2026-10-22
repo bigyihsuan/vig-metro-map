@@ -7,7 +7,6 @@ import clsx from "clsx";
 import { Color, NYCT } from "../../colors";
 import type { GridCoordinate } from "../../util/grid";
 
-// type BulletType = "regular" | "express" | "limited";
 type BulletColor = "black" | "white" | "gray";
 type BulletShape = "circle" | "diamond";
 

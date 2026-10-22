@@ -2,12 +2,8 @@ import { useState, type JSX } from "react";
 import "./App.css";
 import Grid from "./components/Grid";
 import { ViewportProvider } from "./components/ViewportContext";
-import RegularBullet from "./components/bullets/RegularBullet";
-import ExpressBullet from "./components/bullets/ExpressBullet";
-import TrunkTransfer from "./components/transfers/TrunkTransfer";
-import ThinTransfer from "./components/transfers/ThinTransfer";
-import Station from "./components/station/Station";
 import { Box, Drawer, ToggleButton, ToggleButtonGroup, Typography } from "@mui/material";
+import { bullet, type BulletModel } from "./model/model";
 
 type EditorState = "none" | "adding-bullet" | "adding-line";
 
@@ -19,6 +15,19 @@ const tools: { id: EditorState; label: string }[] = [
 
 export default function App(): JSX.Element {
     const [editorState, setEditorState] = useState<EditorState>("none");
+
+    const [bullets] = useState<BulletModel[]>([
+        { type: "regular", coordinate: { x: -1, y: -1 }, letter: "A" },
+        { type: "regular", coordinate: { x: 0, y: 4 }, letter: "7" },
+        { type: "express", coordinate: { x: 1, y: 5 }, letter: "7" },
+        { type: "regular", coordinate: { x: 2, y: 0 }, letter: "A" },
+        { type: "regular", coordinate: { x: 3, y: 0 }, letter: "C" },
+        { type: "regular", coordinate: { x: 4, y: 0 }, letter: "E" },
+        { type: "regular", coordinate: { x: 4, y: 3 }, letter: "M" },
+        { type: "regular", coordinate: { x: 5, y: 5 }, letter: "F" },
+        { type: "regular", coordinate: { x: 5, y: 6 }, letter: "E" },
+        { type: "regular", coordinate: { x: 5, y: 8 }, letter: "G" },
+    ]);
 
     return (
         <main className="app-shell">
@@ -36,7 +45,7 @@ export default function App(): JSX.Element {
                     },
                 }}
             >
-                <Box component="aside" aria-label="App tools" sx={{ p: 2.5 }}>
+                <Box component="aside" aria-label="App tools" sx={{ padding: 2.5 }}>
                     <Typography component="h1" variant="h6" sx={{ marginBottom: 2 }}>
                         Metro Map
                     </Typography>
@@ -80,36 +89,7 @@ export default function App(): JSX.Element {
                             overflow: "visible",
                         }}
                     >
-                        <Station name="single bullet">
-                            <RegularBullet coordinate={{ x: -1, y: -1 }} letter={"A"} />
-                        </Station>
-                        <Station name="trunk transfer">
-                            <TrunkTransfer>
-                                <RegularBullet coordinate={{ x: 0, y: 4 }} letter={"7"} />
-                                <ExpressBullet coordinate={{ x: 1, y: 5 }} letter={"7"} />
-                            </TrunkTransfer>
-                        </Station>
-                        <Station name="another trunk transfer">
-                            <TrunkTransfer>
-                                <RegularBullet coordinate={{ x: 2, y: 0 }} letter={"A"} />
-                                <RegularBullet coordinate={{ x: 3, y: 0 }} letter={"C"} />
-                                <RegularBullet coordinate={{ x: 4, y: 0 }} letter={"E"} />
-                            </TrunkTransfer>
-                        </Station>
-                        <ThinTransfer>
-                            <Station name="m">
-                                <RegularBullet coordinate={{ x: 4, y: 3 }} letter={"M"} />
-                            </Station>
-                            <Station name="fe">
-                                <TrunkTransfer>
-                                    <RegularBullet coordinate={{ x: 5, y: 5 }} letter={"F"} />
-                                    <RegularBullet coordinate={{ x: 5, y: 6 }} letter={"E"} />
-                                </TrunkTransfer>
-                            </Station>
-                            <Station name="g">
-                                <RegularBullet coordinate={{ x: 5, y: 8 }} letter={"G"} />
-                            </Station>
-                        </ThinTransfer>
+                        {bullets.map((b) => bullet(b))}
                     </svg>
                 </ViewportProvider>
             </section>
