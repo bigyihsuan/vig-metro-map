@@ -7,6 +7,7 @@ import ExpressBullet from "./components/bullets/ExpressBullet";
 import TrunkTransfer from "./components/transfers/TrunkTransfer";
 import ThinTransfer from "./components/transfers/ThinTransfer";
 import Station from "./components/station/Station";
+import { Box, Drawer, ToggleButton, ToggleButtonGroup, Typography } from "@mui/material";
 
 type EditorState = "none" | "adding-bullet" | "adding-line";
 
@@ -21,24 +22,48 @@ export default function App(): JSX.Element {
 
     return (
         <main className="app-shell">
-            <aside className="tool-sidebar" aria-label="App tools">
-                <h1 className="tool-sidebar__title">Metro Map</h1>
-                <h2 className="tool-sidebar__heading">Tools</h2>
-
-                <nav className="tool-list" aria-label="Map tools">
-                    {tools.map((tool) => (
-                        <button
-                            key={tool.id}
-                            className="tool-button"
-                            type="button"
-                            aria-pressed={editorState === tool.id}
-                            onClick={() => setEditorState(tool.id)}
+            <Drawer
+                variant="permanent"
+                anchor="left"
+                sx={{
+                    width: 240,
+                    flexShrink: 0,
+                    "& .MuiDrawer-paper": {
+                        width: 240,
+                        boxSizing: "border-box",
+                        overflowX: "hidden",
+                        overflowY: "auto",
+                    },
+                }}
+            >
+                <Box component="aside" aria-label="App tools" sx={{ p: 2.5 }}>
+                    <Typography component="h1" variant="h6" sx={{ marginBottom: 2 }}>
+                        Metro Map
+                    </Typography>
+                    <Typography component="h2" variant="subtitle2" sx={{ marginBottom: 1 }}>
+                        Tools
+                    </Typography>
+                    <Box component="nav" aria-label="Map tools">
+                        <ToggleButtonGroup
+                            orientation="vertical"
+                            fullWidth
+                            exclusive
+                            value={editorState}
+                            onChange={(_, nextEditorState: EditorState | null) => {
+                                if (nextEditorState !== null) {
+                                    setEditorState(nextEditorState);
+                                }
+                            }}
                         >
-                            {tool.label}
-                        </button>
-                    ))}
-                </nav>
-            </aside>
+                            {tools.map((tool) => (
+                                <ToggleButton key={tool.id} value={tool.id}>
+                                    {tool.label}
+                                </ToggleButton>
+                            ))}
+                        </ToggleButtonGroup>
+                    </Box>
+                </Box>
+            </Drawer>
 
             <section className="map-workspace" aria-label="Map workspace">
                 <ViewportProvider>

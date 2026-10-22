@@ -1,6 +1,7 @@
 .bullet-letter {
     font-weight: 700;
     fill: white;
+    font-family: "Inter", Arial, sans-serif;
 }
 
 .bullet-letter-black {

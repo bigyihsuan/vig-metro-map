@@ -23,6 +23,7 @@ export default function Station({ children, name }: StationProps): JSX.Element {
                     transform: `translate(calc(50vw + ${topLeftGrid.x}px), calc(50vh + ${topLeftGrid.y}px)) scale(${scale})`,
                     transformBox: "view-box",
                     transformOrigin: "0 0",
+                    fontFamily: `"Inter", Arial, sans-serif`,
                 }}
                 textAnchor="start"
                 dominantBaseline="central"
