@@ -4,6 +4,8 @@ import Grid from "./components/Grid";
 import { ViewportProvider } from "./components/ViewportContext";
 import { Box, Drawer, ToggleButton, ToggleButtonGroup, Typography } from "@mui/material";
 import { bullet, type BulletModel } from "./model/model";
+import MouseTracker from "./components/util/MouseTracker";
+import Bullet from "./components/bullets/Bullet";
 
 type EditorState = "none" | "add-bullet" | "add-service" | "add-tile";
 
@@ -67,25 +69,29 @@ export default function App(): JSX.Element {
                 </Box>
             </Drawer>
 
-            <section className="map-workspace" aria-label="Map workspace">
-                <ViewportProvider>
-                    <Grid />
-                    <svg
-                        aria-hidden="true"
-                        style={{
-                            position: "absolute",
-                            inset: 0,
-                            width: "100vw",
-                            height: "100vh",
-                            zIndex: -1,
-                            pointerEvents: "none",
-                            overflow: "visible",
-                        }}
-                    >
-                        {bullets.map((b) => bullet(b))}
-                    </svg>
-                </ViewportProvider>
-            </section>
+            <ViewportProvider>
+                <MouseTracker
+                    preview={<Bullet coordinate={{ x: 0, y: 0 }} letter=" " />}
+                >
+                    <section className="map-workspace" aria-label="Map workspace">
+                        <Grid />
+                        <svg
+                            aria-hidden="true"
+                            style={{
+                                position: "absolute",
+                                inset: 0,
+                                width: "100vw",
+                                height: "100vh",
+                                zIndex: -1,
+                                pointerEvents: "none",
+                                overflow: "visible",
+                            }}
+                        >
+                            {bullets.map((b) => bullet(b))}
+                        </svg>
+                    </section>
+                </MouseTracker>
+            </ViewportProvider>
         </main>
     );
 }
