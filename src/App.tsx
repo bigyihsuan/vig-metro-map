@@ -5,16 +5,10 @@ import { ViewportProvider } from "./components/ViewportContext";
 import { Box, Drawer, ToggleButton, ToggleButtonGroup, Typography } from "@mui/material";
 import { bullet, type BulletModel } from "./model/model";
 
-type EditorState = "none" | "adding-bullet" | "adding-line";
-
-const tools: { id: EditorState; label: string }[] = [
-    { id: "none", label: "Select" },
-    { id: "adding-bullet", label: "Add station" },
-    { id: "adding-line", label: "Add line" },
-];
+type EditorState = "none" | "add-bullet" | "add-service" | "add-tile";
 
 export default function App(): JSX.Element {
-    const [editorState, setEditorState] = useState<EditorState>("none");
+    const [toolSelection, setToolSelection] = useState<EditorState>("none");
 
     const [bullets] = useState<BulletModel[]>([
         { type: "regular", coordinate: { x: -1, y: -1 }, letter: "A" },
@@ -28,6 +22,10 @@ export default function App(): JSX.Element {
         { type: "regular", coordinate: { x: 5, y: 6 }, letter: "E" },
         { type: "regular", coordinate: { x: 5, y: 8 }, letter: "G" },
     ]);
+
+    function handleToolChange(_: React.MouseEvent<HTMLElement>, newTool: EditorState | null) {
+        setToolSelection(newTool ? newTool : "none");
+    }
 
     return (
         <main className="app-shell">
@@ -57,18 +55,13 @@ export default function App(): JSX.Element {
                             orientation="vertical"
                             fullWidth
                             exclusive
-                            value={editorState}
-                            onChange={(_, nextEditorState: EditorState | null) => {
-                                if (nextEditorState !== null) {
-                                    setEditorState(nextEditorState);
-                                }
-                            }}
+                            onChange={handleToolChange}
+                            value={toolSelection}
+                            color="primary"
                         >
-                            {tools.map((tool) => (
-                                <ToggleButton key={tool.id} value={tool.id}>
-                                    {tool.label}
-                                </ToggleButton>
-                            ))}
+                            <ToggleButton value={"add-station"}>Add station</ToggleButton>
+                            <ToggleButton value={"add-service"}>Add service</ToggleButton>
+                            <ToggleButton value={"add-tile"}>Add tile</ToggleButton>
                         </ToggleButtonGroup>
                     </Box>
                 </Box>
