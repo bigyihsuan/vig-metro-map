@@ -1,7 +1,6 @@
 import type { JSX } from "react/jsx-runtime";
-import type { BulletProps } from "../components/bullets/Bullet";
 import type { TransferProps } from "../components/transfers/TransferProps";
-import TrunkTransfer from "../components/transfers/TrunkTransfer";
+import type { BulletProps } from "../components/bullets/Bullet";
 
 export interface GridCoordinate {
     x: number;
@@ -12,11 +11,9 @@ export function compareCoordinates(a: GridCoordinate, b: GridCoordinate): number
     return a.x - b.x || a.y - b.y;
 }
 
-export function bulletCoordinates(child: JSX.Element): GridCoordinate[] {
-    const coordinates =
-        child.type === TrunkTransfer
-            ? (child.props as TransferProps).children.flatMap(bulletCoordinates)
-            : [(child.props as BulletProps).coordinate];
+export function bulletCoordinates(trunkTransfer: JSX.Element): GridCoordinate[] {
+    const bullets = (trunkTransfer.props as TransferProps).children;
+    const coordinates = bullets.map((b) => (b.props as BulletProps).coordinate);
 
     return coordinates.toSorted(compareCoordinates);
 }

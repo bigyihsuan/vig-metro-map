@@ -1,16 +1,19 @@
 import type { JSX } from "react/jsx-runtime";
 import { useGridPosition, useViewport } from "../ViewportContext";
 import { bulletCoordinates } from "../../util/grid";
+import { bullet, type BulletModel } from "../../model/bullet";
+import TrunkTransfer from "../transfers/TrunkTransfer";
 
 interface StationProps {
-    children: JSX.Element;
     name: string;
+    bullets: BulletModel[];
 }
 
-export default function Station({ children, name }: StationProps): JSX.Element {
+export default function Station({ name, bullets }: StationProps): JSX.Element {
     const { scale } = useViewport();
-    // station can have either bullet or trunk transfer
-    const childCoordinates = bulletCoordinates(children);
+    const bs = <TrunkTransfer>{bullets.map((b) => bullet(b))}</TrunkTransfer>;
+
+    const childCoordinates = bulletCoordinates(bs);
     const topLeft = childCoordinates.at(0)!;
     const topLeftGrid = useGridPosition({ x: topLeft.x, y: topLeft.y - 1 });
 
@@ -31,7 +34,7 @@ export default function Station({ children, name }: StationProps): JSX.Element {
             >
                 {name}
             </text>
-            {children}
+            {bs}
         </g>
     );
 }

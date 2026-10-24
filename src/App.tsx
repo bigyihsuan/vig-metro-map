@@ -3,27 +3,55 @@ import "./App.css";
 import Grid from "./components/Grid";
 import { ViewportProvider } from "./components/ViewportContext";
 import { Box, Drawer, ToggleButton, ToggleButtonGroup, Typography } from "@mui/material";
-import { bullet, type BulletModel } from "./model/model";
 import MouseTracker from "./components/util/MouseTracker";
 import Bullet from "./components/bullets/Bullet";
+import { station, type StationModel } from "./model/station";
 
-type EditorState = "none" | "add-bullet" | "add-service" | "add-tile";
+type EditorState = "none" | "add-station" | "add-service" | "add-tile";
 
 export default function App(): JSX.Element {
     const [toolSelection, setToolSelection] = useState<EditorState>("none");
 
-    const [bullets] = useState<BulletModel[]>([
-        { type: "regular", coordinate: { x: -1, y: -1 }, letter: "A" },
-        { type: "regular", coordinate: { x: 0, y: 4 }, letter: "7" },
-        { type: "express", coordinate: { x: 1, y: 5 }, letter: "7" },
-        { type: "regular", coordinate: { x: 2, y: 0 }, letter: "A" },
-        { type: "regular", coordinate: { x: 3, y: 0 }, letter: "C" },
-        { type: "regular", coordinate: { x: 4, y: 0 }, letter: "E" },
-        { type: "regular", coordinate: { x: 4, y: 3 }, letter: "M" },
-        { type: "regular", coordinate: { x: 5, y: 5 }, letter: "F" },
-        { type: "regular", coordinate: { x: 5, y: 6 }, letter: "E" },
-        { type: "regular", coordinate: { x: 5, y: 8 }, letter: "G" },
+    // const [bullets] = useState<BulletModel[]>([
+    //     { type: "regular", coordinate: { x: -1, y: -1 }, letter: "A" },
+    //     { type: "regular", coordinate: { x: 0, y: 4 }, letter: "7" },
+    //     { type: "express", coordinate: { x: 1, y: 5 }, letter: "7" },
+    //     { type: "regular", coordinate: { x: 2, y: 0 }, letter: "A" },
+    //     { type: "regular", coordinate: { x: 3, y: 0 }, letter: "C" },
+    //     { type: "regular", coordinate: { x: 4, y: 0 }, letter: "E" },
+    //     { type: "regular", coordinate: { x: 4, y: 3 }, letter: "M" },
+    //     { type: "regular", coordinate: { x: 5, y: 5 }, letter: "F" },
+    //     { type: "regular", coordinate: { x: 5, y: 6 }, letter: "E" },
+    //     { type: "regular", coordinate: { x: 5, y: 8 }, letter: "G" },
+    // ]);
+
+    const [stations] = useState<StationModel[]>([
+        {
+            name: "34 St-Penn Station",
+            bullets: [
+                { type: "regular", coordinate: { x: 2, y: 0 }, letter: "A" },
+                { type: "regular", coordinate: { x: 3, y: 0 }, letter: "C" },
+                { type: "regular", coordinate: { x: 4, y: 0 }, letter: "E" },
+            ],
+        },
+        {
+            name: "21 St-Queensbridge",
+            bullets: [{ type: "regular", coordinate: { x: 4, y: 3 }, letter: "M" }],
+        },
+        {
+            name: "Court Sq-23 St",
+            bullets: [
+                { type: "regular", coordinate: { x: 5, y: 5 }, letter: "F" },
+                { type: "regular", coordinate: { x: 5, y: 6 }, letter: "E" },
+            ],
+        },
+        {
+            name: "Court Sq",
+            bullets: [{ type: "regular", coordinate: { x: 5, y: 8 }, letter: "G" }],
+        },
     ]);
+
+    const ss = stations.map((s) => station(s));
 
     function handleToolChange(_: React.MouseEvent<HTMLElement>, newTool: EditorState | null) {
         setToolSelection(newTool ? newTool : "none");
@@ -70,9 +98,7 @@ export default function App(): JSX.Element {
             </Drawer>
 
             <ViewportProvider>
-                <MouseTracker
-                    preview={<Bullet coordinate={{ x: 0, y: 0 }} letter=" " />}
-                >
+                <MouseTracker preview={<Bullet coordinate={{ x: 0, y: 0 }} letter=" " />}>
                     <section className="map-workspace" aria-label="Map workspace">
                         <Grid />
                         <svg
@@ -87,7 +113,7 @@ export default function App(): JSX.Element {
                                 overflow: "visible",
                             }}
                         >
-                            {bullets.map((b) => bullet(b))}
+                            {ss}
                         </svg>
                     </section>
                 </MouseTracker>
