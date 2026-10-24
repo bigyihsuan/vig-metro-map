@@ -2,6 +2,7 @@ import { useMouse } from "@reactuses/core";
 import { useRef } from "react";
 import type { JSX } from "react/jsx-runtime";
 import { useViewport } from "../ViewportContext";
+import { CELL_SIZE_PX } from "../../constants";
 
 interface MouseTrackerProps {
     children: JSX.Element;
@@ -10,7 +11,7 @@ interface MouseTrackerProps {
 
 export default function MouseTracker({ children, preview }: MouseTrackerProps): JSX.Element {
     const ref = useRef(null);
-    const { offsetX, offsetY } = useViewport();
+    const { scale, offsetX, offsetY } = useViewport();
 
     // https://dev.to/childrentime/react-mouse-tracking-and-interactive-effects-without-external-libraries-382i#:~:text=Practical%20example%3A%20spotlight%20hover%20effect
     const mouse = useMouse(ref);
@@ -22,6 +23,11 @@ export default function MouseTracker({ children, preview }: MouseTrackerProps): 
         // maximum elementX/Y + W/H so that it goes until the end of the children (canvas, in this case)
         mouse.pageX < mouse.elementX + mouse.elementW &&
         mouse.pageY < mouse.elementY + mouse.elementH;
+    const cellSize = CELL_SIZE_PX * scale;
+    const snappedX =
+        Math.round((mouse.pageX - window.innerWidth / 2 - offsetX) / cellSize) * cellSize;
+    const snappedY =
+        Math.round((mouse.pageY - window.innerHeight / 2 - offsetY) / cellSize) * cellSize;
 
     return (
         <div
@@ -42,8 +48,8 @@ export default function MouseTracker({ children, preview }: MouseTrackerProps): 
                         zIndex: 999,
                         width: "100%",
                         height: "100%",
-                        left: `calc(${mouse.pageX}px - 50vw - ${offsetX}px)`,
-                        top: `calc(${mouse.pageY}px - 50vh - ${offsetY}px)`,
+                        left: snappedX,
+                        top: snappedY,
                     }}
                 >
                     <svg
