@@ -5,6 +5,12 @@
 All distances in the app are in terms of a constant `u = 48px`.
 The padding unit is defined as `p = u/8 = 6px`.
 
+## Map Document
+
+The editable map is a versioned, plain-data document. Its JSON representation contains metadata, stations and their bullets, line paths, transfers, and background tiles. Elements have stable IDs where they are referenced by other elements; map positions use integer grid coordinates.
+
+The document is the source of truth: React SVG is rendered from it, and the standalone SVG exporter uses the same document rather than serializing the current viewport. Viewport pan and zoom are editor state, not map content. The app autosaves the document in local storage and supports JSON import/export; PNG export rasterizes the generated SVG, while PDF output uses the browser print dialog.
+
 ## Infinite Grid
 
 The application lays on top of an infinte grid.

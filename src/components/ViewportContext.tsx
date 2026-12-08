@@ -47,6 +47,10 @@ export function ViewportProvider({ children }: { children: ReactNode }): JSX.Ele
     const dragRef = useRef<Drag | null>(null);
 
     const handleWheel = (event: WheelEvent<HTMLDivElement>) => {
+        const target = event.target;
+        if (!(target instanceof Element) || !target.closest("[data-map-surface]")) {
+            return;
+        }
         const bounds = event.currentTarget.getBoundingClientRect();
         const pointerX = event.clientX - bounds.left;
         const pointerY = event.clientY - bounds.top;
@@ -65,6 +69,10 @@ export function ViewportProvider({ children }: { children: ReactNode }): JSX.Ele
 
     const handlePointerDown = (event: PointerEvent<HTMLDivElement>) => {
         if (event.button !== 0) {
+            return;
+        }
+        const target = event.target;
+        if (!(target instanceof Element) || !target.closest("[data-map-surface]")) {
             return;
         }
 

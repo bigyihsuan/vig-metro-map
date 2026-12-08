@@ -1,15 +1,13 @@
 import type { JSX } from "react/jsx-runtime";
 import { pairwise } from "../../util/array";
-import type { BulletProps } from "../bullets/Bullet";
 import { CELL_SIZE_PX } from "../../constants";
 import { useViewport } from "../ViewportContext";
-import type { TransferProps } from "./TransferProps";
 import { compareCoordinates } from "../../util/grid";
+import type { GridCoordinate } from "../../util/grid";
 
-export default function TrunkTransfer({ children }: TransferProps): JSX.Element {
+export default function TrunkTransfer({ children, coordinates }: { children: JSX.Element[]; coordinates: GridCoordinate[] }): JSX.Element {
     const { scale, offsetX, offsetY } = useViewport();
-    const childProps = children.map((child) => child.props as BulletProps);
-    const bulletPairs = pairwise(childProps.map((c) => c.coordinate).toSorted(compareCoordinates));
+    const bulletPairs = pairwise(coordinates.toSorted(compareCoordinates));
     const transferLines = bulletPairs.map(([a, b]) => {
         return (
             <path
