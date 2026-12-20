@@ -18,8 +18,8 @@ export const Color = {
 } as const;
 
 export const GridLines = {
-    MINOR: "#e8edf2",
-    MAJOR: "#d5dde6",
+    MINOR: "#d4d4d4",
+    MAJOR: "#d4d4d4",
 } as const;
 
 export type NYCTColor = keyof typeof NYCT;
