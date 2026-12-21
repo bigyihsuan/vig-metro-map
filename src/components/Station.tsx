@@ -5,7 +5,7 @@ import type { StationLabel, Station } from "../model/station";
 import BulletView, { BULLET_FONT_FAMILY } from "./Bullet";
 
 const LABEL_FONT_SIZE = U_PX * 0.4;
-const LABEL_FONT_WEIGHT = 600;
+const LABEL_FONT_WEIGHT = 200;
 const LABEL_LINE_HEIGHT = LABEL_FONT_SIZE * 1.2;
 const GHOST_OPACITY = 0.4;
 
