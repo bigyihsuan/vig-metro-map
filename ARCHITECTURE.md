@@ -95,6 +95,8 @@ A station with two or more bullets always has those bullets arranged in a line
 or in an L shape (e.g. 161 St-Yankee Stadium).
 A "thick" transfer is a black rectangle `1/2 u` wide drawn between
 the centers of top-left-most and bottom-right-most bullets.
+An L-shaped station has one such rectangle along each arm, from the corner bullet to the end of the arm.
+The rectangles are drawn beneath the bullets.
 
 ### Inter-station Transfers
 

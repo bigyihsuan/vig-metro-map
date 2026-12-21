@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { createBullet } from "./bullet";
 import { createMapDocument, isCellOccupied } from "./document";
-import { createStation, isValidStationName } from "./station";
+import { createStation, isValidStationName, stationTransferBars } from "./station";
 
 describe("createStation", () => {
     const bullet = createBullet({ x: 0, y: 0 }, "A");
@@ -44,5 +44,64 @@ describe("isCellOccupied", () => {
 
     it("does not count a station label as occupying its cell", () => {
         expect(isCellOccupied(doc, { x: 5, y: 5 })).toBe(false);
+    });
+});
+
+describe("stationTransferBars", () => {
+    const station = (...points: [number, number][]) =>
+        createStation(
+            { name: "Station", point: { x: 0, y: -2 } },
+            points.map(([x, y]) => createBullet({ x, y }, "")),
+        );
+    /** Bars as sorted endpoint pairs, so the anchor chosen does not matter. */
+    const segments = (bars: ReturnType<typeof stationTransferBars>) =>
+        bars
+            .map(({ from, to }) =>
+                [
+                    [from.x, from.y],
+                    [to.x, to.y],
+                ].sort((a, b) => a[1] - b[1] || a[0] - b[0]),
+            )
+            .sort();
+
+    it("gives a single bullet no bars", () => {
+        expect(stationTransferBars(station([0, 0]))).toEqual([]);
+    });
+
+    it("joins a horizontal line end to end, whatever the bullet order", () => {
+        expect(segments(stationTransferBars(station([1, 0], [0, 0], [2, 0])))).toEqual([
+            [
+                [0, 0],
+                [2, 0],
+            ],
+        ]);
+    });
+
+    it("joins a diagonal line end to end", () => {
+        expect(segments(stationTransferBars(station([4, 0], [5, 1], [6, 2])))).toEqual([
+            [
+                [4, 0],
+                [6, 2],
+            ],
+        ]);
+    });
+
+    it("joins an L along both arms from its corner", () => {
+        expect(segments(stationTransferBars(station([0, 4], [1, 3], [0, 3])))).toEqual([
+            [
+                [0, 3],
+                [0, 4],
+            ],
+            [
+                [0, 3],
+                [1, 3],
+            ],
+        ]);
+    });
+
+    it("falls back to top-left-most to bottom-right-most for other shapes", () => {
+        expect(stationTransferBars(station([0, 0], [1, 0], [3, 1]))).toEqual([
+            { from: { x: 0, y: 0 }, to: { x: 3, y: 1 } },
+        ]);
     });
 });

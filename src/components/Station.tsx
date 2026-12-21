@@ -1,13 +1,15 @@
 import type { JSX } from "react/jsx-runtime";
 import { Color } from "../colors";
 import { CELL_PX, U_PX } from "../constants";
-import type { StationLabel, Station } from "../model/station";
+import { stationTransferBars, type StationLabel, type Station } from "../model/station";
 import BulletView, { BULLET_FONT_FAMILY } from "./Bullet";
 
 const LABEL_FONT_SIZE = U_PX;
 const LABEL_FONT_WEIGHT = 400;
 const LABEL_LINE_HEIGHT = LABEL_FONT_SIZE * 1.2;
 const GHOST_OPACITY = 0.4;
+/** Width of the thick transfer bar joining a station's bullets. */
+const TRANSFER_BAR_PX = U_PX / 2;
 
 type StationLabelViewProps = {
     label: StationLabel;
@@ -49,10 +51,26 @@ type StationViewProps = {
     station: Station;
 };
 
-/** Renders a station's bullets and its label in world coordinates. */
+/**
+ * Renders a station in world coordinates: its thick transfer bars, its
+ * bullets on top of them, and its label.
+ */
 export default function StationView({ station }: StationViewProps): JSX.Element {
     return (
         <g>
+            {stationTransferBars(station).map(({ from, to }) => (
+                // Butt ends at the bullet centers stay hidden under the bullets.
+                <line
+                    key={`${from.x},${from.y}-${to.x},${to.y}`}
+                    x1={from.x * CELL_PX}
+                    y1={from.y * CELL_PX}
+                    x2={to.x * CELL_PX}
+                    y2={to.y * CELL_PX}
+                    stroke={Color.BLACK}
+                    strokeWidth={TRANSFER_BAR_PX}
+                    strokeLinecap="butt"
+                />
+            ))}
             {station.bullets.map((bullet) => (
                 <BulletView key={`${bullet.point.x},${bullet.point.y}`} bullet={bullet} />
             ))}
