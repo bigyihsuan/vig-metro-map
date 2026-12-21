@@ -16,7 +16,7 @@ export const MAP_DOCUMENT_VERSION = 1;
 type MapDocument = {
     /** Schema version, for migrating older saved documents. */
     version: number;
-    bullets: Bullet[];
+    bullets: Bullet[]; // TODO: bullets will not be "free-floating" like this, and only exist within stations
 };
 
 export type { MapDocument };
