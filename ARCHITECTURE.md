@@ -74,11 +74,19 @@ The color of the symbol is dependent on the color of the bullet.
 Stations are a group of bullets connected by transfers.
 A station must have a name and at least one bullet.
 
-### Station Name
+Stations may only have the following shapes:
 
-The name of a station is a string of text that may include line breaks.
-It has a white background.
+- Single
+- Line
+- L-shape
+
+The root position of the station is considered to be the location of the top-left-most bullet (for single and line), or the corner of the L (for L-shape stations).
+
+### Station Label
+
+The label of a station is a string of text that may include line breaks.
 It may be placed anywhere relative to the station itself, to allow reducing overlaps on the map.
+The position of the station label is the horizontal and vertical center of the text.
 
 ### Stations with multiple bullets: Thick transfers
 
@@ -98,7 +106,6 @@ There are two kinds:
 - Dotted: A dotted `1p` wide black line similar to Thin.
 - Blob: A white blob with black outline that surrounds all bullets in the stations.
 
-
 ## Tools
 
 Tiles, bullets, and stations each have tools to manipulate them.
@@ -110,6 +117,23 @@ When a tool is selected by clicking its button in the sidebar, the app enters a 
 The user does actions while in this state, then clicking the button again, clicking a different tool's button,
 or right-clicking on the canvas will exit the state.
 The state returns to "no tool selected", and the user can then use another tool.
+
+### Exiting pop-ups
+
+Pressing Enter or clicking "Add"/"OK"/etc will exit the pop-up and perform the action of the tool.
+Presing Escape, clicking the tool button again, or clicking the cancel button, will discard and not perform the action of the tool.
+
+### Add Station
+
+The Add Station tool adds a station to the document.
+
+1. The user activates the tool. A ghost bullet appears on the user's cursor.
+2. The user left-clicks on the map. A pop-up for placing the first bullet appears.
+3. Another different ghost bullet appears, for placing the station label.
+4. On click, the station label will be placed at that location.
+5. The station is complete.
+
+The user may exit this flow at any time, and it will discard the station.
 
 ### Add Bullet
 
