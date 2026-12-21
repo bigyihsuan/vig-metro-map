@@ -25,3 +25,7 @@
 ![g-90degturn](img/specimens/g-90degturn.png)
 
 ![q-bus-replacement](img/specimens/q-bus-replacement.png)
+
+![l-shape-yankee](img/specimens/l-shape-yankee.png)
+
+![l-shape-4av-9st](img/specimens/l-shape-4av-9st.png)
