@@ -8,6 +8,7 @@ import type { Point } from "../../model/point";
 import { createStation, isValidStationName } from "../../model/station";
 import BulletEditor from "../addBullet/BulletEditor";
 import type { ToolContext, ToolController } from "../tool";
+import LabelAnchor from "./LabelAnchor";
 
 /** A station being built, before it joins the document. */
 type Draft = {
@@ -70,7 +71,12 @@ export default function useAddStationTool({ active, document, updateDocument, ho
             <>
                 {draft && <BulletView bullet={draft.bullet} />}
                 {ghostBullet && <BulletView bullet={ghostBullet} ghost />}
-                {ghostLabel && <StationLabelView label={ghostLabel} ghost />}
+                {ghostLabel && (
+                    <>
+                        <LabelAnchor point={ghostLabel.point} />
+                        <StationLabelView label={ghostLabel} ghost />
+                    </>
+                )}
             </>
         ),
         overlay: (
