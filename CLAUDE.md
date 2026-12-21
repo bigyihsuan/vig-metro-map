@@ -19,3 +19,7 @@ wsl -d Ubuntu --cd /mnt/d/Programming/GithubRepos/vig-metro-map -- bash -c ". ~/
 - Common commands: `npm run build`, `npm run lint`, `npm run dev`.
 - The dev server's port is forwarded to `localhost` on Windows. File watching
   uses polling (`vite.config.ts`) because inotify does not see changes on `/mnt/d`.
+
+## Linefeeds
+
+Use LF only. Change any existing CRLFs and CRs to LF.

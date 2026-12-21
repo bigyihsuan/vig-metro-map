@@ -39,8 +39,7 @@ export default function App(): JSX.Element {
     const [pendingBullet, setPendingBullet] = useState<Bullet | null>(null);
     const [editorAnchor, setEditorAnchor] = useState<{ x: number; y: number } | null>(null);
 
-    const isOccupied = (p: Point) =>
-        mapDocument.bullets.some((b) => b.point.x === p.x && b.point.y === p.y);
+    const isOccupied = (p: Point) => mapDocument.bullets.some((b) => b.point.x === p.x && b.point.y === p.y);
 
     /** Clicking the active tool's button again deselects it. */
     const toggleTool = (tool: Tool) => setActiveTool((t) => (t === tool ? null : tool));

@@ -59,13 +59,7 @@ type BulletEditorProps = {
 };
 
 /** Pop-up for setting a bullet's symbol, color and shape. Edits apply live. */
-export default function BulletEditor({
-    bullet,
-    anchor,
-    onChange,
-    onAdd,
-    onCancel,
-}: BulletEditorProps): JSX.Element {
+export default function BulletEditor({ bullet, anchor, onChange, onAdd, onCancel }: BulletEditorProps): JSX.Element {
     const open = bullet !== null && anchor !== null;
 
     return (
@@ -169,12 +163,7 @@ export default function BulletEditor({
                         <Button size="small" data-action="cancel" onClick={onCancel}>
                             Cancel
                         </Button>
-                        <Button
-                            size="small"
-                            variant="contained"
-                            data-action="add"
-                            onClick={onAdd}
-                        >
+                        <Button size="small" variant="contained" data-action="add" onClick={onAdd}>
                             Add
                         </Button>
                     </Box>

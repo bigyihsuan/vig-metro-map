@@ -1,11 +1,4 @@
-import {
-    useEffect,
-    useRef,
-    useState,
-    type MouseEvent,
-    type PointerEvent,
-    type ReactNode,
-} from "react";
+import { useEffect, useRef, useState, type MouseEvent, type PointerEvent, type ReactNode } from "react";
 import type { JSX } from "react/jsx-runtime";
 import { Color, GridLines } from "../colors";
 import { CELL_PX } from "../constants";
@@ -205,10 +198,7 @@ export default function InfiniteGrid({
         onCellHover?.(cellAt(e.clientX, e.clientY));
         const drag = dragRef.current;
         if (!drag || drag.pointerId !== e.pointerId) return;
-        if (
-            !drag.panning &&
-            Math.hypot(e.clientX - drag.startX, e.clientY - drag.startY) < CLICK_SLOP_PX
-        ) {
+        if (!drag.panning && Math.hypot(e.clientX - drag.startX, e.clientY - drag.startY) < CLICK_SLOP_PX) {
             return;
         }
         drag.panning = true;
@@ -259,10 +249,7 @@ export default function InfiniteGrid({
                 cursor,
             }}
         >
-            <canvas
-                ref={canvasRef}
-                style={{ display: "block", width: "100%", height: "100%" }}
-            />
+            <canvas ref={canvasRef} style={{ display: "block", width: "100%", height: "100%" }} />
             <svg
                 width={size.width}
                 height={size.height}
