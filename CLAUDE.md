@@ -5,7 +5,7 @@
 `node_modules` is installed from WSL (Ubuntu), so it holds Linux native binaries
 (e.g. `@rolldown/binding-linux-x64-gnu`). Windows-side npm cannot run them.
 
-Run every `npm`, `npx` and `node` command through WSL, from the repo root:
+Run every `npm`, `npx` and `node` command through WSL, from the repo root, using PowerShell (do not use Git Bash):
 
 ```powershell
 wsl -d Ubuntu --cd /mnt/d/Programming/GithubRepos/vig-metro-map -- bash -c ". ~/.nvm/nvm.sh && npm run build"
