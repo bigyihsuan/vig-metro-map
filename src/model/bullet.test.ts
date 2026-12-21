@@ -1,0 +1,87 @@
+import { describe, expect, it } from "vitest";
+import { Color, NYCT } from "../colors";
+import { BulletShape, bulletOutlineColor, bulletSymbolColor, createBullet, isValidSymbol } from "./bullet";
+
+describe("createBullet", () => {
+    it("defaults to a black circle", () => {
+        expect(createBullet({ x: 1, y: 2 }, "A")).toEqual({
+            point: { x: 1, y: 2 },
+            shape: BulletShape.CIRCLE,
+            symbol: "A",
+            color: Color.BLACK,
+        });
+    });
+
+    it("takes a shape and color", () => {
+        const bullet = createBullet({ x: 0, y: 0 }, "6", { shape: BulletShape.DIAMOND, color: NYCT.GREEN });
+        expect(bullet.shape).toBe(BulletShape.DIAMOND);
+        expect(bullet.color).toBe(NYCT.GREEN);
+    });
+
+    it("allows an empty symbol", () => {
+        expect(createBullet({ x: 0, y: 0 }, "").symbol).toBe("");
+    });
+
+    it("rejects a symbol longer than one character", () => {
+        expect(() => createBullet({ x: 0, y: 0 }, "AB")).toThrow();
+    });
+});
+
+describe("isValidSymbol", () => {
+    it("accepts empty and single-character symbols", () => {
+        expect(isValidSymbol("")).toBe(true);
+        expect(isValidSymbol("A")).toBe(true);
+        expect(isValidSymbol("7")).toBe(true);
+    });
+
+    it("counts user-perceived characters, not code units", () => {
+        // Surrogate pair, combining accent, and an emoji ZWJ sequence: each one character.
+        expect(isValidSymbol("🚇")).toBe(true);
+        expect(isValidSymbol("e\u0301")).toBe(true);
+        expect(isValidSymbol("👩‍👩‍👧")).toBe(true);
+    });
+
+    it("rejects more than one character", () => {
+        expect(isValidSymbol("AB")).toBe(false);
+        expect(isValidSymbol("10")).toBe(false);
+        expect(isValidSymbol("🚇🚇")).toBe(false);
+    });
+});
+
+describe("bulletOutlineColor", () => {
+    it("outlines light colors in black", () => {
+        expect(bulletOutlineColor(Color.WHITE)).toBe(Color.BLACK);
+        expect(bulletOutlineColor(NYCT.GRAY)).toBe(Color.BLACK);
+        expect(bulletOutlineColor(NYCT.LIGHT_GRAY)).toBe(Color.BLACK);
+    });
+
+    it("outlines other colors in their own color", () => {
+        expect(bulletOutlineColor(Color.BLACK)).toBe(Color.BLACK);
+        expect(bulletOutlineColor(NYCT.BLUE)).toBe(NYCT.BLUE);
+        expect(bulletOutlineColor("#123456")).toBe("#123456");
+    });
+
+    it("ignores the case of the hex color", () => {
+        expect(bulletOutlineColor("#FFFFFF")).toBe(Color.BLACK);
+    });
+});
+
+describe("bulletSymbolColor", () => {
+    it("uses the NYCT text color for NYCT colors", () => {
+        expect(bulletSymbolColor(NYCT.BLUE)).toBe(Color.WHITE);
+        expect(bulletSymbolColor(NYCT.YELLOW)).toBe(Color.BLACK);
+        expect(bulletSymbolColor(NYCT.LIGHT_BLUE)).toBe(Color.BLACK);
+        expect(bulletSymbolColor(NYCT.GRAY)).toBe(Color.WHITE);
+    });
+
+    it("ignores the case of the hex color", () => {
+        expect(bulletSymbolColor(NYCT.YELLOW.toUpperCase())).toBe(Color.BLACK);
+    });
+
+    it("picks the more contrasting of black and white for other colors", () => {
+        expect(bulletSymbolColor(Color.BLACK)).toBe(Color.WHITE);
+        expect(bulletSymbolColor(Color.WHITE)).toBe(Color.BLACK);
+        expect(bulletSymbolColor("#00008b")).toBe(Color.WHITE); // dark blue
+        expect(bulletSymbolColor("#ffff99")).toBe(Color.BLACK); // pale yellow
+    });
+});
