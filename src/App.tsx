@@ -1,16 +1,16 @@
 import ToggleButton from "@mui/material/ToggleButton";
-import { useState } from "react";
+import { Fragment, useState } from "react";
 import type { JSX } from "react/jsx-runtime";
 import "./App.css";
 import { Color, NYCT } from "./colors";
 import BulletView from "./components/Bullet";
-import BulletEditor from "./components/BulletEditor";
 import InfiniteGrid from "./components/InfiniteGrid";
 import Sidebar, { SidebarSection } from "./components/Sidebar";
-import { BulletShape, createBullet, type Bullet } from "./model/bullet";
+import { BulletShape, createBullet } from "./model/bullet";
 import { createMapDocument, type MapDocument } from "./model/document";
 import type { Point } from "./model/point";
-import { Tool } from "./tools";
+import useAddBulletTool from "./tools/addBullet/useAddBulletTool";
+import { Tool, type ToolContext, type ToolController } from "./tools/tool";
 
 /** Placeholder content until documents can be loaded or edited. */
 const SAMPLE_DOCUMENT: MapDocument = createMapDocument([
@@ -33,41 +33,25 @@ const SAMPLE_DOCUMENT: MapDocument = createMapDocument([
 export default function App(): JSX.Element {
     const [mapDocument, setMapDocument] = useState<MapDocument>(SAMPLE_DOCUMENT);
     const [activeTool, setActiveTool] = useState<Tool | null>(null);
-    /** Cell under the pointer, for the placement ghost. */
+    /** Cell under the pointer, passed to tools for hover previews. */
     const [hoverCell, setHoverCell] = useState<Point | null>(null);
-    /** Bullet placed but not yet added to the document, while its editor is open. */
-    const [pendingBullet, setPendingBullet] = useState<Bullet | null>(null);
-    const [editorAnchor, setEditorAnchor] = useState<{ x: number; y: number } | null>(null);
 
-    const isOccupied = (p: Point) => mapDocument.bullets.some((b) => b.point.x === p.x && b.point.y === p.y);
+    const toolContext = (tool: Tool): ToolContext => ({
+        active: activeTool === tool,
+        document: mapDocument,
+        updateDocument: setMapDocument,
+        hoverCell,
+    });
+
+    // Every tool's hook runs on every render (hooks cannot be conditional);
+    // each one does nothing while it is not the active tool.
+    const tools: Record<Tool, ToolController> = {
+        [Tool.ADD_BULLET]: useAddBulletTool(toolContext(Tool.ADD_BULLET)),
+    };
+    const active = activeTool ? tools[activeTool] : null;
 
     /** Clicking the active tool's button again deselects it. */
     const toggleTool = (tool: Tool) => setActiveTool((t) => (t === tool ? null : tool));
-
-    const onCellClick = (point: Point, client: { x: number; y: number }) => {
-        if (activeTool !== Tool.ADD_BULLET || pendingBullet || isOccupied(point)) return;
-        setPendingBullet(createBullet(point, ""));
-        setEditorAnchor(client);
-    };
-
-    const commitPendingBullet = () => {
-        const bullet = pendingBullet;
-        if (bullet) {
-            setMapDocument((doc) => ({ ...doc, bullets: [...doc.bullets, bullet] }));
-        }
-        setPendingBullet(null);
-        setEditorAnchor(null);
-    };
-
-    const cancelPendingBullet = () => {
-        setPendingBullet(null);
-        setEditorAnchor(null);
-    };
-
-    const ghost =
-        activeTool === Tool.ADD_BULLET && !pendingBullet && hoverCell && !isOccupied(hoverCell)
-            ? createBullet(hoverCell, "")
-            : null;
 
     return (
         <div className="app-shell">
@@ -87,23 +71,20 @@ export default function App(): JSX.Element {
             <main className="map-workspace">
                 <InfiniteGrid
                     onCellHover={setHoverCell}
-                    onCellClick={onCellClick}
+                    onCellClick={active?.onCellClick}
                     onRightClick={() => setActiveTool(null)}
-                    cursor={ghost ? "crosshair" : undefined}
+                    cursor={active?.cursor}
                 >
                     {mapDocument.bullets.map((bullet) => (
                         <BulletView key={`${bullet.point.x},${bullet.point.y}`} bullet={bullet} />
                     ))}
-                    {pendingBullet && <BulletView bullet={pendingBullet} />}
-                    {ghost && <BulletView bullet={ghost} ghost />}
+                    {Object.entries(tools).map(([tool, controller]) => (
+                        <Fragment key={tool}>{controller.gridLayer}</Fragment>
+                    ))}
                 </InfiniteGrid>
-                <BulletEditor
-                    bullet={pendingBullet}
-                    anchor={editorAnchor}
-                    onChange={setPendingBullet}
-                    onAdd={commitPendingBullet}
-                    onCancel={cancelPendingBullet}
-                />
+                {Object.entries(tools).map(([tool, controller]) => (
+                    <Fragment key={tool}>{controller.overlay}</Fragment>
+                ))}
             </main>
         </div>
     );

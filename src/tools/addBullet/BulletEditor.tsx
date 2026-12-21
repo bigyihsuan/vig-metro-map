@@ -7,10 +7,10 @@ import ToggleButton from "@mui/material/ToggleButton";
 import ToggleButtonGroup from "@mui/material/ToggleButtonGroup";
 import Typography from "@mui/material/Typography";
 import type { JSX } from "react/jsx-runtime";
-import { Color, NYCT } from "../colors";
-import { U_PX } from "../constants";
-import BulletView from "./Bullet";
-import { BulletShape, bulletOutlineColor, isValidSymbol, type Bullet } from "../model/bullet";
+import { Color, NYCT } from "../../colors";
+import { U_PX } from "../../constants";
+import BulletView from "../../components/Bullet";
+import { BulletShape, bulletOutlineColor, isValidSymbol, type Bullet } from "../../model/bullet";
 
 /** Colors offered in the editor, in display order. */
 const PALETTE: readonly { name: string; value: string }[] = [

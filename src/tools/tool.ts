@@ -1,0 +1,34 @@
+import type { ReactNode } from "react";
+import type { MapDocument } from "../model/document";
+import type { Point } from "../model/point";
+
+/**
+ * Editor tools selectable from the sidebar. Editor state, not map content.
+ * At most one tool is active; null means "no tool selected".
+ */
+export const Tool = {
+    ADD_BULLET: "addBullet",
+} as const;
+export type Tool = (typeof Tool)[keyof typeof Tool];
+
+/** What App hands every tool hook. */
+export type ToolContext = {
+    /** Whether this tool is the active one. Inactive tools should render nothing. */
+    active: boolean;
+    document: MapDocument;
+    /** Applies a change to the document. */
+    updateDocument: (update: (doc: MapDocument) => MapDocument) => void;
+    /** Grid cell under the pointer, or null when the pointer is off the grid. */
+    hoverCell: Point | null;
+};
+
+/** What a tool hook gives back for App to wire into the grid and workspace. */
+export type ToolController = {
+    onCellClick?: (point: Point, client: { x: number; y: number }) => void;
+    /** CSS cursor for the grid while this tool is active. */
+    cursor?: string;
+    /** SVG content drawn in grid space, above the document's own content. */
+    gridLayer?: ReactNode;
+    /** HTML content drawn over the workspace, such as pop-up editors. */
+    overlay?: ReactNode;
+};
