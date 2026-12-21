@@ -1,4 +1,4 @@
-import { Color, NYCT } from "../colors";
+import { Color, NYCT, NYCTTextColor, type NYCTColor } from "../colors";
 import type { Point } from "./point";
 
 export const BulletShape = {
@@ -57,11 +57,18 @@ export function bulletOutlineColor(color: string): string {
     return BLACK_OUTLINED.has(color.toLowerCase()) ? Color.BLACK : color;
 }
 
+/** NYCT fill hex → its text color. */
+const NYCT_TEXT_BY_HEX: ReadonlyMap<string, string> = new Map(
+    (Object.keys(NYCT) as NYCTColor[]).map((name) => [NYCT[name], NYCTTextColor[name]]),
+);
+
 /**
- * Symbol color: whichever of black or white contrasts more with the bullet.
- * Gives white on black, and black on white, gray and yellow.
+ * Symbol color: the NYCT text color for NYCT colors; otherwise whichever of
+ * black or white contrasts more with the bullet.
  */
 export function bulletSymbolColor(color: string): string {
+    const nyct = NYCT_TEXT_BY_HEX.get(color.toLowerCase());
+    if (nyct) return nyct;
     const l = relativeLuminance(color);
     const contrastWithBlack = (l + 0.05) / 0.05;
     const contrastWithWhite = 1.05 / (l + 0.05);
