@@ -115,7 +115,8 @@ Tiles, bullets, and stations each have tools to manipulate them.
 The app starts in a "no tool selected" state.
 When a tool is selected by clicking its button in the sidebar, the app enters a state for that tool.
 The user does actions while in this state, then clicking the button again, clicking a different tool's button,
-or right-clicking on the canvas will exit the state.
+right-clicking on the canvas, or pressing Escape will exit the state.
+(While a tool's pop-up is open, Escape only closes the pop-up.)
 The state returns to "no tool selected", and the user can then use another tool.
 
 ### Exiting pop-ups

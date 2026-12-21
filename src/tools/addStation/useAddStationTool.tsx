@@ -1,5 +1,5 @@
 import TextField from "@mui/material/TextField";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import BulletView from "../../components/Bullet";
 import { StationLabelView } from "../../components/Station";
 import { createBullet, type Bullet } from "../../model/bullet";
@@ -31,22 +31,18 @@ type Draft = {
  *
  * Escape, right-click or leaving the tool at any step discards the station.
  */
-export default function useAddStationTool({ active, document, updateDocument, hoverCell }: ToolContext): ToolController {
+export default function useAddStationTool({
+    active,
+    document,
+    updateDocument,
+    hoverCell,
+}: ToolContext): ToolController {
     const [draft, setDraft] = useState<Draft | null>(null);
 
-    // Leaving the tool discards the station in progress.
+    // Leaving the tool (including by Escape while placing the label) discards the station in progress.
     if (!active && draft) setDraft(null);
 
-    // While placing the label there is no pop-up to catch Escape, so listen for it here.
     const placingLabel = draft?.phase === "label";
-    useEffect(() => {
-        if (!placingLabel) return;
-        const onKeyDown = (e: KeyboardEvent) => {
-            if (e.key === "Escape") setDraft(null);
-        };
-        window.addEventListener("keydown", onKeyDown);
-        return () => window.removeEventListener("keydown", onKeyDown);
-    }, [placingLabel]);
 
     const onCellClick = (point: Point, client: { x: number; y: number }) => {
         if (!active) return;

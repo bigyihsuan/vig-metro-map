@@ -1,5 +1,5 @@
 import ToggleButton from "@mui/material/ToggleButton";
-import { Fragment, useState } from "react";
+import { Fragment, useEffect, useState } from "react";
 import type { JSX } from "react/jsx-runtime";
 import "./App.css";
 import { Color, NYCT } from "./colors";
@@ -35,7 +35,7 @@ const SAMPLE_DOCUMENT: MapDocument = createMapDocument(
     [
         {
             label: {
-                name: "34 St\nPenn Station",
+                name: "34 St\nPenn\nStation",
                 point: {
                     x: 6,
                     y: 6,
@@ -70,6 +70,17 @@ export default function App(): JSX.Element {
         [Tool.ADD_STATION]: useAddStationTool(toolContext(Tool.ADD_STATION)),
     };
     const active = activeTool ? tools[activeTool] : null;
+
+    // Escape exits the active tool. A tool's open pop-up swallows Escape itself,
+    // so there Escape only closes the pop-up.
+    useEffect(() => {
+        if (!activeTool) return;
+        const onKeyDown = (e: KeyboardEvent) => {
+            if (e.key === "Escape") setActiveTool(null);
+        };
+        window.addEventListener("keydown", onKeyDown);
+        return () => window.removeEventListener("keydown", onKeyDown);
+    }, [activeTool]);
 
     /** Clicking the active tool's button again deselects it. */
     const toggleTool = (tool: Tool) => setActiveTool((t) => (t === tool ? null : tool));
