@@ -9,16 +9,19 @@ const RADIUS = U_PX / 2;
 const OUTLINE_PX = P_PX / 2;
 /** Symbol size relative to the bullet's 1u diameter, the same for every shape. */
 const FONT_SIZE = U_PX * 0.7;
+const GHOST_OPACITY = 0.4;
 
 type BulletViewProps = {
     bullet: Bullet;
+    /** Draw translucent, as a placement preview. */
+    ghost?: boolean;
 };
 
 /**
  * Renders a bullet in world coordinates (SVG user units = world px), centered
  * on its grid cell. Its outer edge, outline included, is exactly 1u across.
  */
-export default function BulletView({ bullet }: BulletViewProps): JSX.Element {
+export default function BulletView({ bullet, ghost = false }: BulletViewProps): JSX.Element {
     const cx = bullet.point.x * CELL_PX;
     const cy = bullet.point.y * CELL_PX;
     // Inset the path by half the stroke so the outline stays inside 1u.
@@ -27,7 +30,7 @@ export default function BulletView({ bullet }: BulletViewProps): JSX.Element {
     const stroke = bulletOutlineColor(bullet.color);
 
     return (
-        <g transform={`translate(${cx} ${cy})`}>
+        <g transform={`translate(${cx} ${cy})`} opacity={ghost ? GHOST_OPACITY : undefined}>
             {bullet.shape === BulletShape.DIAMOND ? (
                 <polygon
                     points={`0,${-r} ${r},0 0,${r} ${-r},0`}
@@ -47,6 +50,8 @@ export default function BulletView({ bullet }: BulletViewProps): JSX.Element {
                     fontFamily={BULLET_FONT_FAMILY}
                     fontWeight={700}
                     fontSize={FONT_SIZE}
+                    // Show the symbol as typed, even inside UI that uppercases text.
+                    style={{ textTransform: "none" }}
                 >
                     {bullet.symbol}
                 </text>

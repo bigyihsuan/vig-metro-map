@@ -97,3 +97,26 @@ There are two kinds:
 - Thin: A thin `1p` black line that connects two bullets between stations.
 - Dotted: A dotted `1p` wide black line similar to Thin.
 - Blob: A white blob with black outline that surrounds all bullets in the stations.
+
+
+## Tools
+
+Tiles, bullets, and stations each have tools to manipulate them.
+
+### Basic Flow
+
+The app starts in a "no tool selected" state.
+When a tool is selected by clicking its button in the sidebar, the app enters a state for that tool.
+The user does actions while in this state, then clicking the button again, clicking a different tool's button,
+or right-clicking on the canvas will exit the state.
+The state returns to "no tool selected", and the user can then use another tool.
+
+### Add Bullet
+
+The Add Bullet tool adds bullets to the canvas.
+When active, a ghost bullet appears on the user's cursor, snapped to the center of the cell that it is hovering over.
+When the user left clicks, a blank bullet is placed on the cell.
+A pop-up appears allowing the user to enter the symbol, color, and shape of the bullet.
+(TEMP: This symbol field will be removed when lines are implemented.)
+Pressing Enter or the Add button adds the bullet to the document, and it is rendered on the map.
+Pressing Escape, clicking away from the pop-up, or pressing the Cancel button discards the bullet.

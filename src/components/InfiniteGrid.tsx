@@ -1,7 +1,15 @@
-import { useEffect, useRef, useState, type PointerEvent, type ReactNode } from "react";
+import {
+    useEffect,
+    useRef,
+    useState,
+    type MouseEvent,
+    type PointerEvent,
+    type ReactNode,
+} from "react";
 import type { JSX } from "react/jsx-runtime";
 import { Color, GridLines } from "../colors";
 import { CELL_PX } from "../constants";
+import type { Point } from "../model/point";
 
 /** Screen-space line widths (CSS px), independent of zoom. */
 const MINOR_LINE_PX = 1;
@@ -13,6 +21,8 @@ const MIN_ZOOM = 0.1;
 const MAX_ZOOM = 10;
 /** Zoom multiplier per pixel of wheel delta. */
 const ZOOM_SENSITIVITY = 0.0015;
+/** A press that moves less than this (CSS px) is a click, not a pan. */
+const CLICK_SLOP_PX = 4;
 
 export type Viewport = {
     /** Screen offset (CSS px) of world (0,0) from the center of the canvas. */
@@ -80,14 +90,50 @@ type InfiniteGridProps = {
      * cell (0,0)). Drawn above the grid with the same pan and zoom.
      */
     children?: ReactNode;
+    /** Called with the cell under the pointer as it moves, and null when it leaves. */
+    onCellHover?: (point: Point | null) => void;
+    /**
+     * Called when the canvas is left-clicked without panning, with the cell
+     * clicked and the pointer's position in the viewport.
+     */
+    onCellClick?: (point: Point, client: { x: number; y: number }) => void;
+    /** Called on right-click; the browser's context menu is suppressed when set. */
+    onRightClick?: () => void;
+    /** CSS cursor over the canvas. */
+    cursor?: string;
 };
 
-export default function InfiniteGrid({ children }: InfiniteGridProps): JSX.Element {
+export default function InfiniteGrid({
+    children,
+    onCellHover,
+    onCellClick,
+    onRightClick,
+    cursor,
+}: InfiniteGridProps): JSX.Element {
     const containerRef = useRef<HTMLDivElement>(null);
     const canvasRef = useRef<HTMLCanvasElement>(null);
     const [size, setSize] = useState({ width: 0, height: 0 });
     const [view, setView] = useState<Viewport>({ panX: 0, panY: 0, zoom: 1 });
-    const dragRef = useRef<{ pointerId: number; lastX: number; lastY: number } | null>(null);
+    const dragRef = useRef<{
+        pointerId: number;
+        startX: number;
+        startY: number;
+        lastX: number;
+        lastY: number;
+        /** Whether the pointer has moved far enough to count as a pan. */
+        panning: boolean;
+    } | null>(null);
+
+    /** The grid cell under a viewport position. */
+    const cellAt = (clientX: number, clientY: number): Point | null => {
+        const el = containerRef.current;
+        if (!el) return null;
+        const rect = el.getBoundingClientRect();
+        const worldX = (clientX - rect.left - rect.width / 2 - view.panX) / view.zoom;
+        const worldY = (clientY - rect.top - rect.height / 2 - view.panY) / view.zoom;
+        // Cell (x, y) is centered on world (x * CELL_PX, y * CELL_PX).
+        return { x: Math.round(worldX / CELL_PX), y: Math.round(worldY / CELL_PX) };
+    };
 
     // Track container size.
     useEffect(() => {
@@ -145,12 +191,27 @@ export default function InfiniteGrid({ children }: InfiniteGridProps): JSX.Eleme
     const onPointerDown = (e: PointerEvent<HTMLDivElement>) => {
         if (e.button !== 0) return; // left click only
         e.currentTarget.setPointerCapture(e.pointerId);
-        dragRef.current = { pointerId: e.pointerId, lastX: e.clientX, lastY: e.clientY };
+        dragRef.current = {
+            pointerId: e.pointerId,
+            startX: e.clientX,
+            startY: e.clientY,
+            lastX: e.clientX,
+            lastY: e.clientY,
+            panning: false,
+        };
     };
 
     const onPointerMove = (e: PointerEvent<HTMLDivElement>) => {
+        onCellHover?.(cellAt(e.clientX, e.clientY));
         const drag = dragRef.current;
         if (!drag || drag.pointerId !== e.pointerId) return;
+        if (
+            !drag.panning &&
+            Math.hypot(e.clientX - drag.startX, e.clientY - drag.startY) < CLICK_SLOP_PX
+        ) {
+            return;
+        }
+        drag.panning = true;
         const dx = e.clientX - drag.lastX;
         const dy = e.clientY - drag.lastY;
         drag.lastX = e.clientX;
@@ -159,11 +220,22 @@ export default function InfiniteGrid({ children }: InfiniteGridProps): JSX.Eleme
     };
 
     const endDrag = (e: PointerEvent<HTMLDivElement>) => {
-        if (dragRef.current?.pointerId !== e.pointerId) return;
+        const drag = dragRef.current;
+        if (drag?.pointerId !== e.pointerId) return;
         dragRef.current = null;
         if (e.currentTarget.hasPointerCapture(e.pointerId)) {
             e.currentTarget.releasePointerCapture(e.pointerId);
         }
+        if (e.type === "pointerup" && !drag.panning && onCellClick) {
+            const point = cellAt(e.clientX, e.clientY);
+            if (point) onCellClick(point, { x: e.clientX, y: e.clientY });
+        }
+    };
+
+    const onContextMenu = (e: MouseEvent<HTMLDivElement>) => {
+        if (!onRightClick) return;
+        e.preventDefault();
+        onRightClick();
     };
 
     return (
@@ -174,6 +246,8 @@ export default function InfiniteGrid({ children }: InfiniteGridProps): JSX.Eleme
             onPointerMove={onPointerMove}
             onPointerUp={endDrag}
             onPointerCancel={endDrag}
+            onPointerLeave={() => onCellHover?.(null)}
+            onContextMenu={onContextMenu}
             style={{
                 position: "relative",
                 width: "100%",
@@ -182,6 +256,7 @@ export default function InfiniteGrid({ children }: InfiniteGridProps): JSX.Eleme
                 touchAction: "none",
                 userSelect: "none",
                 background: Color.WHITE,
+                cursor,
             }}
         >
             <canvas
