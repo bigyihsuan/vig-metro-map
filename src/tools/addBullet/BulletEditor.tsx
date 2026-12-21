@@ -6,6 +6,7 @@ import TextField from "@mui/material/TextField";
 import ToggleButton from "@mui/material/ToggleButton";
 import ToggleButtonGroup from "@mui/material/ToggleButtonGroup";
 import Typography from "@mui/material/Typography";
+import type { ReactNode } from "react";
 import type { JSX } from "react/jsx-runtime";
 import { Color, NYCT } from "../../colors";
 import { U_PX } from "../../constants";
@@ -56,10 +57,28 @@ type BulletEditorProps = {
     onAdd: () => void;
     /** Called when the user discards the bullet (Escape, click away or the Cancel button). */
     onCancel: () => void;
+    /** Extra fields shown above the bullet's own, such as a station name. */
+    children?: ReactNode;
+    /** Text of the confirm button. Default "Add". */
+    addLabel?: string;
+    /** Blocks confirming, by Enter or the button, while true. */
+    addDisabled?: boolean;
+    /** Whether the symbol field takes focus on open. Default true; turn off when a child field does. */
+    autoFocusSymbol?: boolean;
 };
 
 /** Pop-up for setting a bullet's symbol, color and shape. Edits apply live. */
-export default function BulletEditor({ bullet, anchor, onChange, onAdd, onCancel }: BulletEditorProps): JSX.Element {
+export default function BulletEditor({
+    bullet,
+    anchor,
+    onChange,
+    onAdd,
+    onCancel,
+    children,
+    addLabel = "Add",
+    addDisabled = false,
+    autoFocusSymbol = true,
+}: BulletEditorProps): JSX.Element {
     const open = bullet !== null && anchor !== null;
 
     return (
@@ -78,16 +97,19 @@ export default function BulletEditor({ bullet, anchor, onChange, onAdd, onCancel
                     onKeyDown={(e) => {
                         // Enter adds the bullet from anywhere in the pop-up, except on
                         // the Cancel and Add buttons, which handle it as a click.
-                        if (e.key !== "Enter") return;
+                        // Shift+Enter is left alone, for line breaks in multi-line fields.
+                        if (e.key !== "Enter" || e.shiftKey) return;
                         if ((e.target as HTMLElement).closest("[data-action]")) return;
                         e.preventDefault();
-                        onAdd();
+                        if (!addDisabled) onAdd();
                     }}
                 >
+                    {children}
+
                     <TextField
                         label="Symbol"
                         size="small"
-                        autoFocus
+                        autoFocus={autoFocusSymbol}
                         value={bullet.symbol}
                         helperText="One character, or empty"
                         onChange={(e) => {
@@ -163,8 +185,14 @@ export default function BulletEditor({ bullet, anchor, onChange, onAdd, onCancel
                         <Button size="small" data-action="cancel" onClick={onCancel}>
                             Cancel
                         </Button>
-                        <Button size="small" variant="contained" data-action="add" onClick={onAdd}>
-                            Add
+                        <Button
+                            size="small"
+                            variant="contained"
+                            data-action="add"
+                            disabled={addDisabled}
+                            onClick={onAdd}
+                        >
+                            {addLabel}
                         </Button>
                     </Box>
                 </Stack>

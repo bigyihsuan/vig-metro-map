@@ -6,10 +6,12 @@ import { Color, NYCT } from "./colors";
 import BulletView from "./components/Bullet";
 import InfiniteGrid from "./components/InfiniteGrid";
 import Sidebar, { SidebarSection } from "./components/Sidebar";
+import StationView from "./components/Station";
 import { BulletShape, createBullet } from "./model/bullet";
 import { createMapDocument, type MapDocument } from "./model/document";
 import type { Point } from "./model/point";
 import useAddBulletTool from "./tools/addBullet/useAddBulletTool";
+import useAddStationTool from "./tools/addStation/useAddStationTool";
 import { Tool, type ToolContext, type ToolController } from "./tools/tool";
 
 /** Placeholder content until documents can be loaded or edited. */
@@ -47,6 +49,7 @@ export default function App(): JSX.Element {
     // each one does nothing while it is not the active tool.
     const tools: Record<Tool, ToolController> = {
         [Tool.ADD_BULLET]: useAddBulletTool(toolContext(Tool.ADD_BULLET)),
+        [Tool.ADD_STATION]: useAddStationTool(toolContext(Tool.ADD_STATION)),
     };
     const active = activeTool ? tools[activeTool] : null;
 
@@ -67,6 +70,17 @@ export default function App(): JSX.Element {
                         Add Bullet
                     </ToggleButton>
                 </SidebarSection>
+                <SidebarSection label="Stations">
+                    <ToggleButton
+                        value={Tool.ADD_STATION}
+                        selected={activeTool === Tool.ADD_STATION}
+                        onChange={() => toggleTool(Tool.ADD_STATION)}
+                        size="small"
+                        fullWidth
+                    >
+                        Add Station
+                    </ToggleButton>
+                </SidebarSection>
             </Sidebar>
             <main className="map-workspace">
                 <InfiniteGrid
@@ -78,6 +92,10 @@ export default function App(): JSX.Element {
                     {mapDocument.bullets.map((bullet) => (
                         <BulletView key={`${bullet.point.x},${bullet.point.y}`} bullet={bullet} />
                     ))}
+                    {mapDocument.stations.map((station) => {
+                        const { x, y } = station.bullets[0].point;
+                        return <StationView key={`${x},${y}`} station={station} />;
+                    })}
                     {Object.entries(tools).map(([tool, controller]) => (
                         <Fragment key={tool}>{controller.gridLayer}</Fragment>
                     ))}

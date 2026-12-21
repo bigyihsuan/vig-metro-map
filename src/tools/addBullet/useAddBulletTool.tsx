@@ -1,6 +1,7 @@
 import { useState } from "react";
 import BulletView from "../../components/Bullet";
 import { createBullet, type Bullet } from "../../model/bullet";
+import { isCellOccupied } from "../../model/document";
 import type { Point } from "../../model/point";
 import type { ToolContext, ToolController } from "../tool";
 import BulletEditor from "./BulletEditor";
@@ -14,7 +15,7 @@ export default function useAddBulletTool({ active, document, updateDocument, hov
     const [pendingBullet, setPendingBullet] = useState<Bullet | null>(null);
     const [editorAnchor, setEditorAnchor] = useState<{ x: number; y: number } | null>(null);
 
-    const isOccupied = (p: Point) => document.bullets.some((b) => b.point.x === p.x && b.point.y === p.y);
+    const isOccupied = (p: Point) => isCellOccupied(document, p);
 
     const onCellClick = (point: Point, client: { x: number; y: number }) => {
         if (!active || pendingBullet || isOccupied(point)) return;

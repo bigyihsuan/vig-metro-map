@@ -8,6 +8,7 @@ import type { Point } from "../model/point";
  */
 export const Tool = {
     ADD_BULLET: "addBullet",
+    ADD_STATION: "addStation",
 } as const;
 export type Tool = (typeof Tool)[keyof typeof Tool];
 
