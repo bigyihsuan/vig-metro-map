@@ -24,7 +24,7 @@ const SAMPLE_DOCUMENT: MapDocument = createMapDocument([
     createBullet({ x: 2, y: 1 }, "7", { color: NYCT.PURPLE }),
     createBullet({ x: 3, y: 1 }, "6", { color: NYCT.GREEN, shape: BulletShape.DIAMOND }),
     createBullet({ x: 4, y: 1 }, "S", { color: NYCT.GRAY }),
-    createBullet({ x: 5, y: 1 }, "W", { color: NYCT.GREEN, shape: BulletShape.DIAMOND }),
+    createBullet({ x: 5, y: 1 }, "a", { color: NYCT.GREEN, shape: BulletShape.DIAMOND }),
     createBullet({ x: 0, y: 2 }, "", { color: NYCT.LIGHT_BLUE }),
     createBullet({ x: 1, y: 2 }, "W", { color: Color.WHITE }),
     createBullet({ x: 2, y: 2 }, "B"),

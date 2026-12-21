@@ -22,4 +22,4 @@ wsl -d Ubuntu --cd /mnt/d/Programming/GithubRepos/vig-metro-map -- bash -c ". ~/
 
 ## Linefeeds
 
-Use LF only. Change any existing CRLFs and CRs to LF.
+Use LF only.
