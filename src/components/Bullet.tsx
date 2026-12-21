@@ -1,0 +1,56 @@
+import "@fontsource-variable/inter";
+import type { JSX } from "react/jsx-runtime";
+import { CELL_PX, P_PX, U_PX } from "../constants";
+import { BulletShape, bulletOutlineColor, bulletSymbolColor, type Bullet } from "../model/bullet";
+
+export const BULLET_FONT_FAMILY = "'Inter Variable', sans-serif";
+
+const RADIUS = U_PX / 2;
+const OUTLINE_PX = P_PX / 2;
+/** Symbol size relative to the bullet's 1u diameter, the same for every shape. */
+const FONT_SIZE = U_PX * 0.7;
+
+type BulletViewProps = {
+    bullet: Bullet;
+};
+
+/**
+ * Renders a bullet in world coordinates (SVG user units = world px), centered
+ * on its grid cell. Its outer edge, outline included, is exactly 1u across.
+ */
+export default function BulletView({ bullet }: BulletViewProps): JSX.Element {
+    const cx = bullet.point.x * CELL_PX;
+    const cy = bullet.point.y * CELL_PX;
+    // Inset the path by half the stroke so the outline stays inside 1u.
+    const r = RADIUS - OUTLINE_PX / 2;
+    const fill = bullet.color;
+    const stroke = bulletOutlineColor(bullet.color);
+
+    return (
+        <g transform={`translate(${cx} ${cy})`}>
+            {bullet.shape === BulletShape.DIAMOND ? (
+                <polygon
+                    points={`0,${-r} ${r},0 0,${r} ${-r},0`}
+                    fill={fill}
+                    stroke={stroke}
+                    strokeWidth={OUTLINE_PX}
+                    strokeLinejoin="round"
+                />
+            ) : (
+                <circle r={r} fill={fill} stroke={stroke} strokeWidth={OUTLINE_PX} />
+            )}
+            {bullet.symbol !== "" && (
+                <text
+                    textAnchor="middle"
+                    dominantBaseline="central"
+                    fill={bulletSymbolColor(bullet.color)}
+                    fontFamily={BULLET_FONT_FAMILY}
+                    fontWeight={700}
+                    fontSize={FONT_SIZE}
+                >
+                    {bullet.symbol}
+                </text>
+            )}
+        </g>
+    );
+}

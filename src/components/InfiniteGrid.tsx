@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type PointerEvent } from "react";
+import { useEffect, useRef, useState, type PointerEvent, type ReactNode } from "react";
 import type { JSX } from "react/jsx-runtime";
 import { Color, GridLines } from "../colors";
 import { CELL_PX } from "../constants";
@@ -74,7 +74,15 @@ function drawGrid(ctx: CanvasRenderingContext2D, width: number, height: number, 
     strokeAxis(originY, height, false);
 }
 
-export default function InfiniteGrid(): JSX.Element {
+type InfiniteGridProps = {
+    /**
+     * SVG content in world coordinates (world px, origin at the center of
+     * cell (0,0)). Drawn above the grid with the same pan and zoom.
+     */
+    children?: ReactNode;
+};
+
+export default function InfiniteGrid({ children }: InfiniteGridProps): JSX.Element {
     const containerRef = useRef<HTMLDivElement>(null);
     const canvasRef = useRef<HTMLCanvasElement>(null);
     const [size, setSize] = useState({ width: 0, height: 0 });
@@ -167,6 +175,7 @@ export default function InfiniteGrid(): JSX.Element {
             onPointerUp={endDrag}
             onPointerCancel={endDrag}
             style={{
+                position: "relative",
                 width: "100%",
                 height: "100%",
                 overflow: "hidden",
@@ -179,6 +188,23 @@ export default function InfiniteGrid(): JSX.Element {
                 ref={canvasRef}
                 style={{ display: "block", width: "100%", height: "100%" }}
             />
+            <svg
+                width={size.width}
+                height={size.height}
+                style={{
+                    position: "absolute",
+                    inset: 0,
+                    overflow: "hidden",
+                    // Let drags fall through to the container for panning.
+                    pointerEvents: "none",
+                }}
+            >
+                <g
+                    transform={`translate(${size.width / 2 + view.panX} ${size.height / 2 + view.panY}) scale(${view.zoom})`}
+                >
+                    {children}
+                </g>
+            </svg>
         </div>
     );
 }

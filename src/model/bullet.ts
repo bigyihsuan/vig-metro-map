@@ -1,0 +1,79 @@
+import { Color, NYCT } from "../colors";
+import type { Point } from "./point";
+
+export const BulletShape = {
+    CIRCLE: "circle",
+    DIAMOND: "diamond",
+} as const;
+export type BulletShape = (typeof BulletShape)[keyof typeof BulletShape];
+
+/**
+ * A service bullet. Plain data, so it can live in the map document as JSON.
+ * Always belongs to a station; positioned on the center of a grid cell.
+ */
+type Bullet = {
+    /** Integer grid coordinates of the cell the bullet sits in. */
+    point: Point;
+    /** Default circle. */
+    shape: BulletShape;
+    /**
+     * A single character, always present. May be the empty string, which
+     * draws a bullet with no symbol (e.g. Staten Island Railroad).
+     */
+    symbol: string;
+    /** Hex color of the bullet's fill. Default black. */
+    color: string;
+};
+
+export type { Bullet };
+
+export function createBullet(
+    point: Point,
+    symbol: string,
+    options: { shape?: BulletShape; color?: string } = {},
+): Bullet {
+    if (!isValidSymbol(symbol)) {
+        throw new Error(`Bullet symbol must be at most one character, got "${symbol}"`);
+    }
+    return {
+        point,
+        shape: options.shape ?? BulletShape.CIRCLE,
+        symbol,
+        color: options.color ?? Color.BLACK,
+    };
+}
+
+/** A symbol is empty or exactly one user-perceived character. */
+export function isValidSymbol(symbol: string): boolean {
+    const segments = new Intl.Segmenter(undefined, { granularity: "grapheme" }).segment(symbol);
+    return [...segments].length <= 1;
+}
+
+/** Light bullets that would vanish against the white map get a black outline. */
+const BLACK_OUTLINED: ReadonlySet<string> = new Set([Color.WHITE, NYCT.GRAY, NYCT.LIGHT_GRAY]);
+
+/** Outline color; the bullet's own color unless it is a light color. */
+export function bulletOutlineColor(color: string): string {
+    return BLACK_OUTLINED.has(color.toLowerCase()) ? Color.BLACK : color;
+}
+
+/**
+ * Symbol color: whichever of black or white contrasts more with the bullet.
+ * Gives white on black, and black on white, gray and yellow.
+ */
+export function bulletSymbolColor(color: string): string {
+    const l = relativeLuminance(color);
+    const contrastWithBlack = (l + 0.05) / 0.05;
+    const contrastWithWhite = 1.05 / (l + 0.05);
+    return contrastWithBlack > contrastWithWhite ? Color.BLACK : Color.WHITE;
+}
+
+/** WCAG relative luminance of a #rrggbb color. */
+function relativeLuminance(hex: string): number {
+    const n = parseInt(hex.replace("#", ""), 16);
+    const [r, g, b] = [(n >> 16) & 0xff, (n >> 8) & 0xff, n & 0xff].map((c) => {
+        const s = c / 255;
+        return s <= 0.03928 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4;
+    });
+    return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+}
