@@ -50,7 +50,7 @@ export function isValidSymbol(symbol: string): boolean {
 }
 
 /** Light bullets that would vanish against the white map get a black outline. */
-const BLACK_OUTLINED: ReadonlySet<string> = new Set([Color.WHITE, NYCT.GRAY, NYCT.LIGHT_GRAY]);
+const BLACK_OUTLINED: ReadonlySet<string> = new Set([Color.WHITE, Color.GRAY, Color.LIGHT_GRAY]);
 
 /** Outline color; the bullet's own color unless it is a light color. */
 export function bulletOutlineColor(color: string): string {

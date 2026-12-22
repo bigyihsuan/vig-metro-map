@@ -17,7 +17,7 @@ import { BulletShape, bulletOutlineColor, isValidSymbol, type Bullet } from "../
 const PALETTE: readonly { name: string; value: string }[] = [
     { name: "BLACK", value: Color.BLACK },
     { name: "WHITE", value: Color.WHITE },
-    { name: "LIGHT_GRAY", value: NYCT.LIGHT_GRAY },
+    { name: "LIGHT_GRAY", value: Color.LIGHT_GRAY },
     ...Object.entries(NYCT)
         .filter(([name]) => name !== "LIGHT_GRAY")
         .map(([name, value]) => ({ name, value })),

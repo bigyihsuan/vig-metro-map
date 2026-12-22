@@ -13,6 +13,8 @@ import type { Point } from "./model/point";
 import useAddBulletTool from "./tools/addBullet/useAddBulletTool";
 import useAddStationTool from "./tools/addStation/useAddStationTool";
 import { Tool, type ToolContext, type ToolController } from "./tools/tool";
+import { ThemeProvider } from "@mui/material/styles";
+import { theme } from "./theme";
 
 /** Placeholder content until documents can be loaded or edited. */
 const SAMPLE_DOCUMENT: MapDocument = createMapDocument(
@@ -113,53 +115,57 @@ export default function App(): JSX.Element {
     const toggleTool = (tool: Tool) => setActiveTool((t) => (t === tool ? null : tool));
 
     return (
-        <div className="app-shell">
-            <Sidebar>
-                <SidebarSection label="Bullets">
-                    <ToggleButton
-                        value={Tool.ADD_BULLET}
-                        selected={activeTool === Tool.ADD_BULLET}
-                        onChange={() => toggleTool(Tool.ADD_BULLET)}
-                        size="small"
-                        fullWidth
+        <ThemeProvider theme={theme}>
+            <div className="app-shell">
+                <Sidebar>
+                    <SidebarSection label="Bullets">
+                        <ToggleButton
+                            value={Tool.ADD_BULLET}
+                            selected={activeTool === Tool.ADD_BULLET}
+                            onChange={() => toggleTool(Tool.ADD_BULLET)}
+                            size="small"
+                            fullWidth
+                            color="primary"
+                        >
+                            Add Bullet
+                        </ToggleButton>
+                    </SidebarSection>
+                    <SidebarSection label="Stations">
+                        <ToggleButton
+                            value={Tool.ADD_STATION}
+                            selected={activeTool === Tool.ADD_STATION}
+                            onChange={() => toggleTool(Tool.ADD_STATION)}
+                            size="small"
+                            fullWidth
+                            color="primary"
+                        >
+                            Add Station
+                        </ToggleButton>
+                    </SidebarSection>
+                </Sidebar>
+                <main className="map-workspace">
+                    <InfiniteGrid
+                        onCellHover={setHoverCell}
+                        onCellClick={active?.onCellClick}
+                        onRightClick={() => setActiveTool(null)}
+                        cursor={active?.cursor}
                     >
-                        Add Bullet
-                    </ToggleButton>
-                </SidebarSection>
-                <SidebarSection label="Stations">
-                    <ToggleButton
-                        value={Tool.ADD_STATION}
-                        selected={activeTool === Tool.ADD_STATION}
-                        onChange={() => toggleTool(Tool.ADD_STATION)}
-                        size="small"
-                        fullWidth
-                    >
-                        Add Station
-                    </ToggleButton>
-                </SidebarSection>
-            </Sidebar>
-            <main className="map-workspace">
-                <InfiniteGrid
-                    onCellHover={setHoverCell}
-                    onCellClick={active?.onCellClick}
-                    onRightClick={() => setActiveTool(null)}
-                    cursor={active?.cursor}
-                >
-                    {mapDocument.bullets.map((bullet) => (
-                        <BulletView key={`${bullet.point.x},${bullet.point.y}`} bullet={bullet} />
-                    ))}
-                    {mapDocument.stations.map((station) => {
-                        const { x, y } = station.bullets[0].point;
-                        return <StationView key={`${x},${y}`} station={station} />;
-                    })}
+                        {mapDocument.bullets.map((bullet) => (
+                            <BulletView key={`${bullet.point.x},${bullet.point.y}`} bullet={bullet} />
+                        ))}
+                        {mapDocument.stations.map((station) => {
+                            const { x, y } = station.bullets[0].point;
+                            return <StationView key={`${x},${y}`} station={station} />;
+                        })}
+                        {Object.entries(tools).map(([tool, controller]) => (
+                            <Fragment key={tool}>{controller.gridLayer}</Fragment>
+                        ))}
+                    </InfiniteGrid>
                     {Object.entries(tools).map(([tool, controller]) => (
-                        <Fragment key={tool}>{controller.gridLayer}</Fragment>
+                        <Fragment key={tool}>{controller.overlay}</Fragment>
                     ))}
-                </InfiniteGrid>
-                {Object.entries(tools).map(([tool, controller]) => (
-                    <Fragment key={tool}>{controller.overlay}</Fragment>
-                ))}
-            </main>
-        </div>
+                </main>
+            </div>
+        </ThemeProvider>
     );
 }

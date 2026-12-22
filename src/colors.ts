@@ -16,6 +16,7 @@ export const NYCT = {
 export const Color = {
     BLACK: "#000000",
     WHITE: "#ffffff",
+    ...NYCT,
 } as const;
 
 export const NYCTTextColor = {

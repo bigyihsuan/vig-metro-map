@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { Color, NYCT } from "../colors";
+import { Color } from "../colors";
 import { BulletShape, bulletOutlineColor, bulletSymbolColor, createBullet, isValidSymbol } from "./bullet";
 
 describe("createBullet", () => {
@@ -13,9 +13,9 @@ describe("createBullet", () => {
     });
 
     it("takes a shape and color", () => {
-        const bullet = createBullet({ x: 0, y: 0 }, "6", { shape: BulletShape.DIAMOND, color: NYCT.GREEN });
+        const bullet = createBullet({ x: 0, y: 0 }, "6", { shape: BulletShape.DIAMOND, color: Color.GREEN });
         expect(bullet.shape).toBe(BulletShape.DIAMOND);
-        expect(bullet.color).toBe(NYCT.GREEN);
+        expect(bullet.color).toBe(Color.GREEN);
     });
 
     it("allows an empty symbol", () => {
@@ -51,13 +51,13 @@ describe("isValidSymbol", () => {
 describe("bulletOutlineColor", () => {
     it("outlines light colors in black", () => {
         expect(bulletOutlineColor(Color.WHITE)).toBe(Color.BLACK);
-        expect(bulletOutlineColor(NYCT.GRAY)).toBe(Color.BLACK);
-        expect(bulletOutlineColor(NYCT.LIGHT_GRAY)).toBe(Color.BLACK);
+        expect(bulletOutlineColor(Color.GRAY)).toBe(Color.BLACK);
+        expect(bulletOutlineColor(Color.LIGHT_GRAY)).toBe(Color.BLACK);
     });
 
     it("outlines other colors in their own color", () => {
         expect(bulletOutlineColor(Color.BLACK)).toBe(Color.BLACK);
-        expect(bulletOutlineColor(NYCT.BLUE)).toBe(NYCT.BLUE);
+        expect(bulletOutlineColor(Color.BLUE)).toBe(Color.BLUE);
         expect(bulletOutlineColor("#123456")).toBe("#123456");
     });
 
@@ -68,14 +68,14 @@ describe("bulletOutlineColor", () => {
 
 describe("bulletSymbolColor", () => {
     it("uses the NYCT text color for NYCT colors", () => {
-        expect(bulletSymbolColor(NYCT.BLUE)).toBe(Color.WHITE);
-        expect(bulletSymbolColor(NYCT.YELLOW)).toBe(Color.BLACK);
-        expect(bulletSymbolColor(NYCT.LIGHT_BLUE)).toBe(Color.BLACK);
-        expect(bulletSymbolColor(NYCT.GRAY)).toBe(Color.WHITE);
+        expect(bulletSymbolColor(Color.BLUE)).toBe(Color.WHITE);
+        expect(bulletSymbolColor(Color.YELLOW)).toBe(Color.BLACK);
+        expect(bulletSymbolColor(Color.LIGHT_BLUE)).toBe(Color.BLACK);
+        expect(bulletSymbolColor(Color.GRAY)).toBe(Color.WHITE);
     });
 
     it("ignores the case of the hex color", () => {
-        expect(bulletSymbolColor(NYCT.YELLOW.toUpperCase())).toBe(Color.BLACK);
+        expect(bulletSymbolColor(Color.YELLOW.toUpperCase())).toBe(Color.BLACK);
     });
 
     it("picks the more contrasting of black and white for other colors", () => {
