@@ -1,3 +1,4 @@
+import { v4 as uuidv4 } from "uuid";
 import type { Bullet } from "./bullet";
 import type { Point } from "./point";
 
@@ -8,11 +9,13 @@ import type { Point } from "./point";
 type StationLabel = { name: string; point: Point };
 
 type Station = {
+    /** Stable unique ID (UUID v4), for referring to the station across edits. */
+    id: string;
     label: StationLabel;
     bullets: Bullet[];
 };
 
-export function createStation(label: StationLabel, bullets: Bullet[]): Station {
+export function createStation(label: StationLabel, bullets: Bullet[], id: string = uuidv4()): Station {
     if (!isValidStationName(label.name)) {
         throw new Error(`Station name must not be blank, got "${label.name}"`);
     }
@@ -20,6 +23,7 @@ export function createStation(label: StationLabel, bullets: Bullet[]): Station {
         throw new Error(`Station bullet list must have at least 1 bullet, got none`);
     }
     return {
+        id,
         label,
         bullets,
     };

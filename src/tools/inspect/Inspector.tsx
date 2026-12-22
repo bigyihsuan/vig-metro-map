@@ -39,7 +39,7 @@ export default function Inspector({ document, selected, updateDocument, onDone }
         <Fields onDone={onDone}>
             <BulletFields
                 bullet={bullet}
-                onChange={(next) => updateDocument((doc) => replaceBullet(doc, selected, next))}
+                onChange={(next) => updateDocument((doc) => replaceBullet(doc, next))}
                 autoFocusSymbol
             />
         </Fields>

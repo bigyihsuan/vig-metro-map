@@ -53,15 +53,15 @@ export function StationLabelView({ label, ghost = false, elementRef }: StationLa
 
 type StationViewProps = {
     station: Station;
-    /** The station's place in `doc.stations`. When given, its bullets and label are clickable. */
-    index?: number;
+    /** Makes the station's bullets and label clickable. */
+    inspectable?: boolean;
 };
 
 /**
  * Renders a station in world coordinates: its thick transfer bars, its
  * bullets on top of them, and its label.
  */
-export default function StationView({ station, index }: StationViewProps): JSX.Element {
+export default function StationView({ station, inspectable = false }: StationViewProps): JSX.Element {
     return (
         <g>
             {stationTransferBars(station).map(({ from, to }) => (
@@ -77,16 +77,16 @@ export default function StationView({ station, index }: StationViewProps): JSX.E
                     strokeLinecap="butt"
                 />
             ))}
-            {station.bullets.map((bullet, i) => (
+            {station.bullets.map((bullet) => (
                 <BulletView
-                    key={`${bullet.point.x},${bullet.point.y}`}
+                    key={bullet.id}
                     bullet={bullet}
-                    elementRef={index === undefined ? undefined : { kind: "stationBullet", station: index, bullet: i }}
+                    elementRef={inspectable ? { kind: "bullet", id: bullet.id } : undefined}
                 />
             ))}
             <StationLabelView
                 label={station.label}
-                elementRef={index === undefined ? undefined : { kind: "stationLabel", station: index }}
+                elementRef={inspectable ? { kind: "stationLabel", station: station.id } : undefined}
             />
         </g>
     );

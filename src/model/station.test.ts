@@ -8,7 +8,14 @@ describe("createStation", () => {
 
     it("builds a station from a label and bullets", () => {
         const label = { name: "Fulton St", point: { x: 1, y: 0 } };
-        expect(createStation(label, [bullet])).toEqual({ label, bullets: [bullet] });
+        const station = createStation(label, [bullet]);
+        expect(station).toEqual({ id: station.id, label, bullets: [bullet] });
+    });
+
+    it("gives each station a distinct ID, unless one is given", () => {
+        const label = { name: "Fulton St", point: { x: 1, y: 0 } };
+        expect(createStation(label, [bullet]).id).not.toBe(createStation(label, [bullet]).id);
+        expect(createStation(label, [bullet], "fixed").id).toBe("fixed");
     });
 
     it("rejects a station with no bullets", () => {

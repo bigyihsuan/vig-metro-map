@@ -2,9 +2,13 @@ import { describe, expect, it } from "vitest";
 import { Color } from "../colors";
 import { BulletShape, bulletOutlineColor, bulletSymbolColor, createBullet, isValidSymbol } from "./bullet";
 
+const UUID_V4 = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
+
 describe("createBullet", () => {
     it("defaults to a black circle", () => {
-        expect(createBullet({ x: 1, y: 2 }, "A")).toEqual({
+        const bullet = createBullet({ x: 1, y: 2 }, "A");
+        expect(bullet).toEqual({
+            id: bullet.id,
             point: { x: 1, y: 2 },
             shape: BulletShape.CIRCLE,
             symbol: "A",
@@ -16,6 +20,17 @@ describe("createBullet", () => {
         const bullet = createBullet({ x: 0, y: 0 }, "6", { shape: BulletShape.DIAMOND, color: Color.GREEN });
         expect(bullet.shape).toBe(BulletShape.DIAMOND);
         expect(bullet.color).toBe(Color.GREEN);
+    });
+
+    it("gives each bullet a distinct UUID v4", () => {
+        const a = createBullet({ x: 0, y: 0 }, "A");
+        const b = createBullet({ x: 0, y: 0 }, "A");
+        expect(a.id).toMatch(UUID_V4);
+        expect(b.id).not.toBe(a.id);
+    });
+
+    it("keeps a given ID", () => {
+        expect(createBullet({ x: 0, y: 0 }, "A", { id: "fixed" }).id).toBe("fixed");
     });
 
     it("allows an empty symbol", () => {

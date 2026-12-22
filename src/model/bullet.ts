@@ -1,3 +1,4 @@
+import { v4 as uuidv4 } from "uuid";
 import { Color, NYCT, NYCTTextColor, type NYCTColor } from "../colors";
 import type { Point } from "./point";
 
@@ -12,6 +13,8 @@ export type BulletShape = (typeof BulletShape)[keyof typeof BulletShape];
  * Always belongs to a station; positioned on the center of a grid cell.
  */
 type Bullet = {
+    /** Stable unique ID (UUID v4), for referring to the bullet across edits. */
+    id: string;
     /** Integer grid coordinates of the cell the bullet sits in. */
     point: Point;
     /** Default circle. */
@@ -30,12 +33,13 @@ export type { Bullet };
 export function createBullet(
     point: Point,
     symbol: string,
-    options: { shape?: BulletShape; color?: string } = {},
+    options: { shape?: BulletShape; color?: string; id?: string } = {},
 ): Bullet {
     if (!isValidSymbol(symbol)) {
         throw new Error(`Bullet symbol must be at most one character, got "${symbol}"`);
     }
     return {
+        id: options.id ?? uuidv4(),
         point,
         shape: options.shape ?? BulletShape.CIRCLE,
         symbol,

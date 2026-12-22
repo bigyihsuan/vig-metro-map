@@ -9,6 +9,7 @@ import InfiniteGrid from "./components/InfiniteGrid";
 import Sidebar, { SidebarSection } from "./components/Sidebar";
 import StationView from "./components/Station";
 import { createBullet } from "./model/bullet";
+import { createStation } from "./model/station";
 import { createMapDocument, type MapDocument } from "./model/document";
 import type { Point } from "./model/point";
 import useAddBulletTool from "./tools/addBullet/useAddBulletTool";
@@ -23,62 +24,62 @@ import { APP_NAME } from "./strings";
 const SAMPLE_DOCUMENT: MapDocument = createMapDocument(
     [],
     [
-        {
-            label: {
+        createStation(
+            {
                 name: "34 St\nPenn\nStation",
                 point: {
                     x: -2,
                     y: 0,
                 },
             },
-            bullets: [
+            [
                 createBullet({ x: 0, y: 0 }, "A", { color: Color.BLACK }),
                 createBullet({ x: 1, y: 0 }, "C", { color: Color.BLACK }),
                 createBullet({ x: 2, y: 0 }, "E", { color: Color.BLACK }),
             ],
-        },
-        {
-            label: {
+        ),
+        createStation(
+            {
                 name: "4 Av-9 St",
                 point: {
                     x: -3,
                     y: 3,
                 },
             },
-            bullets: [
+            [
                 createBullet({ x: 0, y: 3 }, "G"),
                 createBullet({ x: 0, y: 4 }, "F"),
                 createBullet({ x: 1, y: 3 }, "R"),
             ],
-        },
-        {
-            label: {
+        ),
+        createStation(
+            {
                 name: "Queens Plaza",
                 point: {
                     x: 7,
                     y: 3,
                 },
             },
-            bullets: [
+            [
                 createBullet({ x: 4, y: 0 }, "R"),
                 createBullet({ x: 5, y: 1 }, "F"),
                 createBullet({ x: 6, y: 2 }, "E"),
             ],
-        },
-        {
-            label: {
+        ),
+        createStation(
+            {
                 name: "Some St",
                 point: {
                     x: 0,
                     y: 6,
                 },
             },
-            bullets: [
+            [
                 createBullet({ x: 4, y: 5 }, "1"),
                 createBullet({ x: 5, y: 6 }, "7"),
                 createBullet({ x: 3, y: 6 }, "Q"),
             ],
-        },
+        ),
     ],
 );
 
@@ -166,17 +167,12 @@ export default function App(): JSX.Element {
                         onRightClick={() => setActiveTool(Tool.INSPECT)}
                         cursor={active.cursor}
                     >
-                        {mapDocument.bullets.map((bullet, index) => (
-                            <BulletView
-                                key={`${bullet.point.x},${bullet.point.y}`}
-                                bullet={bullet}
-                                elementRef={{ kind: "bullet", index }}
-                            />
+                        {mapDocument.bullets.map((bullet) => (
+                            <BulletView key={bullet.id} bullet={bullet} elementRef={{ kind: "bullet", id: bullet.id }} />
                         ))}
-                        {mapDocument.stations.map((station, index) => {
-                            const { x, y } = station.bullets[0].point;
-                            return <StationView key={`${x},${y}`} station={station} index={index} />;
-                        })}
+                        {mapDocument.stations.map((station) => (
+                            <StationView key={station.id} station={station} inspectable />
+                        ))}
                         {Object.entries(tools).map(([tool, controller]) => (
                             <Fragment key={tool}>{controller.gridLayer}</Fragment>
                         ))}
