@@ -9,10 +9,11 @@ type InspectOptions = {
     /** Starts the Add Bullet tool for the station with this ID. */
     onAddBullet: (station: string) => void;
     /**
-     * Keeps the selection while another tool is active, to show it again when
-     * Inspect comes back, such as while adding bullets to the selected station.
+     * ID of a station to select while another tool is active, to show its
+     * inspector when Inspect comes back, such as the station the Add Bullet
+     * tool is adding to. Null ends the selection instead.
      */
-    keepSelection: boolean;
+    returnTo: string | null;
 };
 
 /**
@@ -25,13 +26,19 @@ type InspectOptions = {
  */
 export default function useInspectTool(
     { active, document, updateDocument }: ToolContext,
-    { onAddBullet, keepSelection }: InspectOptions,
+    { onAddBullet, returnTo }: InspectOptions,
 ): ToolController {
     const [selected, setSelected] = useState<ElementRef | null>(null);
 
-    // Leaving the tool, or the element leaving the document, ends the selection,
-    // except while `keepSelection` holds it for when the tool comes back.
-    if (selected && ((!active && !keepSelection) || !elementExists(document, selected))) setSelected(null);
+    // While another tool is active, the selection is the `returnTo` station, if any.
+    if (!active) {
+        const ref: ElementRef | null = returnTo === null ? null : { kind: "stationLabel", station: returnTo };
+        // A new station is not in the document until its first bullet is added.
+        const want = ref && elementExists(document, ref) ? ref : null;
+        if (!sameRef(selected, want)) setSelected(want);
+    }
+    // The element leaving the document ends the selection.
+    if (selected && !elementExists(document, selected)) setSelected(null);
 
     useEffect(() => {
         if (!active || !selected) return;
@@ -71,4 +78,8 @@ export default function useInspectTool(
             ),
         },
     };
+}
+
+function sameRef(a: ElementRef | null, b: ElementRef | null): boolean {
+    return a === b || (a !== null && b !== null && encodeElementRef(a) === encodeElementRef(b));
 }

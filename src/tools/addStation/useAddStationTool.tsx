@@ -1,106 +1,74 @@
-import TextField from "@mui/material/TextField";
 import { useState } from "react";
-import BulletView from "../../components/Bullet";
 import { StationLabelView } from "../../components/Station";
-import { createBulletAppearance, type BulletAppearance } from "../../model/bullet";
-import { isCellOccupied } from "../../model/document";
 import type { Point } from "../../model/point";
-import { createStation, isValidStationName } from "../../model/station";
-import BulletEditor from "../addBullet/BulletEditor";
+import type { StationLabel } from "../../model/station";
 import type { ToolContext, ToolController } from "../tool";
 import LabelAnchor from "./LabelAnchor";
+import StationNameEditor from "./StationNameEditor";
 
-/** A station being built, before it joins the document. */
+/** Text of the ghost label before the station has a name. */
+const PLACEHOLDER_NAME = "Station name";
+
+/** A station's label being placed, while the pop-up for its name is open. */
 type Draft = {
-    /** The station's first bullet, already placed on its cell. It gets its IDs when the station is made. */
-    bullet: BulletAppearance;
-    name: string;
-    /**
-     * `edit`: the pop-up for the name and first bullet is open, anchored at `anchor`.
-     * `label`: the pop-up is done, and the next click places the label.
-     */
-    phase: "edit" | "label";
+    label: StationLabel;
+    /** Viewport position the pop-up is anchored at. */
     anchor: { x: number; y: number };
 };
 
 /**
- * Add Station tool: shows a ghost bullet on the hovered empty cell. Clicking
- * places the station's first bullet and opens a pop-up for its name and the
- * bullet; then a ghost label follows the pointer, and clicking places the
- * label and adds the station to the document.
+ * Add Station tool: a ghost label follows the pointer. Clicking places the
+ * station's label and opens a pop-up for its name; confirming it calls
+ * `onLabelPlaced`, which goes on to adding the station's bullets.
  *
- * Escape, right-click or leaving the tool at any step discards the station.
+ * Escape, right-click or leaving the tool before then discards the station.
  */
-export default function useAddStationTool({
-    active,
-    document,
-    updateDocument,
-    hoverCell,
-}: ToolContext): ToolController {
+export default function useAddStationTool(
+    { active, hoverCell }: ToolContext,
+    { onLabelPlaced }: { onLabelPlaced: (label: StationLabel) => void },
+): ToolController {
     const [draft, setDraft] = useState<Draft | null>(null);
 
-    // Leaving the tool (including by Escape while placing the label) discards the station in progress.
+    // Leaving the tool discards the station in progress.
     if (!active && draft) setDraft(null);
 
-    const placingLabel = draft?.phase === "label";
-
     const onCellClick = (point: Point, client: { x: number; y: number }) => {
-        if (!active) return;
-        if (!draft) {
-            if (isCellOccupied(document, point)) return;
-            setDraft({ bullet: createBulletAppearance(point, ""), name: "", phase: "edit", anchor: client });
-        } else if (draft.phase === "label") {
-            const station = createStation({ name: draft.name, point }, [draft.bullet]);
-            updateDocument((doc) => ({ ...doc, stations: [...doc.stations, station] }));
-            setDraft(null);
-        }
+        if (!active || draft) return;
+        setDraft({ label: { name: "", point }, anchor: client });
     };
 
-    const ghostBullet =
-        active && !draft && hoverCell && !isCellOccupied(document, hoverCell)
-            ? createBulletAppearance(hoverCell, "")
-            : null;
-    const ghostLabel = placingLabel && hoverCell ? { name: draft.name, point: hoverCell } : null;
+    const ghost = active && !draft && hoverCell ? { name: PLACEHOLDER_NAME, point: hoverCell } : null;
 
     return {
         onCellClick,
-        cursor: ghostBullet || ghostLabel ? "crosshair" : undefined,
+        cursor: ghost ? "crosshair" : undefined,
         gridLayer: (
             <>
-                {draft && <BulletView bullet={draft.bullet} />}
-                {ghostBullet && <BulletView bullet={ghostBullet} ghost />}
-                {ghostLabel && (
+                {draft && (
                     <>
-                        <LabelAnchor point={ghostLabel.point} />
-                        <StationLabelView label={ghostLabel} ghost />
+                        <LabelAnchor point={draft.label.point} />
+                        <StationLabelView label={draft.label} />
+                    </>
+                )}
+                {ghost && (
+                    <>
+                        <LabelAnchor point={ghost.point} />
+                        <StationLabelView label={ghost} ghost />
                     </>
                 )}
             </>
         ),
         overlay: (
-            <BulletEditor
-                bullet={draft?.phase === "edit" ? draft.bullet : null}
+            <StationNameEditor
+                name={draft?.label.name ?? null}
                 anchor={draft?.anchor ?? null}
-                onChange={(bullet) => setDraft((d) => d && { ...d, bullet })}
-                onAdd={() => setDraft((d) => d && { ...d, phase: "label" })}
+                onChange={(name) => setDraft((d) => d && { ...d, label: { ...d.label, name } })}
+                onNext={() => {
+                    if (draft) onLabelPlaced(draft.label);
+                    setDraft(null);
+                }}
                 onCancel={() => setDraft(null)}
-                addLabel="Next"
-                addDisabled={!isValidStationName(draft?.name ?? "")}
-                autoFocusSymbol={false}
-            >
-                <TextField
-                    label="Station name"
-                    size="small"
-                    autoFocus
-                    multiline
-                    value={draft?.name ?? ""}
-                    helperText="Shift+Enter for a new line"
-                    onChange={(e) => {
-                        const name = e.target.value;
-                        setDraft((d) => d && { ...d, name });
-                    }}
-                />
-            </BulletEditor>
+            />
         ),
     };
 }

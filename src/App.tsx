@@ -1,6 +1,7 @@
 import ToggleButton from "@mui/material/ToggleButton";
 import clsx from "clsx";
 import { Fragment, useEffect, useState } from "react";
+import { v4 as uuidv4 } from "uuid";
 import type { JSX } from "react/jsx-runtime";
 import "./App.css";
 import { Color } from "./colors";
@@ -11,7 +12,7 @@ import { createBulletAppearance } from "./model/bullet";
 import { createStation } from "./model/station";
 import { createMapDocument, type MapDocument } from "./model/document";
 import type { Point } from "./model/point";
-import useAddBulletTool from "./tools/addBullet/useAddBulletTool";
+import useAddBulletTool, { type AddBulletTarget } from "./tools/addBullet/useAddBulletTool";
 import useAddStationTool from "./tools/addStation/useAddStationTool";
 import useInspectTool from "./tools/inspect/useInspectTool";
 import { Tool, type ToolContext, type ToolController } from "./tools/tool";
@@ -84,8 +85,8 @@ export default function App(): JSX.Element {
     const [activeTool, setActiveTool] = useState<Tool>(Tool.INSPECT);
     /** Cell under the pointer, passed to tools for hover previews. */
     const [hoverCell, setHoverCell] = useState<Point | null>(null);
-    /** Station the Add Bullet tool adds to; set when the tool is started from a station's inspector. */
-    const [bulletStation, setBulletStation] = useState<string | null>(null);
+    /** Station the Add Bullet tool adds to: the one whose inspector started it, or a new one. */
+    const [bulletTarget, setBulletTarget] = useState<AddBulletTarget | null>(null);
 
     const toolContext = (tool: Tool): ToolContext => ({
         active: activeTool === tool,
@@ -96,20 +97,24 @@ export default function App(): JSX.Element {
 
     // Every tool's hook runs on every render (hooks cannot be conditional);
     // each one does nothing while it is not the active tool.
+    const addBulletsTo = (target: AddBulletTarget) => {
+        setBulletTarget(target);
+        setActiveTool(Tool.ADD_BULLET);
+    };
     const tools: Record<Tool, ToolController> = {
         [Tool.INSPECT]: useInspectTool(toolContext(Tool.INSPECT), {
-            onAddBullet: (station) => {
-                setBulletStation(station);
-                setActiveTool(Tool.ADD_BULLET);
-            },
+            onAddBullet: (station) => addBulletsTo({ station }),
             // Adding bullets returns to the inspector of the station they were added to.
-            keepSelection: activeTool === Tool.ADD_BULLET,
+            returnTo: activeTool === Tool.ADD_BULLET ? (bulletTarget?.station ?? null) : null,
         }),
         [Tool.ADD_BULLET]: useAddBulletTool(toolContext(Tool.ADD_BULLET), {
-            station: bulletStation,
+            target: bulletTarget,
             onExit: () => setActiveTool(Tool.INSPECT),
         }),
-        [Tool.ADD_STATION]: useAddStationTool(toolContext(Tool.ADD_STATION)),
+        // A new station's label comes first, then its bullets.
+        [Tool.ADD_STATION]: useAddStationTool(toolContext(Tool.ADD_STATION), {
+            onLabelPlaced: (label) => addBulletsTo({ station: uuidv4(), label }),
+        }),
     };
     const active = tools[activeTool];
 

@@ -143,7 +143,9 @@ and a station's dialog links to each of its bullets. Following a link inspects t
 ### Add Bullet
 
 The Add Bullet tool adds bullets to the canvas.
-It is only accessible from the station inspector menu, as bullets are not "free-floating" without a station.
+It is only accessible from the station inspector menu, as bullets are not "free-floating" without a station,
+and it follows on from the Add Station tool for the new station.
+A new station's first bullet may go on any empty cell, and the station joins the document with it.
 The bullets it places are added to that station.
 When active, a ghost bullet appears on the user's cursor, snapped to the center of the cell that it is hovering over.
 The ghost only appears on empty cells next to one of the station's bullets (including diagonally)
@@ -162,10 +164,10 @@ Exiting it, by the Done button in the sidebar or the usual ways, returns to the 
 
 The Add Station tool adds a station to the document.
 
-1. The user activates the tool. A ghost bullet appears on the user's cursor.
-2. The user left-clicks on the map. A pop-up for placing the first bullet appears.
-3. Another different ghost bullet appears, for placing the station label.
-4. On click, the station label will be placed at that location.
-5. The station is complete.
+1. The user activates the tool. A ghost station label appears on the user's cursor.
+2. The user left-clicks on the map. The label is placed there, and a pop-up for the station name appears.
+3. Pressing Enter or the Next button starts the Add Bullet tool for the new station.
+4. The first bullet placed adds the station to the document; the user goes on adding its other bullets.
+5. Exiting the Add Bullet tool completes the station and opens the station's inspector.
 
-The user may exit this flow at any time, and it will discard the station.
+The user may exit this flow at any time before the first bullet is added, and it will discard the station.
