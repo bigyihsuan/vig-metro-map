@@ -1,7 +1,12 @@
+import ChevronLeftIcon from "@mui/icons-material/ChevronLeft";
+import ChevronRightIcon from "@mui/icons-material/ChevronRight";
 import Box from "@mui/material/Box";
 import Divider from "@mui/material/Divider";
 import Drawer from "@mui/material/Drawer";
+import IconButton from "@mui/material/IconButton";
+import Paper from "@mui/material/Paper";
 import Stack from "@mui/material/Stack";
+import Tooltip from "@mui/material/Tooltip";
 import Typography from "@mui/material/Typography";
 import { useRef, useState, type KeyboardEvent, type PointerEvent, type ReactNode } from "react";
 import type { JSX } from "react/jsx-runtime";
@@ -24,11 +29,13 @@ type SidebarProps = {
 /**
  * Left-hand tool panel. Sits in the app's flex row beside the map workspace,
  * so the workspace (and its canvas) shrinks to fit rather than sliding under it.
- * Its width can be changed by dragging its right edge.
+ * Its width can be changed by dragging its right edge, and it can be collapsed
+ * out of the way; a floating button over the map's top-left corner reopens it.
  */
 export default function Sidebar({ title = "Tools", children }: SidebarProps): JSX.Element {
     const [width, setWidth] = useState(SIDEBAR_DEFAULT_WIDTH);
     const [dragging, setDragging] = useState(false);
+    const [open, setOpen] = useState(true);
     /** Pointer x and sidebar width at the start of the current drag. */
     const dragStart = useRef<{ x: number; width: number } | null>(null);
 
@@ -67,69 +74,117 @@ export default function Sidebar({ title = "Tools", children }: SidebarProps): JS
     };
 
     return (
-        <Box sx={{ position: "relative", display: "flex", flexShrink: 0, width }}>
-            <Drawer
-                variant="permanent"
-                anchor="left"
-                sx={{
-                    width: "100%",
-                    "& .MuiDrawer-paper": {
-                        width: "100%",
-                        // Keep the paper in normal flow instead of MUI's default `position: fixed`.
-                        position: "relative",
-                        boxSizing: "border-box",
-                    },
-                }}
-            >
-                <Box sx={{ px: 2, py: 1.5 }}>
-                    <Typography variant="h6" component="h2" noWrap>
-                        {title}
-                    </Typography>
-                </Box>
-                <Divider />
-                <Stack sx={{ flex: 1, overflowY: "auto" }} divider={<Divider flexItem />}>
-                    {children}
-                </Stack>
-            </Drawer>
+        <Box
+            sx={(theme) => ({
+                position: "relative",
+                display: "flex",
+                flexShrink: 0,
+                // The slot shrinks to nothing while collapsed, so the workspace takes the room.
+                width: open ? width : 0,
+                // No transition while dragging, or the edge would lag behind the pointer.
+                transition: dragging
+                    ? "none"
+                    : theme.transitions.create("width", {
+                          easing: open ? theme.transitions.easing.easeOut : theme.transitions.easing.sharp,
+                          duration: open
+                              ? theme.transitions.duration.enteringScreen
+                              : theme.transitions.duration.leavingScreen,
+                      }),
+            })}
+        >
+            {/* Clips the paper while the slot narrows; the paper keeps its full width. */}
+            <Box sx={{ display: "flex", width: "100%", overflow: "hidden" }}>
+                <Drawer
+                    variant="persistent"
+                    anchor="left"
+                    open={open}
+                    sx={{
+                        width,
+                        flexShrink: 0,
+                        "& .MuiDrawer-paper": {
+                            width,
+                            // Keep the paper in normal flow instead of MUI's default `position: fixed`.
+                            position: "relative",
+                            boxSizing: "border-box",
+                        },
+                    }}
+                >
+                    <Box sx={{ display: "flex", alignItems: "center", gap: 1, pl: 2, pr: 1, py: 1.5 }}>
+                        <Typography variant="h6" component="h2" noWrap sx={{ flex: 1 }}>
+                            {title}
+                        </Typography>
+                        <Tooltip title="Collapse sidebar">
+                            <IconButton aria-label="Collapse sidebar" size="small" onClick={() => setOpen(false)}>
+                                <ChevronLeftIcon fontSize="small" />
+                            </IconButton>
+                        </Tooltip>
+                    </Box>
+                    <Divider />
+                    <Stack sx={{ flex: 1, overflowY: "auto" }} divider={<Divider flexItem />}>
+                        {children}
+                    </Stack>
+                </Drawer>
+            </Box>
 
-            <Box
-                role="separator"
-                aria-orientation="vertical"
-                aria-label="Resize sidebar"
-                aria-valuenow={width}
-                aria-valuemin={SIDEBAR_MIN_WIDTH}
-                aria-valuemax={SIDEBAR_MAX_WIDTH}
-                tabIndex={0}
-                onPointerDown={onPointerDown}
-                onPointerMove={onPointerMove}
-                onPointerUp={endDrag}
-                onPointerCancel={endDrag}
-                onKeyDown={onKeyDown}
-                sx={{
-                    position: "absolute",
-                    top: 0,
-                    bottom: 0,
-                    right: -HANDLE_PX / 2,
-                    width: HANDLE_PX,
-                    zIndex: (theme) => theme.zIndex.drawer + 1,
-                    cursor: "col-resize",
-                    touchAction: "none",
-                    outline: "none",
-                    // Thin visible line centered in the grab area, shown on hover/drag/focus.
-                    "&::after": {
-                        content: '""',
+            {!open && (
+                <Paper
+                    elevation={3}
+                    sx={{
+                        position: "absolute",
+                        top: 8,
+                        left: 8,
+                        zIndex: (theme) => theme.zIndex.drawer + 1,
+                        borderRadius: "50%",
+                    }}
+                >
+                    <Tooltip title="Expand sidebar" placement="right">
+                        <IconButton aria-label="Expand sidebar" size="small" onClick={() => setOpen(true)}>
+                            <ChevronRightIcon fontSize="small" />
+                        </IconButton>
+                    </Tooltip>
+                </Paper>
+            )}
+
+            {open && (
+                <Box
+                    role="separator"
+                    aria-orientation="vertical"
+                    aria-label="Resize sidebar"
+                    aria-valuenow={width}
+                    aria-valuemin={SIDEBAR_MIN_WIDTH}
+                    aria-valuemax={SIDEBAR_MAX_WIDTH}
+                    tabIndex={0}
+                    onPointerDown={onPointerDown}
+                    onPointerMove={onPointerMove}
+                    onPointerUp={endDrag}
+                    onPointerCancel={endDrag}
+                    onKeyDown={onKeyDown}
+                    sx={{
                         position: "absolute",
                         top: 0,
                         bottom: 0,
-                        left: HANDLE_PX / 2 - 1,
-                        width: 2,
-                        bgcolor: "primary.main",
-                        opacity: dragging ? 1 : 0,
-                        transition: "opacity 120ms",
-                    },
-                    "&:hover::after, &:focus-visible::after": { opacity: 1 },
-                }}
-            />
+                        right: -HANDLE_PX / 2,
+                        width: HANDLE_PX,
+                        zIndex: (theme) => theme.zIndex.drawer + 1,
+                        cursor: "col-resize",
+                        touchAction: "none",
+                        outline: "none",
+                        // Thin visible line centered in the grab area, shown on hover/drag/focus.
+                        "&::after": {
+                            content: '""',
+                            position: "absolute",
+                            top: 0,
+                            bottom: 0,
+                            left: HANDLE_PX / 2 - 1,
+                            width: 2,
+                            bgcolor: "primary.main",
+                            opacity: dragging ? 1 : 0,
+                            transition: "opacity 120ms",
+                        },
+                        "&:hover::after, &:focus-visible::after": { opacity: 1 },
+                    }}
+                />
+            )}
 
             {/* While dragging, keep the resize cursor and block text selection everywhere. */}
             {dragging && (
