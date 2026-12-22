@@ -29,3 +29,14 @@
 ![l-shape-yankee](img/specimens/l-shape-yankee.png)
 
 ![l-shape-4av-9st](img/specimens/l-shape-4av-9st.png)
+
+## Tennesine's App Flow
+
+### Stations
+
+- click tool
+- toast (?) pops up with instructions
+- click on canvas, places station. station has default styling and random name.
+- new toast (?) appears as "context menu" for the station.
+  - rename, label stuff, station style, delete station
+- click off or x button to close
