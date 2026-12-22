@@ -73,6 +73,7 @@ The color of the symbol is dependent on the color of the bullet.
 
 Stations are a group of bullets connected by transfers.
 A station must have a name and at least one bullet.
+Each bullet in a station records the station's ID, so a bullet knows which station it belongs to.
 
 Stations may only have the following shapes:
 
@@ -136,6 +137,8 @@ When clicked, a dialog appears over the sidebar that shows various properties (*
 The dialog allows for changing the shown properties, shows changes to the element live.
 The inspected element is outlined on the map.
 Clicking another element inspects it instead; clicking empty map, the dialog's close button, Enter or Escape closes the dialog.
+The dialog links to the elements joined to the inspected one: a bullet's dialog links to its station,
+and a station's dialog links to each of its bullets. Following a link inspects that element instead.
 
 ### Add Station
 

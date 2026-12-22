@@ -12,8 +12,14 @@ type Station = {
     /** Stable unique ID (UUID v4), for referring to the station across edits. */
     id: string;
     label: StationLabel;
+    /** The station's bullets, each with `station` set to this station's ID. */
     bullets: Bullet[];
 };
+
+/**
+ * A station owning the given bullets, each given the station's ID as its
+ * `station`. The ID is a new UUID v4 unless one is given.
+ */
 
 export function createStation(label: StationLabel, bullets: Bullet[], id: string = uuidv4()): Station {
     if (!isValidStationName(label.name)) {
@@ -25,7 +31,7 @@ export function createStation(label: StationLabel, bullets: Bullet[], id: string
     return {
         id,
         label,
-        bullets,
+        bullets: bullets.map((b) => ({ ...b, station: id })),
     };
 }
 

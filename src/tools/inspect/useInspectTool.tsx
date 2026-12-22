@@ -9,7 +9,9 @@ import SelectionHighlight from "./SelectionHighlight";
  * Inspect tool, the default: clicking a bullet or station label selects it
  * and opens a dialog over the sidebar for its properties (all but its
  * position), which change the document live. Clicking empty map, the dialog's
- * close button, Enter or Escape closes it; clicking another element switches to it.
+ * close button, Enter or Escape closes it; clicking another element, or a
+ * link in the dialog to a joined element (a bullet's station, a station's
+ * bullets), switches to it.
  */
 export default function useInspectTool({ active, document, updateDocument }: ToolContext): ToolController {
     const [selected, setSelected] = useState<ElementRef | null>(null);
@@ -46,6 +48,7 @@ export default function useInspectTool({ active, document, updateDocument }: Too
                     document={document}
                     selected={selected}
                     updateDocument={updateDocument}
+                    onSelect={setSelected}
                     onDone={close}
                 />
             ),

@@ -5,9 +5,8 @@ import ToggleButtonGroup from "@mui/material/ToggleButtonGroup";
 import Typography from "@mui/material/Typography";
 import type { JSX } from "react/jsx-runtime";
 import { Color, NYCT } from "../colors";
-import { U_PX } from "../constants";
 import { BulletShape, bulletOutlineColor, isValidSymbol, type Bullet } from "../model/bullet";
-import BulletView from "./Bullet";
+import BulletIcon from "./BulletIcon";
 
 /** Colors offered in the editor, in display order. */
 const PALETTE: readonly { name: string; value: string }[] = [
@@ -27,21 +26,6 @@ const SHAPES: readonly { shape: BulletShape; label: string }[] = [
     { shape: BulletShape.CIRCLE, label: "Circle" },
     { shape: BulletShape.DIAMOND, label: "Diamond" },
 ];
-
-/** The bullet as it would look with the given shape, drawn at the origin. */
-function ShapePreview({ bullet, shape }: { bullet: Bullet; shape: BulletShape }): JSX.Element {
-    return (
-        <svg
-            width={SHAPE_PREVIEW_PX}
-            height={SHAPE_PREVIEW_PX}
-            viewBox={`${-U_PX / 2} ${-U_PX / 2} ${U_PX} ${U_PX}`}
-            aria-hidden
-            style={{ flexShrink: 0 }}
-        >
-            <BulletView bullet={{ ...bullet, shape, point: { x: 0, y: 0 } }} />
-        </svg>
-    );
-}
 
 type BulletFieldsProps = {
     bullet: Bullet;
@@ -118,7 +102,7 @@ export default function BulletFields({ bullet, onChange, autoFocusSymbol = false
                 >
                     {SHAPES.map(({ shape, label }) => (
                         <ToggleButton key={shape} value={shape} sx={{ gap: 1 }}>
-                            <ShapePreview bullet={bullet} shape={shape} />
+                            <BulletIcon bullet={{ ...bullet, shape }} size={SHAPE_PREVIEW_PX} />
                             {label}
                         </ToggleButton>
                     ))}

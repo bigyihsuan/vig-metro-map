@@ -64,6 +64,11 @@ export function getStation(doc: MapDocument, ref: ElementRef): Station | undefin
     return ref.kind === "stationLabel" ? doc.stations.find((s) => s.id === ref.station) : undefined;
 }
 
+/** The station that owns a bullet, or undefined for a free-floating bullet. */
+export function getBulletStation(doc: MapDocument, bullet: Bullet): Station | undefined {
+    return bullet.station === null ? undefined : doc.stations.find((s) => s.id === bullet.station);
+}
+
 /** Whether the element a ref points at exists in the document. */
 export function elementExists(doc: MapDocument, ref: ElementRef): boolean {
     return ref.kind === "stationLabel" ? getStation(doc, ref) !== undefined : getBullet(doc, ref) !== undefined;

@@ -1,33 +1,61 @@
+import ChevronRightIcon from "@mui/icons-material/ChevronRight";
+import Box from "@mui/material/Box";
+import List from "@mui/material/List";
+import ListItemButton from "@mui/material/ListItemButton";
+import ListItemIcon from "@mui/material/ListItemIcon";
+import ListItemText from "@mui/material/ListItemText";
 import Stack from "@mui/material/Stack";
 import TextField from "@mui/material/TextField";
+import Typography from "@mui/material/Typography";
 import { useState, type KeyboardEvent, type ReactNode } from "react";
 import type { JSX } from "react/jsx-runtime";
 import BulletFields from "../../components/BulletFields";
+import BulletIcon from "../../components/BulletIcon";
+import type { Bullet } from "../../model/bullet";
 import type { MapDocument } from "../../model/document";
-import { getBullet, getStation, renameStation, replaceBullet, type ElementRef } from "../../model/elementRef";
-import { isValidStationName } from "../../model/station";
+import {
+    getBullet,
+    getBulletStation,
+    getStation,
+    renameStation,
+    replaceBullet,
+    type ElementRef,
+} from "../../model/elementRef";
+import { isValidStationName, type Station } from "../../model/station";
 import type { ToolContext } from "../tool";
+
+/** Size of the bullet icons in link rows. */
+const LINK_ICON_PX = 24;
 
 type InspectorProps = {
     document: MapDocument;
     selected: ElementRef;
     updateDocument: ToolContext["updateDocument"];
+    /** Inspects another element instead, from a link in this one. */
+    onSelect: (ref: ElementRef) => void;
     /** Called when the user confirms with Enter. */
     onDone: () => void;
 };
 
 /**
- * The selected element's editable properties, all but its position. Changes
- * apply to the document as they are made.
+ * The selected element's editable properties, all but its position, and links
+ * to the elements it is joined to. Changes apply to the document as they are made.
  */
-export default function Inspector({ document, selected, updateDocument, onDone }: InspectorProps): JSX.Element | null {
+export default function Inspector({
+    document,
+    selected,
+    updateDocument,
+    onSelect,
+    onDone,
+}: InspectorProps): JSX.Element | null {
     if (selected.kind === "stationLabel") {
         const station = getStation(document, selected);
         if (!station) return null;
         return (
-            <StationNameField
-                initialName={station.label.name}
-                onChange={(name) => updateDocument((doc) => renameStation(doc, selected.station, name))}
+            <StationInspector
+                station={station}
+                onRename={(name) => updateDocument((doc) => renameStation(doc, station.id, name))}
+                onSelect={onSelect}
                 onDone={onDone}
             />
         );
@@ -35,6 +63,7 @@ export default function Inspector({ document, selected, updateDocument, onDone }
 
     const bullet = getBullet(document, selected);
     if (!bullet) return null;
+    const station = getBulletStation(document, bullet);
     return (
         <Fields onDone={onDone}>
             <BulletFields
@@ -42,21 +71,27 @@ export default function Inspector({ document, selected, updateDocument, onDone }
                 onChange={(next) => updateDocument((doc) => replaceBullet(doc, next))}
                 autoFocusSymbol
             />
+            {station && (
+                <LinkSection label="Station">
+                    <StationLink station={station} onSelect={onSelect} />
+                </LinkSection>
+            )}
         </Fields>
     );
 }
 
-type StationNameFieldProps = {
-    initialName: string;
+type StationInspectorProps = {
+    station: Station;
     /** Called with each valid name as it is typed. */
-    onChange: (name: string) => void;
+    onRename: (name: string) => void;
+    onSelect: (ref: ElementRef) => void;
     onDone: () => void;
 };
 
-function StationNameField({ initialName, onChange, onDone }: StationNameFieldProps): JSX.Element {
+function StationInspector({ station, onRename, onSelect, onDone }: StationInspectorProps): JSX.Element {
     // Kept apart from the document so the field can be blank for a moment
     // while the document keeps the last valid name.
-    const [name, setName] = useState(initialName);
+    const [name, setName] = useState(station.label.name);
     const valid = isValidStationName(name);
 
     return (
@@ -72,10 +107,67 @@ function StationNameField({ initialName, onChange, onDone }: StationNameFieldPro
                 onChange={(e) => {
                     const next = e.target.value;
                     setName(next);
-                    if (isValidStationName(next)) onChange(next);
+                    if (isValidStationName(next)) onRename(next);
                 }}
             />
+            <LinkSection label="Bullets">
+                {station.bullets.map((bullet) => (
+                    <BulletLink key={bullet.id} bullet={bullet} onSelect={onSelect} />
+                ))}
+            </LinkSection>
         </Fields>
+    );
+}
+
+/** A captioned list of links to other elements. */
+function LinkSection({ label, children }: { label: string; children: ReactNode }): JSX.Element {
+    return (
+        <Box>
+            <Typography variant="caption" color="text.secondary" component="div">
+                {label}
+            </Typography>
+            <List dense disablePadding aria-label={label}>
+                {children}
+            </List>
+        </Box>
+    );
+}
+
+type LinkProps = {
+    icon?: ReactNode;
+    text: string;
+    onClick: () => void;
+};
+
+/** One row of a LinkSection: opens another element's inspector. */
+function Link({ icon, text, onClick }: LinkProps): JSX.Element {
+    return (
+        // Marked as an action so Enter on it follows the link instead of closing the dialog.
+        <ListItemButton data-action="link" onClick={onClick} sx={{ borderRadius: 1, px: 1 }}>
+            {icon && <ListItemIcon sx={{ minWidth: LINK_ICON_PX + 12 }}>{icon}</ListItemIcon>}
+            <ListItemText primary={text} slotProps={{ primary: { noWrap: true } }} />
+            <ChevronRightIcon fontSize="small" color="action" />
+        </ListItemButton>
+    );
+}
+
+function StationLink({ station, onSelect }: { station: Station; onSelect: (ref: ElementRef) => void }): JSX.Element {
+    return (
+        <Link
+            // Shown on one line; the name's line breaks are only for the map.
+            text={station.label.name.replace(/\s*\n\s*/g, " ")}
+            onClick={() => onSelect({ kind: "stationLabel", station: station.id })}
+        />
+    );
+}
+
+function BulletLink({ bullet, onSelect }: { bullet: Bullet; onSelect: (ref: ElementRef) => void }): JSX.Element {
+    return (
+        <Link
+            icon={<BulletIcon bullet={bullet} size={LINK_ICON_PX} />}
+            text={bullet.symbol === "" ? "No symbol" : `${bullet.symbol} bullet`}
+            onClick={() => onSelect({ kind: "bullet", id: bullet.id })}
+        />
     );
 }
 
@@ -86,11 +178,12 @@ type FieldsProps = {
     doneDisabled?: boolean;
 };
 
-/** Lays out an inspector's fields; Enter anywhere in them calls `onDone`. */
+/** Lays out an inspector's fields; Enter anywhere in them, except on a link, calls `onDone`. */
 function Fields({ children, onDone, doneDisabled = false }: FieldsProps): JSX.Element {
     const onKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
         // Shift+Enter is left alone, for line breaks in multi-line fields.
         if (e.key !== "Enter" || e.shiftKey) return;
+        if ((e.target as HTMLElement).closest("[data-action]")) return;
         e.preventDefault();
         if (!doneDisabled) onDone();
     };

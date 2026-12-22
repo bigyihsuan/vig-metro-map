@@ -6,6 +6,7 @@ import {
     elementExists,
     encodeElementRef,
     getBullet,
+    getBulletStation,
     getStation,
     renameStation,
     replaceBullet,
@@ -14,9 +15,12 @@ import {
 import { createStation } from "./station";
 
 const free = createBullet({ x: 5, y: 5 }, "S");
-const a = createBullet({ x: 0, y: 0 }, "A");
-const c = createBullet({ x: 1, y: 0 }, "C");
-const fulton = createStation({ name: "Fulton St", point: { x: 0, y: 1 } }, [a, c]);
+const fulton = createStation({ name: "Fulton St", point: { x: 0, y: 1 } }, [
+    createBullet({ x: 0, y: 0 }, "A"),
+    createBullet({ x: 1, y: 0 }, "C"),
+]);
+/** The station's own copies, which carry its ID. */
+const [a, c] = fulton.bullets;
 const doc = createMapDocument([free], [fulton]);
 
 describe("encodeElementRef", () => {
@@ -50,6 +54,16 @@ describe("getBullet and getStation", () => {
         expect(elementExists(doc, { kind: "bullet", id: "missing" })).toBe(false);
         expect(elementExists(doc, { kind: "stationLabel", station: "missing" })).toBe(false);
         expect(elementExists(doc, { kind: "stationLabel", station: fulton.id })).toBe(true);
+    });
+});
+
+describe("getBulletStation", () => {
+    it("finds the station that owns a bullet", () => {
+        expect(getBulletStation(doc, c)).toBe(fulton);
+    });
+
+    it("finds nothing for a free-floating bullet", () => {
+        expect(getBulletStation(doc, free)).toBeUndefined();
     });
 });
 

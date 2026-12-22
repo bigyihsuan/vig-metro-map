@@ -16,6 +16,7 @@ describe("createBullet", () => {
         const bullet = createBullet({ x: 1, y: 2 }, "A");
         expect(bullet).toEqual({
             id: bullet.id,
+            station: null,
             point: { x: 1, y: 2 },
             shape: BulletShape.CIRCLE,
             symbol: "A",

@@ -10,11 +10,17 @@ export type BulletShape = (typeof BulletShape)[keyof typeof BulletShape];
 
 /**
  * A service bullet. Plain data, so it can live in the map document as JSON.
- * Always belongs to a station; positioned on the center of a grid cell.
+ * Belongs to the station named by `station`, if any; positioned on the
+ * center of a grid cell.
  */
 type Bullet = {
     /** Stable unique ID (UUID v4), for referring to the bullet across edits. */
     id: string;
+    /**
+     * ID of the station whose `bullets` hold this bullet, or null for a
+     * free-floating bullet. Kept in step with the station by `createStation`.
+     */
+    station: string | null;
     /** Integer grid coordinates of the cell the bullet sits in. */
     point: Point;
     /** Default circle. */
@@ -29,10 +35,10 @@ type Bullet = {
 };
 
 /**
- * What a bullet looks like and where it sits, without the ID that only
+ * What a bullet looks like and where it sits, without the IDs that only
  * bullets in the document need. Enough to draw one, such as a ghost preview.
  */
-type BulletAppearance = Omit<Bullet, "id">;
+type BulletAppearance = Omit<Bullet, "id" | "station">;
 
 export type { Bullet, BulletAppearance };
 
@@ -51,9 +57,12 @@ export function createBulletAppearance(point: Point, symbol: string, options: Bu
     };
 }
 
-/** A bullet for the document, with a new UUID v4 unless an ID is given. */
+/**
+ * A free-floating bullet for the document, with a new UUID v4 unless an ID is
+ * given. `createStation` takes it into a station.
+ */
 export function createBullet(point: Point, symbol: string, options: BulletOptions & { id?: string } = {}): Bullet {
-    return { id: options.id ?? uuidv4(), ...createBulletAppearance(point, symbol, options) };
+    return { id: options.id ?? uuidv4(), station: null, ...createBulletAppearance(point, symbol, options) };
 }
 
 /** A symbol is empty or exactly one user-perceived character. */
