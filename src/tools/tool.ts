@@ -1,12 +1,15 @@
 import type { ReactNode } from "react";
+import type { SidebarPanel } from "../components/Sidebar";
 import type { MapDocument } from "../model/document";
 import type { Point } from "../model/point";
 
 /**
  * Editor tools selectable from the sidebar. Editor state, not map content.
- * At most one tool is active; null means "no tool selected".
+ * Exactly one tool is active. Inspect is the default: deselecting any other
+ * tool returns to it.
  */
 export const Tool = {
+    INSPECT: "inspect",
     ADD_BULLET: "addBullet",
     ADD_STATION: "addStation",
 } as const;
@@ -25,11 +28,14 @@ export type ToolContext = {
 
 /** What a tool hook gives back for App to wire into the grid and workspace. */
 export type ToolController = {
-    onCellClick?: (point: Point, client: { x: number; y: number }) => void;
+    /** Called when the grid is clicked; `target` is the element pressed. */
+    onCellClick?: (point: Point, client: { x: number; y: number }, target: Element) => void;
     /** CSS cursor for the grid while this tool is active. */
     cursor?: string;
     /** SVG content drawn in grid space, above the document's own content. */
     gridLayer?: ReactNode;
     /** HTML content drawn over the workspace, such as pop-up editors. */
     overlay?: ReactNode;
+    /** A dialog shown over the sidebar, opening the sidebar while it is shown. */
+    sidebarPanel?: SidebarPanel | null;
 };

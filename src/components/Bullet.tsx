@@ -2,6 +2,7 @@ import "@fontsource-variable/inter";
 import type { JSX } from "react/jsx-runtime";
 import { CELL_PX, P_PX, U_PX } from "../constants";
 import { BulletShape, bulletOutlineColor, bulletSymbolColor, type Bullet } from "../model/bullet";
+import { elementRefProps, type ElementRef } from "../model/elementRef";
 
 export const BULLET_FONT_FAMILY = "'Inter Variable', sans-serif";
 
@@ -16,13 +17,15 @@ type BulletViewProps = {
     bullet: Bullet;
     /** Draw translucent, as a placement preview. */
     ghost?: boolean;
+    /** Makes the bullet clickable, reporting this ref when clicked. */
+    elementRef?: ElementRef;
 };
 
 /**
  * Renders a bullet in world coordinates (SVG user units = world px), centered
  * on its grid cell. Its outer edge, outline included, is exactly 1u across.
  */
-export default function BulletView({ bullet, ghost = false }: BulletViewProps): JSX.Element {
+export default function BulletView({ bullet, ghost = false, elementRef }: BulletViewProps): JSX.Element {
     const cx = bullet.point.x * CELL_PX;
     const cy = bullet.point.y * CELL_PX;
     // Inset the path by half the stroke so the outline stays inside 1u.
@@ -31,7 +34,11 @@ export default function BulletView({ bullet, ghost = false }: BulletViewProps): 
     const stroke = bulletOutlineColor(bullet.color);
 
     return (
-        <g transform={`translate(${cx} ${cy})`} opacity={ghost ? GHOST_OPACITY : undefined}>
+        <g
+            transform={`translate(${cx} ${cy})`}
+            opacity={ghost ? GHOST_OPACITY : undefined}
+            {...(elementRef && elementRefProps(elementRef))}
+        >
             {bullet.shape === BulletShape.DIAMOND ? (
                 <polygon
                     points={`0,${-r} ${r},0 0,${r} ${-r},0`}

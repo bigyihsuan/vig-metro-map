@@ -87,9 +87,10 @@ type InfiniteGridProps = {
     onCellHover?: (point: Point | null) => void;
     /**
      * Called when the canvas is left-clicked without panning, with the cell
-     * clicked and the pointer's position in the viewport.
+     * clicked, the pointer's position in the viewport, and the element that was
+     * pressed (a child SVG element that takes pointer events, else the canvas).
      */
-    onCellClick?: (point: Point, client: { x: number; y: number }) => void;
+    onCellClick?: (point: Point, client: { x: number; y: number }, target: Element) => void;
     /** Called on right-click; the browser's context menu is suppressed when set. */
     onRightClick?: () => void;
     /** CSS cursor over the canvas. */
@@ -115,6 +116,8 @@ export default function InfiniteGrid({
         lastY: number;
         /** Whether the pointer has moved far enough to count as a pan. */
         panning: boolean;
+        /** Element under the pointer when it was pressed, before capture retargets events. */
+        target: Element;
     } | null>(null);
 
     /** The grid cell under a viewport position. */
@@ -191,6 +194,7 @@ export default function InfiniteGrid({
             lastX: e.clientX,
             lastY: e.clientY,
             panning: false,
+            target: e.target as Element,
         };
     };
 
@@ -218,7 +222,7 @@ export default function InfiniteGrid({
         }
         if (e.type === "pointerup" && !drag.panning && onCellClick) {
             const point = cellAt(e.clientX, e.clientY);
-            if (point) onCellClick(point, { x: e.clientX, y: e.clientY });
+            if (point) onCellClick(point, { x: e.clientX, y: e.clientY }, drag.target);
         }
     };
 
@@ -257,7 +261,9 @@ export default function InfiniteGrid({
                     position: "absolute",
                     inset: 0,
                     overflow: "hidden",
-                    // Let drags fall through to the container for panning.
+                    // Let drags fall through to the container for panning. Content that
+                    // turns pointer events back on still bubbles its presses to the
+                    // container, which pans as usual and reports the pressed element on click.
                     pointerEvents: "none",
                 }}
             >

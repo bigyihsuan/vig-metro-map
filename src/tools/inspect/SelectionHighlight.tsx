@@ -1,0 +1,90 @@
+import { useTheme } from "@mui/material/styles";
+import { useLayoutEffect, useRef, useState, type ReactNode } from "react";
+import type { JSX } from "react/jsx-runtime";
+import { StationLabelView } from "../../components/Station";
+import { CELL_PX, P_PX, U_PX } from "../../constants";
+import type { MapDocument } from "../../model/document";
+import { getBullet, getStation, type ElementRef } from "../../model/elementRef";
+import type { Point } from "../../model/point";
+import type { StationLabel } from "../../model/station";
+
+const STROKE_PX = P_PX / 2;
+/** Gap between the selected element's edge and the highlight's stroke. */
+const GAP_PX = P_PX / 2;
+
+/** Stroke props shared by every highlight: a dashed line in the theme's primary color. */
+function useHighlightStroke() {
+    const theme = useTheme();
+    return {
+        fill: "none",
+        stroke: theme.palette.primary.main,
+        strokeWidth: STROKE_PX,
+        strokeDasharray: `${P_PX} ${P_PX / 2}`,
+    } as const;
+}
+
+/** A dashed ring around the bullet in the given cell. */
+function BulletHighlight({ point }: { point: Point }): JSX.Element {
+    const stroke = useHighlightStroke();
+    return (
+        <circle cx={point.x * CELL_PX} cy={point.y * CELL_PX} r={U_PX / 2 + GAP_PX + STROKE_PX / 2} {...stroke} />
+    );
+}
+
+type Box = { x: number; y: number; width: number; height: number };
+
+/** A dashed box around a station label, sized to its rendered text. */
+function LabelHighlight({ label }: { label: StationLabel }): JSX.Element {
+    const stroke = useHighlightStroke();
+    const measureRef = useRef<SVGGElement>(null);
+    const [box, setBox] = useState<Box | null>(null);
+
+    // Measure a hidden copy of the label, again whenever a web font finishes
+    // loading, since that changes the text's size.
+    useLayoutEffect(() => {
+        const measure = () => {
+            const el = measureRef.current;
+            if (!el) return;
+            const { x, y, width, height } = el.getBBox();
+            setBox({ x, y, width, height });
+        };
+        measure();
+        document.fonts.addEventListener("loadingdone", measure);
+        return () => document.fonts.removeEventListener("loadingdone", measure);
+    }, [label.name, label.point.x, label.point.y]);
+
+    const inset = GAP_PX + STROKE_PX / 2;
+    return (
+        <>
+            <g ref={measureRef} visibility="hidden">
+                <StationLabelView label={label} />
+            </g>
+            {box && (
+                <rect
+                    x={box.x - inset}
+                    y={box.y - inset}
+                    width={box.width + inset * 2}
+                    height={box.height + inset * 2}
+                    rx={P_PX}
+                    {...stroke}
+                />
+            )}
+        </>
+    );
+}
+
+/** Outlines the selected element on the map. */
+export default function SelectionHighlight({
+    document,
+    selected,
+}: {
+    document: MapDocument;
+    selected: ElementRef;
+}): ReactNode {
+    if (selected.kind === "stationLabel") {
+        const station = getStation(document, selected);
+        return station && <LabelHighlight label={station.label} />;
+    }
+    const bullet = getBullet(document, selected);
+    return bullet && <BulletHighlight point={bullet.point} />;
+}

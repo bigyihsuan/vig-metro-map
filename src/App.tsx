@@ -1,4 +1,5 @@
 import ToggleButton from "@mui/material/ToggleButton";
+import clsx from "clsx";
 import { Fragment, useEffect, useState } from "react";
 import type { JSX } from "react/jsx-runtime";
 import "./App.css";
@@ -12,6 +13,7 @@ import { createMapDocument, type MapDocument } from "./model/document";
 import type { Point } from "./model/point";
 import useAddBulletTool from "./tools/addBullet/useAddBulletTool";
 import useAddStationTool from "./tools/addStation/useAddStationTool";
+import useInspectTool from "./tools/inspect/useInspectTool";
 import { Tool, type ToolContext, type ToolController } from "./tools/tool";
 import { ThemeProvider } from "@mui/material/styles";
 import { theme } from "./theme";
@@ -82,7 +84,7 @@ const SAMPLE_DOCUMENT: MapDocument = createMapDocument(
 
 export default function App(): JSX.Element {
     const [mapDocument, setMapDocument] = useState<MapDocument>(SAMPLE_DOCUMENT);
-    const [activeTool, setActiveTool] = useState<Tool | null>(null);
+    const [activeTool, setActiveTool] = useState<Tool>(Tool.INSPECT);
     /** Cell under the pointer, passed to tools for hover previews. */
     const [hoverCell, setHoverCell] = useState<Point | null>(null);
 
@@ -96,29 +98,42 @@ export default function App(): JSX.Element {
     // Every tool's hook runs on every render (hooks cannot be conditional);
     // each one does nothing while it is not the active tool.
     const tools: Record<Tool, ToolController> = {
+        [Tool.INSPECT]: useInspectTool(toolContext(Tool.INSPECT)),
         [Tool.ADD_BULLET]: useAddBulletTool(toolContext(Tool.ADD_BULLET)),
         [Tool.ADD_STATION]: useAddStationTool(toolContext(Tool.ADD_STATION)),
     };
-    const active = activeTool ? tools[activeTool] : null;
+    const active = tools[activeTool];
 
-    // Escape exits the active tool. A tool's open pop-up swallows Escape itself,
-    // so there Escape only closes the pop-up.
+    // Escape exits the active tool, back to Inspect. A tool's open pop-up
+    // swallows Escape itself, so there Escape only closes the pop-up.
     useEffect(() => {
-        if (!activeTool) return;
+        if (activeTool === Tool.INSPECT) return;
         const onKeyDown = (e: KeyboardEvent) => {
-            if (e.key === "Escape") setActiveTool(null);
+            if (e.key === "Escape") setActiveTool(Tool.INSPECT);
         };
         window.addEventListener("keydown", onKeyDown);
         return () => window.removeEventListener("keydown", onKeyDown);
     }, [activeTool]);
 
-    /** Clicking the active tool's button again deselects it. */
-    const toggleTool = (tool: Tool) => setActiveTool((t) => (t === tool ? null : tool));
+    /** Clicking the active tool's button again deselects it, back to Inspect. */
+    const toggleTool = (tool: Tool) => setActiveTool((t) => (t === tool ? Tool.INSPECT : tool));
 
     return (
         <ThemeProvider theme={theme}>
             <div className="app-shell">
-                <Sidebar title={APP_NAME}>
+                <Sidebar title={APP_NAME} panel={active.sidebarPanel}>
+                    <SidebarSection label="Select">
+                        <ToggleButton
+                            value={Tool.INSPECT}
+                            selected={activeTool === Tool.INSPECT}
+                            onChange={() => toggleTool(Tool.INSPECT)}
+                            size="small"
+                            fullWidth
+                            color="primary"
+                        >
+                            Inspect
+                        </ToggleButton>
+                    </SidebarSection>
                     <SidebarSection label="Bullets">
                         <ToggleButton
                             value={Tool.ADD_BULLET}
@@ -144,19 +159,23 @@ export default function App(): JSX.Element {
                         </ToggleButton>
                     </SidebarSection>
                 </Sidebar>
-                <main className="map-workspace">
+                <main className={clsx("map-workspace", activeTool === Tool.INSPECT && "inspecting")}>
                     <InfiniteGrid
                         onCellHover={setHoverCell}
-                        onCellClick={active?.onCellClick}
-                        onRightClick={() => setActiveTool(null)}
-                        cursor={active?.cursor}
+                        onCellClick={active.onCellClick}
+                        onRightClick={() => setActiveTool(Tool.INSPECT)}
+                        cursor={active.cursor}
                     >
-                        {mapDocument.bullets.map((bullet) => (
-                            <BulletView key={`${bullet.point.x},${bullet.point.y}`} bullet={bullet} />
+                        {mapDocument.bullets.map((bullet, index) => (
+                            <BulletView
+                                key={`${bullet.point.x},${bullet.point.y}`}
+                                bullet={bullet}
+                                elementRef={{ kind: "bullet", index }}
+                            />
                         ))}
-                        {mapDocument.stations.map((station) => {
+                        {mapDocument.stations.map((station, index) => {
                             const { x, y } = station.bullets[0].point;
-                            return <StationView key={`${x},${y}`} station={station} />;
+                            return <StationView key={`${x},${y}`} station={station} index={index} />;
                         })}
                         {Object.entries(tools).map(([tool, controller]) => (
                             <Fragment key={tool}>{controller.gridLayer}</Fragment>

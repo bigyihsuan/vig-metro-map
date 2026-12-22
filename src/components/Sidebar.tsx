@@ -1,5 +1,6 @@
 import ChevronLeftIcon from "@mui/icons-material/ChevronLeft";
 import ChevronRightIcon from "@mui/icons-material/ChevronRight";
+import CloseIcon from "@mui/icons-material/Close";
 import AppBar from "@mui/material/AppBar";
 import Box from "@mui/material/Box";
 import Divider from "@mui/material/Divider";
@@ -24,9 +25,22 @@ const KEYBOARD_STEP_PX = 16;
 
 const clamp = (w: number, min: number) => Math.min(SIDEBAR_MAX_WIDTH, Math.max(min, w));
 
+/** A dialog shown over the sidebar's tools. */
+export type SidebarPanel = {
+    title: string;
+    content: ReactNode;
+    /** Called when the user closes the dialog: its close button, or collapsing the sidebar. */
+    onClose: () => void;
+};
+
 type SidebarProps = {
     title?: string;
     children?: ReactNode;
+    /**
+     * A dialog to show over the tools. The sidebar is held open while it is
+     * shown, and goes back to being collapsed afterwards if it was collapsed before.
+     */
+    panel?: SidebarPanel | null;
 };
 
 /**
@@ -36,14 +50,16 @@ type SidebarProps = {
  * header needs to show the whole title beside the collapse button, and it can be collapsed
  * out of the way; a floating button over the map's top-left corner reopens it.
  */
-export default function Sidebar({ title = "Tools", children }: SidebarProps): JSX.Element {
+export default function Sidebar({ title = "Tools", children, panel = null }: SidebarProps): JSX.Element {
     /** Width the user asked for; shown clamped to the current minimum. */
     const [preferredWidth, setPreferredWidth] = useState(SIDEBAR_DEFAULT_WIDTH);
     /** Narrowest width that fits the header's title and chevron without truncation. */
     const [minWidth, setMinWidth] = useState(FALLBACK_MIN_WIDTH);
     const width = clamp(preferredWidth, minWidth);
     const [dragging, setDragging] = useState(false);
-    const [open, setOpen] = useState(true);
+    /** Whether the user has the sidebar expanded. A panel shows it regardless. */
+    const [expanded, setExpanded] = useState(true);
+    const open = expanded || panel !== null;
     /** Pointer x and sidebar width at the start of the current drag. */
     const dragStart = useRef<{ x: number; width: number } | null>(null);
     const toolbarRef = useRef<HTMLDivElement>(null);
@@ -152,16 +168,27 @@ export default function Sidebar({ title = "Tools", children }: SidebarProps): JS
                                     aria-label="Collapse sidebar"
                                     size="small"
                                     color="inherit"
-                                    onClick={() => setOpen(false)}
+                                    onClick={() => {
+                                        panel?.onClose();
+                                        setExpanded(false);
+                                    }}
                                 >
                                     <ChevronLeftIcon fontSize="small" />
                                 </IconButton>
                             </Tooltip>
                         </Toolbar>
                     </AppBar>
-                    <Stack sx={{ flex: 1, overflowY: "auto" }} divider={<Divider flexItem />}>
-                        {children}
-                    </Stack>
+                    <Box sx={{ position: "relative", flex: 1, minHeight: 0, display: "flex" }}>
+                        <Stack
+                            sx={{ flex: 1, overflowY: "auto" }}
+                            divider={<Divider flexItem />}
+                            // Out of reach while a panel covers it.
+                            inert={panel !== null}
+                        >
+                            {children}
+                        </Stack>
+                        {panel && <SidebarPanelView panel={panel} />}
+                    </Box>
                 </Drawer>
             </Box>
 
@@ -177,7 +204,7 @@ export default function Sidebar({ title = "Tools", children }: SidebarProps): JS
                     }}
                 >
                     <Tooltip title="Expand sidebar" placement="right">
-                        <IconButton aria-label="Expand sidebar" size="small" onClick={() => setOpen(true)}>
+                        <IconButton aria-label="Expand sidebar" size="small" onClick={() => setExpanded(true)}>
                             <ChevronRightIcon fontSize="small" />
                         </IconButton>
                     </Tooltip>
@@ -237,6 +264,36 @@ export default function Sidebar({ title = "Tools", children }: SidebarProps): JS
                     }}
                 />
             )}
+        </Box>
+    );
+}
+
+/** A panel laid over the sidebar's tools, with a header and close button. */
+function SidebarPanelView({ panel }: { panel: SidebarPanel }): JSX.Element {
+    return (
+        <Box
+            role="dialog"
+            aria-labelledby="sidebar-panel-title"
+            sx={{
+                position: "absolute",
+                inset: 0,
+                display: "flex",
+                flexDirection: "column",
+                bgcolor: "background.paper",
+            }}
+        >
+            <Box sx={{ display: "flex", alignItems: "center", gap: 1, pl: 2, pr: 1, py: 0.5 }}>
+                <Typography id="sidebar-panel-title" variant="subtitle1" component="h3" noWrap sx={{ flex: 1 }}>
+                    {panel.title}
+                </Typography>
+                <Tooltip title="Close">
+                    <IconButton aria-label="Close" size="small" data-action="close" onClick={panel.onClose}>
+                        <CloseIcon fontSize="small" />
+                    </IconButton>
+                </Tooltip>
+            </Box>
+            <Divider />
+            <Box sx={{ flex: 1, overflowY: "auto" }}>{panel.content}</Box>
         </Box>
     );
 }

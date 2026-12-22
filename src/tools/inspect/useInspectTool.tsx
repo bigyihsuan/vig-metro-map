@@ -1,0 +1,54 @@
+import { useEffect, useState } from "react";
+import { elementExists, elementRefAt, encodeElementRef, type ElementRef } from "../../model/elementRef";
+import type { Point } from "../../model/point";
+import type { ToolContext, ToolController } from "../tool";
+import Inspector from "./Inspector";
+import SelectionHighlight from "./SelectionHighlight";
+
+/**
+ * Inspect tool, the default: clicking a bullet or station label selects it
+ * and opens a dialog over the sidebar for its properties (all but its
+ * position), which change the document live. Clicking empty map, the dialog's
+ * close button, Enter or Escape closes it; clicking another element switches to it.
+ */
+export default function useInspectTool({ active, document, updateDocument }: ToolContext): ToolController {
+    const [selected, setSelected] = useState<ElementRef | null>(null);
+
+    // Leaving the tool, or the element leaving the document, ends the selection.
+    if (selected && (!active || !elementExists(document, selected))) setSelected(null);
+
+    useEffect(() => {
+        if (!selected) return;
+        const onKeyDown = (e: globalThis.KeyboardEvent) => {
+            if (e.key === "Escape") setSelected(null);
+        };
+        window.addEventListener("keydown", onKeyDown);
+        return () => window.removeEventListener("keydown", onKeyDown);
+    }, [selected]);
+
+    const onCellClick = (_point: Point, _client: { x: number; y: number }, target: Element) => {
+        if (!active) return;
+        setSelected(elementRefAt(target));
+    };
+
+    const close = () => setSelected(null);
+
+    return {
+        onCellClick,
+        gridLayer: selected && <SelectionHighlight document={document} selected={selected} />,
+        sidebarPanel: selected && {
+            title: selected.kind === "stationLabel" ? "Station" : "Bullet",
+            onClose: close,
+            content: (
+                // Keyed by element, so switching elements starts the fields afresh.
+                <Inspector
+                    key={encodeElementRef(selected)}
+                    document={document}
+                    selected={selected}
+                    updateDocument={updateDocument}
+                    onDone={close}
+                />
+            ),
+        },
+    };
+}

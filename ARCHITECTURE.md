@@ -114,17 +114,28 @@ Tiles, bullets, and stations each have tools to manipulate them.
 
 ### Basic Flow
 
-The app starts in a "no tool selected" state.
-When a tool is selected by clicking its button in the sidebar, the app enters a state for that tool.
+The app starts with the Inspect tool selected.
+When another tool is selected by clicking its button in the sidebar, the app enters a state for that tool.
 The user does actions while in this state, then clicking the button again, clicking a different tool's button,
 right-clicking on the canvas, or pressing Escape will exit the state.
 (While a tool's pop-up is open, Escape only closes the pop-up.)
-The state returns to "no tool selected", and the user can then use another tool.
+The state returns to the Inspect tool, and the user can then use another tool.
 
 ### Exiting pop-ups
 
 Pressing Enter or clicking "Add"/"OK"/etc will exit the pop-up and perform the action of the tool.
 Presing Escape, clicking the tool button again, or clicking the cancel button, will discard and not perform the action of the tool.
+
+### Inspect
+
+Inspect is the default tool. When no tools are selected, the Inspect tool is selected.
+The Inspect tool allows the user to view and edit properties of clickable elements.
+All non-tile elements on the map are clickable (bullets, station labels, and lines).
+When clicked, a dialog appears over the sidebar that shows various properties (*except* for position) of the inspected element.
+(If the sidebar is closed, the dialog forces the sidebar open. When the dialog is closed, it closes the sidebar with it.)
+The dialog allows for changing the shown properties, shows changes to the element live.
+The inspected element is outlined on the map.
+Clicking another element inspects it instead; clicking empty map, the dialog's close button, Enter or Escape closes the dialog.
 
 ### Add Station
 
