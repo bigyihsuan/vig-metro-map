@@ -206,6 +206,9 @@ function Fields({ children, onDone, doneDisabled = false }: FieldsProps): JSX.El
     return (
         <Stack spacing={2} sx={{ p: 2 }} onKeyDown={onKeyDown}>
             {children}
+            <Button variant="contained" size="small" onClick={onDone} sx={{ alignSelf: "flex-end" }}>
+                Done
+            </Button>
         </Stack>
     );
 }
