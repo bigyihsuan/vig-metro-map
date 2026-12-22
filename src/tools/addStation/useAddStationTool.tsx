@@ -2,7 +2,7 @@ import TextField from "@mui/material/TextField";
 import { useState } from "react";
 import BulletView from "../../components/Bullet";
 import { StationLabelView } from "../../components/Station";
-import { createBullet, createBulletAppearance, type Bullet } from "../../model/bullet";
+import { createBulletAppearance, type BulletAppearance } from "../../model/bullet";
 import { isCellOccupied } from "../../model/document";
 import type { Point } from "../../model/point";
 import { createStation, isValidStationName } from "../../model/station";
@@ -12,8 +12,8 @@ import LabelAnchor from "./LabelAnchor";
 
 /** A station being built, before it joins the document. */
 type Draft = {
-    /** The station's first bullet, already placed on its cell. */
-    bullet: Bullet;
+    /** The station's first bullet, already placed on its cell. It gets its IDs when the station is made. */
+    bullet: BulletAppearance;
     name: string;
     /**
      * `edit`: the pop-up for the name and first bullet is open, anchored at `anchor`.
@@ -48,7 +48,7 @@ export default function useAddStationTool({
         if (!active) return;
         if (!draft) {
             if (isCellOccupied(document, point)) return;
-            setDraft({ bullet: createBullet(point, ""), name: "", phase: "edit", anchor: client });
+            setDraft({ bullet: createBulletAppearance(point, ""), name: "", phase: "edit", anchor: client });
         } else if (draft.phase === "label") {
             const station = createStation({ name: draft.name, point }, [draft.bullet]);
             updateDocument((doc) => ({ ...doc, stations: [...doc.stations, station] }));

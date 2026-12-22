@@ -5,7 +5,7 @@ import ToggleButtonGroup from "@mui/material/ToggleButtonGroup";
 import Typography from "@mui/material/Typography";
 import type { JSX } from "react/jsx-runtime";
 import { Color, NYCT } from "../colors";
-import { BulletShape, bulletOutlineColor, isValidSymbol, type Bullet } from "../model/bullet";
+import { BulletShape, bulletOutlineColor, isValidSymbol, type BulletAppearance } from "../model/bullet";
 import BulletIcon from "./BulletIcon";
 
 /** Colors offered in the editor, in display order. */
@@ -27,15 +27,19 @@ const SHAPES: readonly { shape: BulletShape; label: string }[] = [
     { shape: BulletShape.DIAMOND, label: "Diamond" },
 ];
 
-type BulletFieldsProps = {
-    bullet: Bullet;
-    onChange: (bullet: Bullet) => void;
+type BulletFieldsProps<B extends BulletAppearance> = {
+    bullet: B;
+    onChange: (bullet: B) => void;
     /** Whether the symbol field takes focus when mounted. */
     autoFocusSymbol?: boolean;
 };
 
 /** Form fields for a bullet's symbol, color and shape. */
-export default function BulletFields({ bullet, onChange, autoFocusSymbol = false }: BulletFieldsProps): JSX.Element {
+export default function BulletFields<B extends BulletAppearance>({
+    bullet,
+    onChange,
+    autoFocusSymbol = false,
+}: BulletFieldsProps<B>): JSX.Element {
     return (
         <>
             <TextField

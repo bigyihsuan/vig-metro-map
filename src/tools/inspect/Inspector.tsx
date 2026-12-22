@@ -1,5 +1,6 @@
 import ChevronRightIcon from "@mui/icons-material/ChevronRight";
 import Box from "@mui/material/Box";
+import Button from "@mui/material/Button";
 import List from "@mui/material/List";
 import ListItemButton from "@mui/material/ListItemButton";
 import ListItemIcon from "@mui/material/ListItemIcon";
@@ -35,6 +36,8 @@ type InspectorProps = {
     onSelect: (ref: ElementRef) => void;
     /** Called when the user confirms with Enter. */
     onDone: () => void;
+    /** Starts the Add Bullet tool for the station with this ID. */
+    onAddBullet: (station: string) => void;
 };
 
 /**
@@ -47,6 +50,7 @@ export default function Inspector({
     updateDocument,
     onSelect,
     onDone,
+    onAddBullet,
 }: InspectorProps): JSX.Element | null {
     if (selected.kind === "stationLabel") {
         const station = getStation(document, selected);
@@ -57,6 +61,7 @@ export default function Inspector({
                 onRename={(name) => updateDocument((doc) => renameStation(doc, station.id, name))}
                 onSelect={onSelect}
                 onDone={onDone}
+                onAddBullet={() => onAddBullet(station.id)}
             />
         );
     }
@@ -86,9 +91,10 @@ type StationInspectorProps = {
     onRename: (name: string) => void;
     onSelect: (ref: ElementRef) => void;
     onDone: () => void;
+    onAddBullet: () => void;
 };
 
-function StationInspector({ station, onRename, onSelect, onDone }: StationInspectorProps): JSX.Element {
+function StationInspector({ station, onRename, onSelect, onDone, onAddBullet }: StationInspectorProps): JSX.Element {
     // Kept apart from the document so the field can be blank for a moment
     // while the document keeps the last valid name.
     const [name, setName] = useState(station.label.name);
@@ -115,6 +121,15 @@ function StationInspector({ station, onRename, onSelect, onDone }: StationInspec
                     <BulletLink key={bullet.id} bullet={bullet} onSelect={onSelect} />
                 ))}
             </LinkSection>
+            <Button
+                size="small"
+                variant="outlined"
+                // Marked as an action so Enter on it adds a bullet instead of closing the dialog.
+                data-action="add-bullet"
+                onClick={onAddBullet}
+            >
+                Add Bullet
+            </Button>
         </Fields>
     );
 }

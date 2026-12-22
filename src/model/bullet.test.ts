@@ -12,11 +12,11 @@ import {
 const UUID_V4 = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
 
 describe("createBullet", () => {
-    it("defaults to a black circle", () => {
-        const bullet = createBullet({ x: 1, y: 2 }, "A");
+    it("defaults to a black circle in the given station", () => {
+        const bullet = createBullet("station", { x: 1, y: 2 }, "A");
         expect(bullet).toEqual({
             id: bullet.id,
-            station: null,
+            station: "station",
             point: { x: 1, y: 2 },
             shape: BulletShape.CIRCLE,
             symbol: "A",
@@ -25,28 +25,28 @@ describe("createBullet", () => {
     });
 
     it("takes a shape and color", () => {
-        const bullet = createBullet({ x: 0, y: 0 }, "6", { shape: BulletShape.DIAMOND, color: Color.GREEN });
+        const bullet = createBullet("station", { x: 0, y: 0 }, "6", { shape: BulletShape.DIAMOND, color: Color.GREEN });
         expect(bullet.shape).toBe(BulletShape.DIAMOND);
         expect(bullet.color).toBe(Color.GREEN);
     });
 
     it("gives each bullet a distinct UUID v4", () => {
-        const a = createBullet({ x: 0, y: 0 }, "A");
-        const b = createBullet({ x: 0, y: 0 }, "A");
+        const a = createBullet("station", { x: 0, y: 0 }, "A");
+        const b = createBullet("station", { x: 0, y: 0 }, "A");
         expect(a.id).toMatch(UUID_V4);
         expect(b.id).not.toBe(a.id);
     });
 
     it("keeps a given ID", () => {
-        expect(createBullet({ x: 0, y: 0 }, "A", { id: "fixed" }).id).toBe("fixed");
+        expect(createBullet("station", { x: 0, y: 0 }, "A", { id: "fixed" }).id).toBe("fixed");
     });
 
     it("allows an empty symbol", () => {
-        expect(createBullet({ x: 0, y: 0 }, "").symbol).toBe("");
+        expect(createBullet("station", { x: 0, y: 0 }, "").symbol).toBe("");
     });
 
     it("rejects a symbol longer than one character", () => {
-        expect(() => createBullet({ x: 0, y: 0 }, "AB")).toThrow();
+        expect(() => createBullet("station", { x: 0, y: 0 }, "AB")).toThrow();
     });
 });
 

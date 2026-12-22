@@ -1,9 +1,8 @@
-import type { Bullet } from "./bullet";
 import type { Point } from "./point";
 import type { Station } from "./station";
 
 /** Schema version of the map document. Bump when its JSON shape changes. */
-export const MAP_DOCUMENT_VERSION = 4;
+export const MAP_DOCUMENT_VERSION = 5;
 
 /**
  * The editable map: the single source of truth that the SVG is rendered
@@ -18,18 +17,16 @@ export const MAP_DOCUMENT_VERSION = 4;
 type MapDocument = {
     /** Schema version, for migrating older saved documents. */
     version: number;
-    bullets: Bullet[]; // TODO: bullets will not be "free-floating" like this, and only exist within stations
     stations: Station[];
 };
 
 export type { MapDocument };
 
-export function createMapDocument(bullets: Bullet[] = [], stations: Station[] = []): MapDocument {
-    return { version: MAP_DOCUMENT_VERSION, bullets, stations };
+export function createMapDocument(stations: Station[] = []): MapDocument {
+    return { version: MAP_DOCUMENT_VERSION, stations };
 }
 
-/** Whether a bullet, free or in a station, already sits in the cell. */
+/** Whether a bullet of any station already sits in the cell. */
 export function isCellOccupied(doc: MapDocument, p: Point): boolean {
-    const at = (b: Bullet) => b.point.x === p.x && b.point.y === p.y;
-    return doc.bullets.some(at) || doc.stations.some((s) => s.bullets.some(at));
+    return doc.stations.some((s) => s.bullets.some((b) => b.point.x === p.x && b.point.y === p.y));
 }

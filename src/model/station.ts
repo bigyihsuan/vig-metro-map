@@ -1,5 +1,5 @@
 import { v4 as uuidv4 } from "uuid";
-import type { Bullet } from "./bullet";
+import type { Bullet, BulletAppearance } from "./bullet";
 import type { Point } from "./point";
 
 /**
@@ -18,10 +18,14 @@ type Station = {
 
 /**
  * A station owning the given bullets, each given the station's ID as its
- * `station`. The ID is a new UUID v4 unless one is given.
+ * `station`, and a new UUID v4 unless it already has an ID. The station's ID
+ * is a new UUID v4 unless one is given.
  */
-
-export function createStation(label: StationLabel, bullets: Bullet[], id: string = uuidv4()): Station {
+export function createStation(
+    label: StationLabel,
+    bullets: (BulletAppearance & { id?: string })[],
+    id: string = uuidv4(),
+): Station {
     if (!isValidStationName(label.name)) {
         throw new Error(`Station name must not be blank, got "${label.name}"`);
     }
@@ -31,7 +35,7 @@ export function createStation(label: StationLabel, bullets: Bullet[], id: string
     return {
         id,
         label,
-        bullets: bullets.map((b) => ({ ...b, station: id })),
+        bullets: bullets.map((b) => ({ ...b, id: b.id ?? uuidv4(), station: id })),
     };
 }
 
@@ -56,6 +60,31 @@ type TransferBar = { from: Point; to: Point };
  */
 export function stationTransferBars(station: Station): TransferBar[] {
     const points = station.bullets.map((b) => b.point);
+    const bars = lineOrLBars(points);
+    if (bars) return bars;
+    const byPosition = [...points].sort((a, b) => a.y - b.y || a.x - b.x);
+    return [{ from: byPosition[0], to: byPosition[byPosition.length - 1] }];
+}
+
+/**
+ * Whether bullets in these cells make a valid station: a single bullet, a
+ * line, or an L, each arm horizontal, vertical or at 45 degrees.
+ */
+export function isValidStationLayout(points: Point[]): boolean {
+    return lineOrLBars(points) !== null;
+}
+
+/**
+ * Whether a bullet may be added at `p` to a station with bullets at `points`:
+ * next to one of them (including diagonally), and keeping the station a line or an L.
+ */
+export function canAddStationBullet(points: Point[], p: Point): boolean {
+    const adjacent = points.some((q) => Math.max(Math.abs(q.x - p.x), Math.abs(q.y - p.y)) === 1);
+    return adjacent && isValidStationLayout([...points, p]);
+}
+
+/** The bars of a single bullet, a line or an L; null for any other shape. */
+function lineOrLBars(points: Point[]): TransferBar[] | null {
     if (points.length < 2) return [];
 
     for (const anchor of points) {
@@ -68,9 +97,7 @@ export function stationTransferBars(station: Station): TransferBar[] {
         if (a.dx === -b.dx && a.dy === -b.dy) return [{ from: a.end, to: b.end }];
         if (dot === 0) return arms.map(({ end }) => ({ from: anchor, to: end }));
     }
-
-    const byPosition = [...points].sort((a, b) => a.y - b.y || a.x - b.x);
-    return [{ from: byPosition[0], to: byPosition[byPosition.length - 1] }];
+    return null;
 }
 
 /** A straight run of bullets out from an anchor: its unit direction and farthest bullet. */

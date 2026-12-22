@@ -5,14 +5,14 @@ import Stack from "@mui/material/Stack";
 import type { ReactNode } from "react";
 import type { JSX } from "react/jsx-runtime";
 import BulletFields from "../../components/BulletFields";
-import type { Bullet } from "../../model/bullet";
+import type { BulletAppearance } from "../../model/bullet";
 
-type BulletEditorProps = {
+type BulletEditorProps<B extends BulletAppearance> = {
     /** The bullet being edited; the popover is open while this is non-null. */
-    bullet: Bullet | null;
+    bullet: B | null;
     /** Viewport position to anchor the popover at. */
     anchor: { x: number; y: number } | null;
-    onChange: (bullet: Bullet) => void;
+    onChange: (bullet: B) => void;
     /** Called when the user confirms the bullet (Enter or the Add button). */
     onAdd: () => void;
     /** Called when the user discards the bullet (Escape, click away or the Cancel button). */
@@ -28,7 +28,7 @@ type BulletEditorProps = {
 };
 
 /** Pop-up for setting a bullet's symbol, color and shape. Edits apply live. */
-export default function BulletEditor({
+export default function BulletEditor<B extends BulletAppearance>({
     bullet,
     anchor,
     onChange,
@@ -38,7 +38,7 @@ export default function BulletEditor({
     addLabel = "Add",
     addDisabled = false,
     autoFocusSymbol = true,
-}: BulletEditorProps): JSX.Element {
+}: BulletEditorProps<B>): JSX.Element {
     const open = bullet !== null && anchor !== null;
 
     return (

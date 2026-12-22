@@ -4,7 +4,8 @@ import type { MapDocument } from "../model/document";
 import type { Point } from "../model/point";
 
 /**
- * Editor tools selectable from the sidebar. Editor state, not map content.
+ * Editor tools, selectable from the sidebar, except Add Bullet, which a
+ * station's inspector starts. Editor state, not map content.
  * Exactly one tool is active. Inspect is the default: deselecting any other
  * tool returns to it.
  */

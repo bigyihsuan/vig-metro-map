@@ -1,21 +1,31 @@
 import { describe, expect, it } from "vitest";
-import { createBullet } from "./bullet";
+import { createBullet, createBulletAppearance } from "./bullet";
 import { createMapDocument, isCellOccupied } from "./document";
-import { createStation, isValidStationName, stationTransferBars } from "./station";
+import { canAddStationBullet, createStation, isValidStationLayout, isValidStationName, stationTransferBars } from "./station";
 
 describe("createStation", () => {
-    const bullet = createBullet({ x: 0, y: 0 }, "A");
+    const bullet = createBulletAppearance({ x: 0, y: 0 }, "A");
 
     it("builds a station from a label and bullets", () => {
         const label = { name: "Fulton St", point: { x: 1, y: 0 } };
         const station = createStation(label, [bullet]);
-        expect(station).toEqual({ id: station.id, label, bullets: [{ ...bullet, station: station.id }] });
+        expect(station).toEqual({
+            id: station.id,
+            label,
+            bullets: [{ ...bullet, id: station.bullets[0].id, station: station.id }],
+        });
     });
 
     it("links its bullets back to it", () => {
         const station = createStation({ name: "Fulton St", point: { x: 1, y: 0 } }, [bullet], "fulton");
         expect(station.bullets.map((b) => b.station)).toEqual(["fulton"]);
-        expect(bullet.station).toBeNull();
+    });
+
+    it("gives bullets new IDs, keeping any they have", () => {
+        const kept = createBullet("elsewhere", { x: 1, y: 0 }, "C", { id: "kept" });
+        const station = createStation({ name: "Fulton St", point: { x: 1, y: 0 } }, [bullet, kept]);
+        expect(station.bullets[0].id).not.toBe("");
+        expect(station.bullets[1]).toEqual({ ...kept, station: station.id });
     });
 
     it("gives each station a distinct ID, unless one is given", () => {
@@ -45,14 +55,13 @@ describe("isValidStationName", () => {
 });
 
 describe("isCellOccupied", () => {
-    const doc = createMapDocument(
-        [createBullet({ x: 0, y: 0 }, "A")],
-        [createStation({ name: "Fulton St", point: { x: 5, y: 5 } }, [createBullet({ x: 2, y: 3 }, "2")])],
-    );
+    const doc = createMapDocument([
+        createStation({ name: "Fulton St", point: { x: 5, y: 5 } }, [createBulletAppearance({ x: 2, y: 3 }, "2")]),
+    ]);
 
-    it("sees free bullets and station bullets", () => {
-        expect(isCellOccupied(doc, { x: 0, y: 0 })).toBe(true);
+    it("sees station bullets", () => {
         expect(isCellOccupied(doc, { x: 2, y: 3 })).toBe(true);
+        expect(isCellOccupied(doc, { x: 0, y: 0 })).toBe(false);
     });
 
     it("does not count a station label as occupying its cell", () => {
@@ -64,7 +73,7 @@ describe("stationTransferBars", () => {
     const station = (...points: [number, number][]) =>
         createStation(
             { name: "Station", point: { x: 0, y: -2 } },
-            points.map(([x, y]) => createBullet({ x, y }, "")),
+            points.map(([x, y]) => createBulletAppearance({ x, y }, "")),
         );
     /** Bars as sorted endpoint pairs, so the anchor chosen does not matter. */
     const segments = (bars: ReturnType<typeof stationTransferBars>) =>
@@ -116,5 +125,62 @@ describe("stationTransferBars", () => {
         expect(stationTransferBars(station([0, 0], [1, 0], [3, 1]))).toEqual([
             { from: { x: 0, y: 0 }, to: { x: 3, y: 1 } },
         ]);
+    });
+});
+
+describe("isValidStationLayout", () => {
+    const layout = (...points: [number, number][]) => isValidStationLayout(points.map(([x, y]) => ({ x, y })));
+
+    it("accepts a single bullet", () => {
+        expect(layout([0, 0])).toBe(true);
+    });
+
+    it("accepts horizontal, vertical and diagonal lines", () => {
+        expect(layout([0, 0], [1, 0], [2, 0])).toBe(true);
+        expect(layout([0, 0], [0, 1], [0, 2])).toBe(true);
+        expect(layout([4, 0], [5, 1], [6, 2])).toBe(true);
+        expect(layout([0, 0], [3, 0])).toBe(true);
+    });
+
+    it("accepts an L, upright or diagonal", () => {
+        expect(layout([0, 3], [0, 4], [1, 3])).toBe(true);
+        expect(layout([4, 5], [5, 6], [3, 6])).toBe(true);
+    });
+
+    it("rejects cells off any line from the others", () => {
+        expect(layout([0, 0], [2, 1])).toBe(false);
+        expect(layout([0, 0], [1, 0], [3, 1])).toBe(false);
+    });
+
+    it("rejects arms at 45 degrees, a T and a cross", () => {
+        expect(layout([0, 0], [1, 0], [2, 1])).toBe(false);
+        expect(layout([0, 0], [1, 0], [2, 0], [1, 1])).toBe(false);
+        expect(layout([1, 0], [0, 1], [1, 1], [2, 1], [1, 2])).toBe(false);
+    });
+});
+
+describe("canAddStationBullet", () => {
+    const can = (points: [number, number][], [x, y]: [number, number]) =>
+        canAddStationBullet(
+            points.map(([px, py]) => ({ x: px, y: py })),
+            { x, y },
+        );
+
+    it("accepts a neighbor that extends a line or makes an L", () => {
+        expect(can([[0, 0]], [1, 1])).toBe(true);
+        expect(can([[0, 0], [1, 0]], [2, 0])).toBe(true);
+        expect(can([[0, 0], [1, 0]], [-1, 0])).toBe(true);
+        expect(can([[0, 0], [1, 0]], [0, 1])).toBe(true);
+    });
+
+    it("rejects a cell not next to any bullet, even in line", () => {
+        expect(can([[0, 0]], [2, 0])).toBe(false);
+        expect(can([[0, 0], [1, 0]], [3, 0])).toBe(false);
+        expect(can([[0, 0], [1, 0]], [0, 2])).toBe(false);
+    });
+
+    it("rejects a neighbor that breaks the line or L", () => {
+        expect(can([[0, 0], [1, 0], [2, 0]], [1, 1])).toBe(false);
+        expect(can([[0, 0], [1, 0]], [2, 1])).toBe(false);
     });
 });

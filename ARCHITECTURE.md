@@ -140,6 +140,24 @@ Clicking another element inspects it instead; clicking empty map, the dialog's c
 The dialog links to the elements joined to the inspected one: a bullet's dialog links to its station,
 and a station's dialog links to each of its bullets. Following a link inspects that element instead.
 
+### Add Bullet
+
+The Add Bullet tool adds bullets to the canvas.
+It is only accessible from the station inspector menu, as bullets are not "free-floating" without a station.
+The bullets it places are added to that station.
+When active, a ghost bullet appears on the user's cursor, snapped to the center of the cell that it is hovering over.
+The ghost only appears on empty cells next to one of the station's bullets (including diagonally)
+where a bullet keeps the station a single, line or L shape;
+on any other cell the cursor shows that the bullet cannot be placed.
+When the user left clicks, a blank bullet is placed on the cell,
+and the station's thick transfers are drawn with it.
+A pop-up appears allowing the user to enter the symbol, color, and shape of the bullet.
+(TEMP: This symbol field will be removed when lines are implemented.)
+Pressing Enter or the Add button adds the bullet to the document, and it is rendered on the map.
+Pressing Escape, clicking away from the pop-up, or pressing the Cancel button discards the bullet.
+The tool stays active for adding more bullets to the station.
+Exiting it, by the Done button in the sidebar or the usual ways, returns to the station's inspector.
+
 ### Add Station
 
 The Add Station tool adds a station to the document.
@@ -151,13 +169,3 @@ The Add Station tool adds a station to the document.
 5. The station is complete.
 
 The user may exit this flow at any time, and it will discard the station.
-
-### Add Bullet
-
-The Add Bullet tool adds bullets to the canvas.
-When active, a ghost bullet appears on the user's cursor, snapped to the center of the cell that it is hovering over.
-When the user left clicks, a blank bullet is placed on the cell.
-A pop-up appears allowing the user to enter the symbol, color, and shape of the bullet.
-(TEMP: This symbol field will be removed when lines are implemented.)
-Pressing Enter or the Add button adds the bullet to the document, and it is rendered on the map.
-Pressing Escape, clicking away from the pop-up, or pressing the Cancel button discards the bullet.

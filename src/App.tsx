@@ -4,11 +4,10 @@ import { Fragment, useEffect, useState } from "react";
 import type { JSX } from "react/jsx-runtime";
 import "./App.css";
 import { Color } from "./colors";
-import BulletView from "./components/Bullet";
 import InfiniteGrid from "./components/InfiniteGrid";
 import Sidebar, { SidebarSection } from "./components/Sidebar";
 import StationView from "./components/Station";
-import { createBullet } from "./model/bullet";
+import { createBulletAppearance } from "./model/bullet";
 import { createStation } from "./model/station";
 import { createMapDocument, type MapDocument } from "./model/document";
 import type { Point } from "./model/point";
@@ -21,9 +20,7 @@ import { theme } from "./theme";
 import { APP_NAME } from "./strings";
 
 /** Placeholder content until documents can be loaded or edited. */
-const SAMPLE_DOCUMENT: MapDocument = createMapDocument(
-    [],
-    [
+const SAMPLE_DOCUMENT: MapDocument = createMapDocument([
         createStation(
             {
                 name: "34 St\nPenn\nStation",
@@ -33,9 +30,9 @@ const SAMPLE_DOCUMENT: MapDocument = createMapDocument(
                 },
             },
             [
-                createBullet({ x: 0, y: 0 }, "A", { color: Color.BLACK }),
-                createBullet({ x: 1, y: 0 }, "C", { color: Color.BLACK }),
-                createBullet({ x: 2, y: 0 }, "E", { color: Color.BLACK }),
+                createBulletAppearance({ x: 0, y: 0 }, "A", { color: Color.BLACK }),
+                createBulletAppearance({ x: 1, y: 0 }, "C", { color: Color.BLACK }),
+                createBulletAppearance({ x: 2, y: 0 }, "E", { color: Color.BLACK }),
             ],
         ),
         createStation(
@@ -47,9 +44,9 @@ const SAMPLE_DOCUMENT: MapDocument = createMapDocument(
                 },
             },
             [
-                createBullet({ x: 0, y: 3 }, "G"),
-                createBullet({ x: 0, y: 4 }, "F"),
-                createBullet({ x: 1, y: 3 }, "R"),
+                createBulletAppearance({ x: 0, y: 3 }, "G"),
+                createBulletAppearance({ x: 0, y: 4 }, "F"),
+                createBulletAppearance({ x: 1, y: 3 }, "R"),
             ],
         ),
         createStation(
@@ -61,9 +58,9 @@ const SAMPLE_DOCUMENT: MapDocument = createMapDocument(
                 },
             },
             [
-                createBullet({ x: 4, y: 0 }, "R"),
-                createBullet({ x: 5, y: 1 }, "F"),
-                createBullet({ x: 6, y: 2 }, "E"),
+                createBulletAppearance({ x: 4, y: 0 }, "R"),
+                createBulletAppearance({ x: 5, y: 1 }, "F"),
+                createBulletAppearance({ x: 6, y: 2 }, "E"),
             ],
         ),
         createStation(
@@ -75,19 +72,20 @@ const SAMPLE_DOCUMENT: MapDocument = createMapDocument(
                 },
             },
             [
-                createBullet({ x: 4, y: 5 }, "1"),
-                createBullet({ x: 5, y: 6 }, "7"),
-                createBullet({ x: 3, y: 6 }, "Q"),
+                createBulletAppearance({ x: 4, y: 5 }, "1"),
+                createBulletAppearance({ x: 5, y: 6 }, "7"),
+                createBulletAppearance({ x: 3, y: 6 }, "Q"),
             ],
         ),
-    ],
-);
+]);
 
 export default function App(): JSX.Element {
     const [mapDocument, setMapDocument] = useState<MapDocument>(SAMPLE_DOCUMENT);
     const [activeTool, setActiveTool] = useState<Tool>(Tool.INSPECT);
     /** Cell under the pointer, passed to tools for hover previews. */
     const [hoverCell, setHoverCell] = useState<Point | null>(null);
+    /** Station the Add Bullet tool adds to; set when the tool is started from a station's inspector. */
+    const [bulletStation, setBulletStation] = useState<string | null>(null);
 
     const toolContext = (tool: Tool): ToolContext => ({
         active: activeTool === tool,
@@ -99,8 +97,18 @@ export default function App(): JSX.Element {
     // Every tool's hook runs on every render (hooks cannot be conditional);
     // each one does nothing while it is not the active tool.
     const tools: Record<Tool, ToolController> = {
-        [Tool.INSPECT]: useInspectTool(toolContext(Tool.INSPECT)),
-        [Tool.ADD_BULLET]: useAddBulletTool(toolContext(Tool.ADD_BULLET)),
+        [Tool.INSPECT]: useInspectTool(toolContext(Tool.INSPECT), {
+            onAddBullet: (station) => {
+                setBulletStation(station);
+                setActiveTool(Tool.ADD_BULLET);
+            },
+            // Adding bullets returns to the inspector of the station they were added to.
+            keepSelection: activeTool === Tool.ADD_BULLET,
+        }),
+        [Tool.ADD_BULLET]: useAddBulletTool(toolContext(Tool.ADD_BULLET), {
+            station: bulletStation,
+            onExit: () => setActiveTool(Tool.INSPECT),
+        }),
         [Tool.ADD_STATION]: useAddStationTool(toolContext(Tool.ADD_STATION)),
     };
     const active = tools[activeTool];
@@ -135,18 +143,6 @@ export default function App(): JSX.Element {
                             Inspect
                         </ToggleButton>
                     </SidebarSection>
-                    <SidebarSection label="Bullets">
-                        <ToggleButton
-                            value={Tool.ADD_BULLET}
-                            selected={activeTool === Tool.ADD_BULLET}
-                            onChange={() => toggleTool(Tool.ADD_BULLET)}
-                            size="small"
-                            fullWidth
-                            color="primary"
-                        >
-                            Add Bullet
-                        </ToggleButton>
-                    </SidebarSection>
                     <SidebarSection label="Stations">
                         <ToggleButton
                             value={Tool.ADD_STATION}
@@ -167,9 +163,6 @@ export default function App(): JSX.Element {
                         onRightClick={() => setActiveTool(Tool.INSPECT)}
                         cursor={active.cursor}
                     >
-                        {mapDocument.bullets.map((bullet) => (
-                            <BulletView key={bullet.id} bullet={bullet} elementRef={{ kind: "bullet", id: bullet.id }} />
-                        ))}
                         {mapDocument.stations.map((station) => (
                             <StationView key={station.id} station={station} inspectable />
                         ))}
