@@ -1,25 +1,28 @@
 import ChevronLeftIcon from "@mui/icons-material/ChevronLeft";
 import ChevronRightIcon from "@mui/icons-material/ChevronRight";
+import AppBar from "@mui/material/AppBar";
 import Box from "@mui/material/Box";
 import Divider from "@mui/material/Divider";
 import Drawer from "@mui/material/Drawer";
 import IconButton from "@mui/material/IconButton";
 import Paper from "@mui/material/Paper";
 import Stack from "@mui/material/Stack";
+import Toolbar from "@mui/material/Toolbar";
 import Tooltip from "@mui/material/Tooltip";
 import Typography from "@mui/material/Typography";
-import { useRef, useState, type KeyboardEvent, type PointerEvent, type ReactNode } from "react";
+import { useLayoutEffect, useRef, useState, type KeyboardEvent, type PointerEvent, type ReactNode } from "react";
 import type { JSX } from "react/jsx-runtime";
 
 export const SIDEBAR_DEFAULT_WIDTH = 260;
-export const SIDEBAR_MIN_WIDTH = 180;
+/** Lower bound on the width until the header has been measured. */
+const FALLBACK_MIN_WIDTH = 180;
 export const SIDEBAR_MAX_WIDTH = 600;
 /** Width (px) of the invisible grab area straddling the sidebar's right edge. */
 const HANDLE_PX = 8;
 /** Width change per arrow-key press on the focused handle. */
 const KEYBOARD_STEP_PX = 16;
 
-const clampWidth = (w: number) => Math.min(SIDEBAR_MAX_WIDTH, Math.max(SIDEBAR_MIN_WIDTH, w));
+const clamp = (w: number, min: number) => Math.min(SIDEBAR_MAX_WIDTH, Math.max(min, w));
 
 type SidebarProps = {
     title?: string;
@@ -29,15 +32,44 @@ type SidebarProps = {
 /**
  * Left-hand tool panel. Sits in the app's flex row beside the map workspace,
  * so the workspace (and its canvas) shrinks to fit rather than sliding under it.
- * Its width can be changed by dragging its right edge, and it can be collapsed
+ * Its width can be changed by dragging its right edge, down to the width its
+ * header needs to show the whole title beside the collapse button, and it can be collapsed
  * out of the way; a floating button over the map's top-left corner reopens it.
  */
 export default function Sidebar({ title = "Tools", children }: SidebarProps): JSX.Element {
-    const [width, setWidth] = useState(SIDEBAR_DEFAULT_WIDTH);
+    /** Width the user asked for; shown clamped to the current minimum. */
+    const [preferredWidth, setPreferredWidth] = useState(SIDEBAR_DEFAULT_WIDTH);
+    /** Narrowest width that fits the header's title and chevron without truncation. */
+    const [minWidth, setMinWidth] = useState(FALLBACK_MIN_WIDTH);
+    const width = clamp(preferredWidth, minWidth);
     const [dragging, setDragging] = useState(false);
     const [open, setOpen] = useState(true);
     /** Pointer x and sidebar width at the start of the current drag. */
     const dragStart = useRef<{ x: number; width: number } | null>(null);
+    const toolbarRef = useRef<HTMLDivElement>(null);
+    const titleRef = useRef<HTMLHeadingElement>(null);
+
+    // The header needs the title's full text width plus whatever the toolbar
+    // holds beside the title's box (padding, gap, chevron). The text is measured
+    // with a Range, which gives its fractional width even while it is clipped:
+    // the whole-pixel scrollWidth can round down and leave the title ellipsized.
+    // Measured again whenever a web font finishes loading, since that changes
+    // the text's width.
+    useLayoutEffect(() => {
+        const measure = () => {
+            const toolbar = toolbarRef.current;
+            const titleEl = titleRef.current;
+            if (!toolbar || !titleEl) return;
+            const range = document.createRange();
+            range.selectNodeContents(titleEl);
+            const textWidth = range.getBoundingClientRect().width;
+            const besideTitle = toolbar.getBoundingClientRect().width - titleEl.getBoundingClientRect().width;
+            setMinWidth(Math.ceil(besideTitle + textWidth) + 1);
+        };
+        measure();
+        document.fonts.addEventListener("loadingdone", measure);
+        return () => document.fonts.removeEventListener("loadingdone", measure);
+    }, [title]);
 
     const onPointerDown = (e: PointerEvent<HTMLDivElement>) => {
         if (e.button !== 0) return;
@@ -50,7 +82,7 @@ export default function Sidebar({ title = "Tools", children }: SidebarProps): JS
     const onPointerMove = (e: PointerEvent<HTMLDivElement>) => {
         const start = dragStart.current;
         if (!start) return;
-        setWidth(clampWidth(start.width + e.clientX - start.x));
+        setPreferredWidth(clamp(start.width + e.clientX - start.x, minWidth));
     };
 
     const endDrag = (e: PointerEvent<HTMLDivElement>) => {
@@ -66,11 +98,11 @@ export default function Sidebar({ title = "Tools", children }: SidebarProps): JS
         let next: number | null = null;
         if (e.key === "ArrowLeft") next = width - KEYBOARD_STEP_PX;
         else if (e.key === "ArrowRight") next = width + KEYBOARD_STEP_PX;
-        else if (e.key === "Home") next = SIDEBAR_MIN_WIDTH;
+        else if (e.key === "Home") next = minWidth;
         else if (e.key === "End") next = SIDEBAR_MAX_WIDTH;
         if (next === null) return;
         e.preventDefault();
-        setWidth(clampWidth(next));
+        setPreferredWidth(clamp(next, minWidth));
     };
 
     return (
@@ -109,17 +141,24 @@ export default function Sidebar({ title = "Tools", children }: SidebarProps): JS
                         },
                     }}
                 >
-                    <Box sx={{ display: "flex", alignItems: "center", gap: 1, pl: 2, pr: 1, py: 1.5 }}>
-                        <Typography variant="h6" component="h2" noWrap sx={{ flex: 1 }}>
-                            {title}
-                        </Typography>
-                        <Tooltip title="Collapse sidebar">
-                            <IconButton aria-label="Collapse sidebar" size="small" onClick={() => setOpen(false)}>
-                                <ChevronLeftIcon fontSize="small" />
-                            </IconButton>
-                        </Tooltip>
-                    </Box>
-                    <Divider />
+                    {/* Static, so the bar sits at the top of the drawer and collapses with it. */}
+                    <AppBar position="static" elevation={0}>
+                        <Toolbar ref={toolbarRef} variant="dense" sx={{ gap: 1, pr: 1 }}>
+                            <Typography ref={titleRef} variant="h6" component="h2" noWrap sx={{ flex: 1 }}>
+                                {title}
+                            </Typography>
+                            <Tooltip title="Collapse sidebar">
+                                <IconButton
+                                    aria-label="Collapse sidebar"
+                                    size="small"
+                                    color="inherit"
+                                    onClick={() => setOpen(false)}
+                                >
+                                    <ChevronLeftIcon fontSize="small" />
+                                </IconButton>
+                            </Tooltip>
+                        </Toolbar>
+                    </AppBar>
                     <Stack sx={{ flex: 1, overflowY: "auto" }} divider={<Divider flexItem />}>
                         {children}
                     </Stack>
@@ -151,7 +190,7 @@ export default function Sidebar({ title = "Tools", children }: SidebarProps): JS
                     aria-orientation="vertical"
                     aria-label="Resize sidebar"
                     aria-valuenow={width}
-                    aria-valuemin={SIDEBAR_MIN_WIDTH}
+                    aria-valuemin={minWidth}
                     aria-valuemax={SIDEBAR_MAX_WIDTH}
                     tabIndex={0}
                     onPointerDown={onPointerDown}

@@ -15,6 +15,7 @@ import useAddStationTool from "./tools/addStation/useAddStationTool";
 import { Tool, type ToolContext, type ToolController } from "./tools/tool";
 import { ThemeProvider } from "@mui/material/styles";
 import { theme } from "./theme";
+import { APP_NAME } from "./strings";
 
 /** Placeholder content until documents can be loaded or edited. */
 const SAMPLE_DOCUMENT: MapDocument = createMapDocument(
@@ -117,7 +118,7 @@ export default function App(): JSX.Element {
     return (
         <ThemeProvider theme={theme}>
             <div className="app-shell">
-                <Sidebar>
+                <Sidebar title={APP_NAME}>
                     <SidebarSection label="Bullets">
                         <ToggleButton
                             value={Tool.ADD_BULLET}
