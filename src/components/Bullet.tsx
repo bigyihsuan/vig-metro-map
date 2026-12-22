@@ -1,7 +1,7 @@
 import "@fontsource-variable/inter";
 import type { JSX } from "react/jsx-runtime";
 import { CELL_PX, P_PX, U_PX } from "../constants";
-import { BulletShape, bulletOutlineColor, bulletSymbolColor, type Bullet } from "../model/bullet";
+import { BulletShape, bulletOutlineColor, bulletSymbolColor, type BulletAppearance } from "../model/bullet";
 import { elementRefProps, type ElementRef } from "../model/elementRef";
 
 export const BULLET_FONT_FAMILY = "'Inter Variable', sans-serif";
@@ -14,7 +14,8 @@ const FONT_WEIGHT = 700;
 const GHOST_OPACITY = 0.4;
 
 type BulletViewProps = {
-    bullet: Bullet;
+    /** The bullet to draw. Needs no ID, so previews can be drawn without one. */
+    bullet: BulletAppearance;
     /** Draw translucent, as a placement preview. */
     ghost?: boolean;
     /** Makes the bullet clickable, reporting this ref when clicked. */

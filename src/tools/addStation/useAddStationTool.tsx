@@ -2,7 +2,7 @@ import TextField from "@mui/material/TextField";
 import { useState } from "react";
 import BulletView from "../../components/Bullet";
 import { StationLabelView } from "../../components/Station";
-import { createBullet, type Bullet } from "../../model/bullet";
+import { createBullet, createBulletAppearance, type Bullet } from "../../model/bullet";
 import { isCellOccupied } from "../../model/document";
 import type { Point } from "../../model/point";
 import { createStation, isValidStationName } from "../../model/station";
@@ -57,7 +57,9 @@ export default function useAddStationTool({
     };
 
     const ghostBullet =
-        active && !draft && hoverCell && !isCellOccupied(document, hoverCell) ? createBullet(hoverCell, "") : null;
+        active && !draft && hoverCell && !isCellOccupied(document, hoverCell)
+            ? createBulletAppearance(hoverCell, "")
+            : null;
     const ghostLabel = placingLabel && hoverCell ? { name: draft.name, point: hoverCell } : null;
 
     return {

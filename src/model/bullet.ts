@@ -28,23 +28,32 @@ type Bullet = {
     color: string;
 };
 
-export type { Bullet };
+/**
+ * What a bullet looks like and where it sits, without the ID that only
+ * bullets in the document need. Enough to draw one, such as a ghost preview.
+ */
+type BulletAppearance = Omit<Bullet, "id">;
 
-export function createBullet(
-    point: Point,
-    symbol: string,
-    options: { shape?: BulletShape; color?: string; id?: string } = {},
-): Bullet {
+export type { Bullet, BulletAppearance };
+
+type BulletOptions = { shape?: BulletShape; color?: string };
+
+/** A bullet that is only drawn, never added to the document, so it gets no ID. */
+export function createBulletAppearance(point: Point, symbol: string, options: BulletOptions = {}): BulletAppearance {
     if (!isValidSymbol(symbol)) {
         throw new Error(`Bullet symbol must be at most one character, got "${symbol}"`);
     }
     return {
-        id: options.id ?? uuidv4(),
         point,
         shape: options.shape ?? BulletShape.CIRCLE,
         symbol,
         color: options.color ?? Color.BLACK,
     };
+}
+
+/** A bullet for the document, with a new UUID v4 unless an ID is given. */
+export function createBullet(point: Point, symbol: string, options: BulletOptions & { id?: string } = {}): Bullet {
+    return { id: options.id ?? uuidv4(), ...createBulletAppearance(point, symbol, options) };
 }
 
 /** A symbol is empty or exactly one user-perceived character. */

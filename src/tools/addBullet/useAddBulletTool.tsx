@@ -1,6 +1,6 @@
 import { useState } from "react";
 import BulletView from "../../components/Bullet";
-import { createBullet, type Bullet } from "../../model/bullet";
+import { createBullet, createBulletAppearance, type Bullet } from "../../model/bullet";
 import { isCellOccupied } from "../../model/document";
 import type { Point } from "../../model/point";
 import type { ToolContext, ToolController } from "../tool";
@@ -36,7 +36,7 @@ export default function useAddBulletTool({ active, document, updateDocument, hov
         closeEditor();
     };
 
-    const ghost = active && !pendingBullet && hoverCell && !isOccupied(hoverCell) ? createBullet(hoverCell, "") : null;
+    const ghost = active && !pendingBullet && hoverCell && !isOccupied(hoverCell) ? createBulletAppearance(hoverCell, "") : null;
 
     return {
         onCellClick,
