@@ -1,3 +1,4 @@
+import Stack from "@mui/material/Stack";
 import ToggleButton from "@mui/material/ToggleButton";
 import clsx from "clsx";
 import { Fragment, useEffect, useState } from "react";
@@ -15,6 +16,7 @@ import type { Point } from "./model/point";
 import useAddBulletTool, { type AddBulletTarget } from "./tools/addBullet/useAddBulletTool";
 import useAddStationTool from "./tools/addStation/useAddStationTool";
 import useInspectTool from "./tools/inspect/useInspectTool";
+import useMoveTool from "./tools/move/useMoveTool";
 import { Tool, type ToolContext, type ToolController } from "./tools/tool";
 import { ThemeProvider } from "@mui/material/styles";
 import { theme } from "./theme";
@@ -87,6 +89,8 @@ export default function App(): JSX.Element {
     const [hoverCell, setHoverCell] = useState<Point | null>(null);
     /** Station the Add Bullet tool adds to: the one whose inspector started it, or a new one. */
     const [bulletTarget, setBulletTarget] = useState<AddBulletTarget | null>(null);
+    /** Station the Move tool starts carrying: the one whose inspector started it, if any. */
+    const [moveFrom, setMoveFrom] = useState<string | null>(null);
 
     const toolContext = (tool: Tool): ToolContext => ({
         active: activeTool === tool,
@@ -104,8 +108,18 @@ export default function App(): JSX.Element {
     const tools: Record<Tool, ToolController> = {
         [Tool.INSPECT]: useInspectTool(toolContext(Tool.INSPECT), {
             onAddBullet: (station) => addBulletsTo({ station }),
-            // Adding bullets returns to the inspector of the station they were added to.
-            returnTo: activeTool === Tool.ADD_BULLET ? (bulletTarget?.station ?? null) : null,
+            onMoveStation: (station) => {
+                setMoveFrom(station);
+                setActiveTool(Tool.MOVE);
+            },
+            // Adding bullets returns to the inspector of the station they were added to,
+            // and moving returns to the inspector of the station that started it.
+            returnTo:
+                activeTool === Tool.ADD_BULLET
+                    ? (bulletTarget?.station ?? null)
+                    : activeTool === Tool.MOVE
+                      ? moveFrom
+                      : null,
         }),
         [Tool.ADD_BULLET]: useAddBulletTool(toolContext(Tool.ADD_BULLET), {
             target: bulletTarget,
@@ -115,6 +129,7 @@ export default function App(): JSX.Element {
         [Tool.ADD_STATION]: useAddStationTool(toolContext(Tool.ADD_STATION), {
             onLabelPlaced: (label) => addBulletsTo({ station: uuidv4(), label }),
         }),
+        [Tool.MOVE]: useMoveTool(toolContext(Tool.MOVE), { from: moveFrom }),
     };
     const active = tools[activeTool];
 
@@ -130,23 +145,39 @@ export default function App(): JSX.Element {
     }, [activeTool]);
 
     /** Clicking the active tool's button again deselects it, back to Inspect. */
-    const toggleTool = (tool: Tool) => setActiveTool((t) => (t === tool ? Tool.INSPECT : tool));
+    const toggleTool = (tool: Tool) => {
+        // Started from the sidebar, a tool belongs to no station's inspector.
+        setMoveFrom(null);
+        setActiveTool((t) => (t === tool ? Tool.INSPECT : tool));
+    };
 
     return (
         <ThemeProvider theme={theme}>
             <div className="app-shell">
                 <Sidebar title={APP_NAME} panel={active.sidebarPanel}>
                     <SidebarSection label="Select">
-                        <ToggleButton
-                            value={Tool.INSPECT}
-                            selected={activeTool === Tool.INSPECT}
-                            onChange={() => toggleTool(Tool.INSPECT)}
-                            size="small"
-                            fullWidth
-                            color="primary"
-                        >
-                            Inspect
-                        </ToggleButton>
+                        <Stack spacing={1}>
+                            <ToggleButton
+                                value={Tool.INSPECT}
+                                selected={activeTool === Tool.INSPECT}
+                                onChange={() => toggleTool(Tool.INSPECT)}
+                                size="small"
+                                fullWidth
+                                color="primary"
+                            >
+                                Inspect
+                            </ToggleButton>
+                            <ToggleButton
+                                value={Tool.MOVE}
+                                selected={activeTool === Tool.MOVE}
+                                onChange={() => toggleTool(Tool.MOVE)}
+                                size="small"
+                                fullWidth
+                                color="primary"
+                            >
+                                Move
+                            </ToggleButton>
+                        </Stack>
                     </SidebarSection>
                     <SidebarSection label="Stations">
                         <ToggleButton
@@ -161,16 +192,18 @@ export default function App(): JSX.Element {
                         </ToggleButton>
                     </SidebarSection>
                 </Sidebar>
-                <main className={clsx("map-workspace", activeTool === Tool.INSPECT && "inspecting")}>
+                <main className={clsx("map-workspace", active.pickElements && "picking")}>
                     <InfiniteGrid
                         onCellHover={setHoverCell}
                         onCellClick={active.onCellClick}
                         onRightClick={() => setActiveTool(Tool.INSPECT)}
                         cursor={active.cursor}
                     >
-                        {mapDocument.stations.map((station) => (
-                            <StationView key={station.id} station={station} inspectable />
-                        ))}
+                        {mapDocument.stations
+                            .filter((station) => station.id !== active.hiddenStation)
+                            .map((station) => (
+                                <StationView key={station.id} station={station} inspectable />
+                            ))}
                         {Object.entries(tools).map(([tool, controller]) => (
                             <Fragment key={tool}>{controller.gridLayer}</Fragment>
                         ))}

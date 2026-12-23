@@ -38,6 +38,8 @@ type InspectorProps = {
     onDone: () => void;
     /** Starts the Add Bullet tool for the station with this ID. */
     onAddBullet: (station: string) => void;
+    /** Starts the Move tool carrying the station with this ID. */
+    onMoveStation: (station: string) => void;
 };
 
 /**
@@ -51,6 +53,7 @@ export default function Inspector({
     onSelect,
     onDone,
     onAddBullet,
+    onMoveStation,
 }: InspectorProps): JSX.Element | null {
     if (selected.kind === "stationLabel") {
         const station = getStation(document, selected);
@@ -62,6 +65,7 @@ export default function Inspector({
                 onSelect={onSelect}
                 onDone={onDone}
                 onAddBullet={() => onAddBullet(station.id)}
+                onMove={() => onMoveStation(station.id)}
             />
         );
     }
@@ -92,9 +96,10 @@ type StationInspectorProps = {
     onSelect: (ref: ElementRef) => void;
     onDone: () => void;
     onAddBullet: () => void;
+    onMove: () => void;
 };
 
-function StationInspector({ station, onRename, onSelect, onDone, onAddBullet }: StationInspectorProps): JSX.Element {
+function StationInspector({ station, onRename, onSelect, onDone, onAddBullet, onMove }: StationInspectorProps): JSX.Element {
     // Kept apart from the document so the field can be blank for a moment
     // while the document keeps the last valid name.
     const [name, setName] = useState(station.label.name);
@@ -129,6 +134,9 @@ function StationInspector({ station, onRename, onSelect, onDone, onAddBullet }: 
                 onClick={onAddBullet}
             >
                 Add Bullet
+            </Button>
+            <Button size="small" variant="outlined" data-action="move-station" onClick={onMove}>
+                Move Station
             </Button>
         </Fields>
     );

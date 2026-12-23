@@ -24,7 +24,7 @@ function useHighlightStroke() {
 }
 
 /** A dashed ring around the bullet in the given cell. */
-function BulletHighlight({ point }: { point: Point }): JSX.Element {
+export function BulletHighlight({ point }: { point: Point }): JSX.Element {
     const stroke = useHighlightStroke();
     return (
         <circle cx={point.x * CELL_PX} cy={point.y * CELL_PX} r={U_PX / 2 + GAP_PX + STROKE_PX / 2} {...stroke} />
@@ -34,7 +34,7 @@ function BulletHighlight({ point }: { point: Point }): JSX.Element {
 type Box = { x: number; y: number; width: number; height: number };
 
 /** A dashed box around a station label, sized to its rendered text. */
-function LabelHighlight({ label }: { label: StationLabel }): JSX.Element {
+export function LabelHighlight({ label }: { label: StationLabel }): JSX.Element {
     const stroke = useHighlightStroke();
     const measureRef = useRef<SVGGElement>(null);
     const [box, setBox] = useState<Box | null>(null);

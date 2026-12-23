@@ -8,6 +8,8 @@ import SelectionHighlight from "./SelectionHighlight";
 type InspectOptions = {
     /** Starts the Add Bullet tool for the station with this ID. */
     onAddBullet: (station: string) => void;
+    /** Starts the Move tool carrying the station with this ID. */
+    onMoveStation: (station: string) => void;
     /**
      * ID of a station to select while another tool is active, to show its
      * inspector when Inspect comes back, such as the station the Add Bullet
@@ -22,11 +24,12 @@ type InspectOptions = {
  * position), which change the document live. Clicking empty map, the dialog's
  * close button, Enter or Escape closes it; clicking another element, or a
  * link in the dialog to a joined element (a bullet's station, a station's
- * bullets), switches to it. A station's dialog starts the Add Bullet tool for it.
+ * bullets), switches to it. A station's dialog starts the Add Bullet tool for
+ * it, and the Move tool carrying it.
  */
 export default function useInspectTool(
     { active, document, updateDocument }: ToolContext,
-    { onAddBullet, returnTo }: InspectOptions,
+    { onAddBullet, onMoveStation, returnTo }: InspectOptions,
 ): ToolController {
     const [selected, setSelected] = useState<ElementRef | null>(null);
 
@@ -60,6 +63,7 @@ export default function useInspectTool(
 
     return {
         onCellClick,
+        pickElements: true,
         gridLayer: selected && <SelectionHighlight document={document} selected={selected} />,
         sidebarPanel: selected && {
             title: selected.kind === "stationLabel" ? "Station" : "Bullet",
@@ -73,6 +77,7 @@ export default function useInspectTool(
                     updateDocument={updateDocument}
                     onSelect={setSelected}
                     onAddBullet={onAddBullet}
+                    onMoveStation={onMoveStation}
                     onDone={close}
                 />
             ),

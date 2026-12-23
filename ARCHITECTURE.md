@@ -142,6 +142,7 @@ The inspected element is outlined on the map.
 Clicking another element inspects it instead; clicking empty map, the dialog's close button, Enter or Escape closes the dialog.
 The dialog links to the elements joined to the inspected one: a bullet's dialog links to its station,
 and a station's dialog links to each of its bullets. Following a link inspects that element instead.
+A station's dialog also starts the Add Bullet tool for it, and the Move tool carrying it.
 
 ### Add Bullet
 
@@ -174,3 +175,28 @@ The Add Station tool adds a station to the document.
 5. Exiting the Add Bullet tool completes the station and opens the station's inspector.
 
 The user may exit this flow at any time before the first bullet is added, and it will discard the station.
+
+### Move
+
+The Move tool moves bullets, station labels, and whole stations.
+
+1. The user activates the tool.
+2. The user clicks on an element to pick it up. It becomes a ghost preview that follows the cursor, snapped to the cell under it.
+   - Clicking a bullet picks up that bullet.
+   - Clicking a station label picks up that label.
+   - Shift-clicking a bullet or a label picks up the whole station: its bullets and its label.
+   - The station inspector also has a Move Station button that picks up the whole station,
+     by its top-left-most bullet. Exiting the tool then returns to the station's inspector.
+   What is picked up keeps its offset from the cell it was grabbed by.
+   Every element being moved is outlined, as the inspected element is.
+3. While the ghost is out, the station's transfers are drawn as they would be with the ghost in place.
+4. The user clicks on the map to place it:
+   - A bullet may be placed on an empty cell where its station stays a single, line or L shape.
+     Placed on another bullet of the same station, the two bullets swap positions.
+   - A label may be placed on any cell. Labels do not block cells, so it may overlap other elements.
+   - A station may be placed where each of its bullets lands on an empty cell or a cell the station already holds.
+   - Anywhere else, the cursor shows that it cannot be placed, and the ghost stays where the element was.
+   Placing an element where it already is changes nothing.
+5. The element's position changes, and the tool stays active for the next move.
+
+Pressing Escape or right-clicking while an element is picked up puts it back where it was and exits the tool.

@@ -53,10 +53,21 @@ export function StationLabelView({ label, ghost = false, elementRef }: StationLa
     );
 }
 
+/** Parts of a station drawn translucent, as a preview of where they are going. */
+export type StationGhost = {
+    /** IDs of the bullets drawn translucent. */
+    bullets: ReadonlySet<string>;
+    label: boolean;
+    /** The transfer bars. */
+    bars: boolean;
+};
+
 type StationViewProps = {
     station: Station;
     /** Makes the station's bullets and label clickable. */
     inspectable?: boolean;
+    /** Parts to draw translucent; none if omitted. */
+    ghost?: StationGhost;
 };
 
 /**
@@ -64,31 +75,39 @@ type StationViewProps = {
  * neighboring bullets, thin across gaps), its
  * bullets on top of them, and its label.
  */
-export default function StationView({ station, inspectable = false }: StationViewProps): JSX.Element {
+export default function StationView({ station, inspectable = false, ghost }: StationViewProps): JSX.Element {
+    // A wholly translucent station is faded as one, so its bars do not show through its bullets.
+    const whole =
+        ghost !== undefined && ghost.bars && ghost.label && station.bullets.every((b) => ghost.bullets.has(b.id));
+    const part = whole ? undefined : ghost;
     return (
-        <g>
-            {stationTransferBars(station).map(({ from, to, thin }) => (
-                // Butt ends at the bullet centers stay hidden under the bullets.
-                <line
-                    key={`${from.x},${from.y}-${to.x},${to.y}`}
-                    x1={from.x * CELL_PX}
-                    y1={from.y * CELL_PX}
-                    x2={to.x * CELL_PX}
-                    y2={to.y * CELL_PX}
-                    stroke={Color.BLACK}
-                    strokeWidth={thin ? THIN_TRANSFER_PX : TRANSFER_BAR_PX}
-                    strokeLinecap="butt"
-                />
-            ))}
+        <g opacity={whole ? GHOST_OPACITY : undefined}>
+            <g opacity={part?.bars ? GHOST_OPACITY : undefined}>
+                {stationTransferBars(station).map(({ from, to, thin }) => (
+                    // Butt ends at the bullet centers stay hidden under the bullets.
+                    <line
+                        key={`${from.x},${from.y}-${to.x},${to.y}`}
+                        x1={from.x * CELL_PX}
+                        y1={from.y * CELL_PX}
+                        x2={to.x * CELL_PX}
+                        y2={to.y * CELL_PX}
+                        stroke={Color.BLACK}
+                        strokeWidth={thin ? THIN_TRANSFER_PX : TRANSFER_BAR_PX}
+                        strokeLinecap="butt"
+                    />
+                ))}
+            </g>
             {station.bullets.map((bullet) => (
                 <BulletView
                     key={bullet.id}
                     bullet={bullet}
+                    ghost={part?.bullets.has(bullet.id)}
                     elementRef={inspectable ? { kind: "bullet", id: bullet.id } : undefined}
                 />
             ))}
             <StationLabelView
                 label={station.label}
+                ghost={part?.label}
                 elementRef={inspectable ? { kind: "stationLabel", station: station.id } : undefined}
             />
         </g>

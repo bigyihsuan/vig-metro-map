@@ -77,6 +77,9 @@ function drawGrid(ctx: CanvasRenderingContext2D, width: number, height: number, 
     strokeAxis(originY, height, false);
 }
 
+/** Modifier keys held during a click. */
+export type ClickKeys = { shiftKey: boolean };
+
 type InfiniteGridProps = {
     /**
      * SVG content in world coordinates (world px, origin at the center of
@@ -88,9 +91,10 @@ type InfiniteGridProps = {
     /**
      * Called when the canvas is left-clicked without panning, with the cell
      * clicked, the pointer's position in the viewport, and the element that was
-     * pressed (a child SVG element that takes pointer events, else the canvas).
+     * pressed (a child SVG element that takes pointer events, else the canvas),
+     * and the modifier keys held.
      */
-    onCellClick?: (point: Point, client: { x: number; y: number }, target: Element) => void;
+    onCellClick?: (point: Point, client: { x: number; y: number }, target: Element, keys: ClickKeys) => void;
     /** Called on right-click; the browser's context menu is suppressed when set. */
     onRightClick?: () => void;
     /** CSS cursor over the canvas. */
@@ -222,7 +226,7 @@ export default function InfiniteGrid({
         }
         if (e.type === "pointerup" && !drag.panning && onCellClick) {
             const point = cellAt(e.clientX, e.clientY);
-            if (point) onCellClick(point, { x: e.clientX, y: e.clientY }, drag.target);
+            if (point) onCellClick(point, { x: e.clientX, y: e.clientY }, drag.target, { shiftKey: e.shiftKey });
         }
     };
 
