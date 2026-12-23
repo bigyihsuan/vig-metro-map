@@ -99,6 +99,9 @@ the centers of top-left-most and bottom-right-most bullets.
 An L-shaped station has one such rectangle along each arm, from the corner bullet to the end of the arm.
 The rectangles are drawn beneath the bullets.
 
+A special case of the "thick" transfer is when a bullet of a station is non-adjacent to the nearest other bullet in the station.
+Instead of the thick black line, a thin `1p`-wide black line is drawn instead, similar to the thin inter-station transfer.
+
 ### Inter-station Transfers
 
 An inter-station transfer is a line or blob that links together two or more differently-named stations.

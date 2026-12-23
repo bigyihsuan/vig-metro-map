@@ -123,7 +123,64 @@ describe("stationTransferBars", () => {
 
     it("falls back to top-left-most to bottom-right-most for other shapes", () => {
         expect(stationTransferBars(station([0, 0], [1, 0], [3, 1]))).toEqual([
-            { from: { x: 0, y: 0 }, to: { x: 3, y: 1 } },
+            { from: { x: 0, y: 0 }, to: { x: 3, y: 1 }, thin: false },
+        ]);
+    });
+
+    it("makes bars between neighboring bullets thick", () => {
+        expect(stationTransferBars(station([0, 0], [1, 0], [2, 0])).map((b) => b.thin)).toEqual([false]);
+    });
+
+    it("draws a thin bar across a gap between two bullets", () => {
+        expect(stationTransferBars(station([0, 0], [3, 0]))).toEqual([
+            { from: { x: 0, y: 0 }, to: { x: 3, y: 0 }, thin: true },
+        ]);
+    });
+
+    it("splits a line at its gaps, keeping runs of neighbors thick", () => {
+        const bars = stationTransferBars(station([0, 0], [1, 0], [4, 0], [5, 0], [6, 0]));
+        expect(bars).toHaveLength(3);
+        expect(segments(bars.filter((b) => b.thin))).toEqual([
+            [
+                [1, 0],
+                [4, 0],
+            ],
+        ]);
+        expect(segments(bars.filter((b) => !b.thin))).toEqual([
+            [
+                [0, 0],
+                [1, 0],
+            ],
+            [
+                [4, 0],
+                [6, 0],
+            ],
+        ]);
+    });
+
+    it("splits each arm of an L at its own gaps", () => {
+        const bars = stationTransferBars(station([0, 0], [0, 1], [2, 0]));
+        expect(segments(bars.filter((b) => b.thin))).toEqual([
+            [
+                [0, 0],
+                [2, 0],
+            ],
+        ]);
+        expect(segments(bars.filter((b) => !b.thin))).toEqual([
+            [
+                [0, 0],
+                [0, 1],
+            ],
+        ]);
+    });
+
+    it("splits a diagonal line at its gaps", () => {
+        const bars = stationTransferBars(station([0, 0], [1, 1], [3, 3]));
+        expect(segments(bars.filter((b) => b.thin))).toEqual([
+            [
+                [1, 1],
+                [3, 3],
+            ],
         ]);
     });
 });
@@ -173,10 +230,16 @@ describe("canAddStationBullet", () => {
         expect(can([[0, 0], [1, 0]], [0, 1])).toBe(true);
     });
 
-    it("rejects a cell not next to any bullet, even in line", () => {
-        expect(can([[0, 0]], [2, 0])).toBe(false);
-        expect(can([[0, 0], [1, 0]], [3, 0])).toBe(false);
-        expect(can([[0, 0], [1, 0]], [0, 2])).toBe(false);
+    it("accepts a cell not next to any bullet that extends a line or makes an L", () => {
+        expect(can([[0, 0]], [2, 0])).toBe(true);
+        expect(can([[0, 0], [1, 0]], [3, 0])).toBe(true);
+        expect(can([[0, 0], [1, 0]], [0, 2])).toBe(true);
+        expect(can([[0, 0]], [3, 3])).toBe(true);
+    });
+
+    it("rejects a distant cell that breaks the line or L", () => {
+        expect(can([[0, 0]], [2, 1])).toBe(false);
+        expect(can([[0, 0], [1, 0]], [3, 1])).toBe(false);
     });
 
     it("rejects a neighbor that breaks the line or L", () => {

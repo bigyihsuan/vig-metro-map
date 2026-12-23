@@ -44,26 +44,65 @@ export function isValidStationName(name: string): boolean {
     return name.trim() !== "";
 }
 
-/** A thick transfer bar, from one bullet's cell to another's. */
-type TransferBar = { from: Point; to: Point };
+/**
+ * A transfer bar, from one bullet's cell to another's. A thick bar joins
+ * bullets in neighboring cells; a thin one spans a gap of empty cells.
+ */
+type TransferBar = { from: Point; to: Point; thin: boolean };
+
+/** A bar between two bullets, before it is split at gaps. */
+type Segment = { from: Point; to: Point };
 
 /**
- * The thick transfer bars joining a station's bullets.
+ * The transfer bars joining a station's bullets.
  *
  * Finds an anchor bullet from which every other bullet lies along at most two
  * straight arms (horizontal, vertical or 45 degrees), the arms either opposite
  * or at right angles. A line of bullets gets one bar end to end. An L gets one
  * bar along each arm, from its corner.
  *
- * A station whose bullets fit no line or L falls back to one bar from the
+ * Each bar is then split where neighboring bullets along it have empty cells
+ * between them: each such gap gets a thin bar, and each run of bullets in
+ * neighboring cells keeps one thick bar.
+ *
+ * A station whose bullets fit no line or L falls back to one thick bar from the
  * top-left-most bullet to the bottom-right-most bullet. A single bullet has no bars.
  */
 export function stationTransferBars(station: Station): TransferBar[] {
     const points = station.bullets.map((b) => b.point);
     const bars = lineOrLBars(points);
-    if (bars) return bars;
+    if (bars) return bars.flatMap((bar) => splitAtGaps(bar, points));
     const byPosition = [...points].sort((a, b) => a.y - b.y || a.x - b.x);
-    return [{ from: byPosition[0], to: byPosition[byPosition.length - 1] }];
+    return [{ from: byPosition[0], to: byPosition[byPosition.length - 1], thin: false }];
+}
+
+/** Steps from one cell to another along a horizontal, vertical or 45-degree line. */
+function cellDistance(a: Point, b: Point): number {
+    return Math.max(Math.abs(a.x - b.x), Math.abs(a.y - b.y));
+}
+
+/**
+ * Splits a bar along a straight line at the bullets on it: neighboring
+ * bullets more than one cell apart get a thin bar, and runs of bullets one
+ * cell apart are merged into one thick bar.
+ */
+function splitAtGaps({ from, to }: Segment, points: Point[]): TransferBar[] {
+    const length = cellDistance(from, to);
+    const onBar = points
+        .filter((p) => {
+            const collinear = (p.x - from.x) * (to.y - from.y) === (p.y - from.y) * (to.x - from.x);
+            return collinear && cellDistance(from, p) + cellDistance(p, to) === length;
+        })
+        .sort((a, b) => cellDistance(from, a) - cellDistance(from, b));
+
+    const result: TransferBar[] = [];
+    for (let i = 1; i < onBar.length; i++) {
+        const thin = cellDistance(onBar[i - 1], onBar[i]) > 1;
+        const last = result[result.length - 1];
+        if (last && last.thin === thin) last.to = onBar[i];
+        else result.push({ from: onBar[i - 1], to: onBar[i], thin });
+    }
+    return result;
 }
 
 /**
@@ -76,15 +115,14 @@ export function isValidStationLayout(points: Point[]): boolean {
 
 /**
  * Whether a bullet may be added at `p` to a station with bullets at `points`:
- * next to one of them (including diagonally), and keeping the station a line or an L.
+ * it keeps the station a line or an L. It need not be next to them.
  */
 export function canAddStationBullet(points: Point[], p: Point): boolean {
-    const adjacent = points.some((q) => Math.max(Math.abs(q.x - p.x), Math.abs(q.y - p.y)) === 1);
-    return adjacent && isValidStationLayout([...points, p]);
+    return isValidStationLayout([...points, p]);
 }
 
 /** The bars of a single bullet, a line or an L; null for any other shape. */
-function lineOrLBars(points: Point[]): TransferBar[] | null {
+function lineOrLBars(points: Point[]): Segment[] | null {
     if (points.length < 2) return [];
 
     for (const anchor of points) {

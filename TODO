@@ -10,6 +10,7 @@ A line is considered to be curved if the cells forming the line either:
 - are diagonally adjacent (45 degree turn)
 
 Visually, lines are exactly `1u` in width, with `p/2` white padding on each side.
+The padding of adjacent lines overlap.
 When turning, the innermost line has the following radiuses:
 
 | Turn   | Inner Radius  | Outer Radius  |

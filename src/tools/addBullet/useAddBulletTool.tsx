@@ -28,8 +28,7 @@ type AddBulletOptions = {
 /**
  * Add Bullet tool, started from a station's inspector or after placing a new
  * station's label: shows a ghost bullet on the hovered cell if it is empty and,
- * unless it is the station's first bullet, next to one of the station's
- * bullets and keeping the station a line or an L.
+ * unless it is the station's first bullet, keeping the station a line or an L.
  * Clicking it places a bullet and opens the editor, and the bullet joins the
  * station on Add. The station's transfer bars are drawn with the placed bullet
  * while the editor is open.
@@ -58,8 +57,7 @@ export default function useAddBulletTool(
 
     /**
      * Whether a new bullet may go in the cell: it is empty and, unless it is
-     * the station's first, next to one of the station's bullets and keeps the
-     * station a line or an L.
+     * the station's first, it keeps the station a line or an L.
      */
     const canPlace = (p: Point) =>
         station !== undefined &&
@@ -128,7 +126,7 @@ export default function useAddBulletTool(
                     <Typography variant="body2">
                         {isNew
                             ? `Click an empty cell to place the first bullet of ${oneLine(station.label.name)}. Leaving before then discards the station.`
-                            : `Click a cell to add a bullet to ${oneLine(station.label.name)}. The new bullet must be next to one of the station's bullets, and they must stay in a line or an L.`}
+                            : `Click a cell to add a bullet to ${oneLine(station.label.name)}. The station's bullets must stay in a line or an L.`}
                     </Typography>
                     <Button variant="contained" size="small" onClick={onExit} sx={{ alignSelf: "flex-end" }}>
                         Done
