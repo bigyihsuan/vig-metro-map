@@ -1,5 +1,4 @@
 import { useState } from "react";
-import type { ClickKeys } from "../../components/InfiniteGrid";
 import StationView, { type StationGhost } from "../../components/Station";
 import { elementRefAt } from "../../model/elementRef";
 import { moveElement, moveSubjectStation, type MoveSubject } from "../../model/move";
@@ -18,9 +17,12 @@ type Picked = {
 type MoveOptions = {
     /**
      * ID of a station to pick up as the tool starts, when a station's
-     * inspector starts it. Null starts with nothing picked up.
+     * inspector starts it. Placing it then leaves the tool. Null starts with
+     * nothing picked up.
      */
     from: string | null;
+    /** Leaves the tool, back to Inspect. */
+    onExit: () => void;
 };
 
 /**
@@ -29,12 +31,12 @@ type MoveOptions = {
  * the offset from the cell it was grabbed by, drawn translucent and outlined,
  * with the station's transfer bars as they would be. Clicking a cell it may go
  * to puts it down there (see `moveElement`); elsewhere the cursor shows that it
- * cannot. The tool stays active for the next move. Leaving the tool puts back
- * whatever is picked up.
+ * cannot. The tool stays active for the next move, unless a station's inspector
+ * started it. Leaving the tool puts back whatever is picked up.
  */
 export default function useMoveTool(
-    { active, document, updateDocument, hoverCell }: ToolContext,
-    { from }: MoveOptions,
+    { active, document, updateDocument, hoverCell, modifiers }: ToolContext,
+    { from, onExit }: MoveOptions,
 ): ToolController {
     const [picked, setPicked] = useState<Picked | null>(null);
     /** Whether the tool has been active since it was last left, so `from` is picked up once per start. */
@@ -53,19 +55,21 @@ export default function useMoveTool(
     // What is picked up leaving the document drops it.
     if (picked && !station) setPicked(null);
 
-    const onCellClick = (point: Point, _client: { x: number; y: number }, target: Element, keys: ClickKeys) => {
+    const onCellClick = (point: Point, _client: { x: number; y: number }, target: Element) => {
         if (!active) return;
         if (!picked) {
             const ref = elementRefAt(target);
             const owner = ref && moveSubjectStation(document, ref);
             if (!ref || !owner) return;
-            setPicked({ subject: keys.shiftKey ? { kind: "station", station: owner.id } : ref, grab: point });
+            setPicked({ subject: modifiers.shift ? { kind: "station", station: owner.id } : ref, grab: point });
             return;
         }
         const offset = sub(point, picked.grab);
         if (!moveElement(document, picked.subject, offset)) return;
         updateDocument((doc) => moveElement(doc, picked.subject, offset) ?? doc);
         setPicked(null);
+        // Started from a station's inspector, placing the station goes back to it.
+        if (from !== null) onExit();
     };
 
     if (!active) return {};

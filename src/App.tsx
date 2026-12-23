@@ -1,5 +1,6 @@
 import Stack from "@mui/material/Stack";
 import ToggleButton from "@mui/material/ToggleButton";
+import { useKeyModifier } from "@reactuses/core";
 import clsx from "clsx";
 import { Fragment, useEffect, useState } from "react";
 import { v4 as uuidv4 } from "uuid";
@@ -92,11 +93,14 @@ export default function App(): JSX.Element {
     /** Station the Move tool starts carrying: the one whose inspector started it, if any. */
     const [moveFrom, setMoveFrom] = useState<string | null>(null);
 
+    const shift = useKeyModifier("Shift");
+
     const toolContext = (tool: Tool): ToolContext => ({
         active: activeTool === tool,
         document: mapDocument,
         updateDocument: setMapDocument,
         hoverCell,
+        modifiers: { shift },
     });
 
     // Every tool's hook runs on every render (hooks cannot be conditional);
@@ -129,7 +133,10 @@ export default function App(): JSX.Element {
         [Tool.ADD_STATION]: useAddStationTool(toolContext(Tool.ADD_STATION), {
             onLabelPlaced: (label) => addBulletsTo({ station: uuidv4(), label }),
         }),
-        [Tool.MOVE]: useMoveTool(toolContext(Tool.MOVE), { from: moveFrom }),
+        [Tool.MOVE]: useMoveTool(toolContext(Tool.MOVE), {
+            from: moveFrom,
+            onExit: () => setActiveTool(Tool.INSPECT),
+        }),
     };
     const active = tools[activeTool];
 

@@ -186,7 +186,7 @@ The Move tool moves bullets, station labels, and whole stations.
    - Clicking a station label picks up that label.
    - Shift-clicking a bullet or a label picks up the whole station: its bullets and its label.
    - The station inspector also has a Move Station button that picks up the whole station,
-     by its top-left-most bullet. Exiting the tool then returns to the station's inspector.
+     by its top-left-most bullet. Placing the station, or exiting the tool, then returns to the station's inspector.
    What is picked up keeps its offset from the cell it was grabbed by.
    Every element being moved is outlined, as the inspected element is.
 3. While the ghost is out, the station's transfers are drawn as they would be with the ghost in place.
@@ -197,6 +197,7 @@ The Move tool moves bullets, station labels, and whole stations.
    - A station may be placed where each of its bullets lands on an empty cell or a cell the station already holds.
    - Anywhere else, the cursor shows that it cannot be placed, and the ghost stays where the element was.
    Placing an element where it already is changes nothing.
-5. The element's position changes, and the tool stays active for the next move.
+5. The element's position changes, and the tool stays active for the next move,
+   unless it was started from the station inspector.
 
 Pressing Escape or right-clicking while an element is picked up puts it back where it was and exits the tool.
