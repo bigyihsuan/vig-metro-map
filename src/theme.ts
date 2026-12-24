@@ -4,11 +4,11 @@ import { Color } from "./constants/colors";
 const theme = createTheme({
     palette: {
         primary: {
-            main: Color.ORANGE,
+            main: Color.BLUE,
             contrastText: Color.WHITE,
         },
         secondary: {
-            main: Color.BLUE,
+            main: Color.ORANGE,
             contrastText: Color.WHITE,
         },
         error: {

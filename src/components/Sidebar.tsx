@@ -15,9 +15,9 @@ import { useLayoutEffect, useRef, useState, type KeyboardEvent, type PointerEven
 import type { JSX } from "react/jsx-runtime";
 
 export const SIDEBAR_DEFAULT_WIDTH = 260;
-/** Lower bound on the width until the header has been measured. */
-const FALLBACK_MIN_WIDTH = 260;
-export const SIDEBAR_MAX_WIDTH = FALLBACK_MIN_WIDTH * 2;
+/** Lower bound on the width, so the tools have room; a wider header raises it. */
+const SIDEBAR_MIN_WIDTH = 260;
+export const SIDEBAR_MAX_WIDTH = SIDEBAR_MIN_WIDTH * 2;
 /** Width (px) of the invisible grab area straddling the sidebar's right edge. */
 const HANDLE_PX = 8;
 /** Width change per arrow-key press on the focused handle. */
@@ -34,7 +34,7 @@ export type SidebarPanel = {
 };
 
 type SidebarProps = {
-    title?: string;
+    title?: ReactNode;
     children?: ReactNode;
     /**
      * A dialog to show over the tools. The sidebar is held open while it is
@@ -54,7 +54,7 @@ export default function Sidebar({ title = "Tools", children, panel = null }: Sid
     /** Width the user asked for; shown clamped to the current minimum. */
     const [preferredWidth, setPreferredWidth] = useState(SIDEBAR_DEFAULT_WIDTH);
     /** Narrowest width that fits the header's title and chevron without truncation. */
-    const [minWidth, setMinWidth] = useState(FALLBACK_MIN_WIDTH);
+    const [minWidth, setMinWidth] = useState(SIDEBAR_MIN_WIDTH);
     const width = clamp(preferredWidth, minWidth);
     const [dragging, setDragging] = useState(false);
     /** Whether the user has the sidebar expanded. A panel shows it regardless. */
@@ -80,7 +80,7 @@ export default function Sidebar({ title = "Tools", children, panel = null }: Sid
             range.selectNodeContents(titleEl);
             const textWidth = range.getBoundingClientRect().width;
             const besideTitle = toolbar.getBoundingClientRect().width - titleEl.getBoundingClientRect().width;
-            setMinWidth(Math.ceil(besideTitle + textWidth) + 1);
+            setMinWidth(Math.max(SIDEBAR_MIN_WIDTH, Math.ceil(besideTitle + textWidth) + 1));
         };
         measure();
         document.fonts.addEventListener("loadingdone", measure);

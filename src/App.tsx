@@ -5,6 +5,7 @@ import { Fragment, useEffect, useState } from "react";
 import { v4 as uuidv4 } from "uuid";
 import type { JSX } from "react/jsx-runtime";
 import "./App.css";
+import AppTitle from "./components/AppTitle";
 import InfiniteGrid from "./components/InfiniteGrid";
 import Sidebar, { SidebarSection } from "./components/Sidebar";
 import ToolHint from "./components/ToolHint";
@@ -20,10 +21,12 @@ import useRotateTool from "./tools/rotate/useRotateTool";
 import { Tool, type ToolContext, type ToolController } from "./tools/tool";
 import { ThemeProvider } from "@mui/material/styles";
 import { theme } from "./theme";
-import { APP_NAME } from "./constants/strings";
 import { STR_TOOL_EXIT, STR_TOOL_EXIT_POPUP } from "./constants/strings";
 import { SAMPLE_DOCUMENT } from "./sample";
 import { ToggleButtonGroup } from "@mui/material";
+
+/** Kept outside the component so the sidebar does not re-measure it on every render. */
+const APP_TITLE = <AppTitle />;
 
 export default function App(): JSX.Element {
     const [mapDocument, setMapDocument] = useState<MapDocument>(SAMPLE_DOCUMENT);
@@ -127,7 +130,7 @@ export default function App(): JSX.Element {
         <ThemeProvider theme={theme}>
             <div className="app-shell">
                 <Sidebar
-                    title={APP_NAME}
+                    title={APP_TITLE}
                     panel={active.sidebarPanel}>
                     <SidebarSection label="Manipulators">
                         <ToggleButtonGroup

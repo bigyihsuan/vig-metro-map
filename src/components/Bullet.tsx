@@ -16,6 +16,8 @@ const GHOST_OPACITY = 0.4;
 type BulletViewProps = {
     /** The bullet to draw. Needs no ID, so previews can be drawn without one. */
     bullet: BulletAppearance;
+    /** Outline color, in place of the one that suits the white map. */
+    outlineColor?: string;
     /** Draw translucent, as a placement preview. */
     ghost?: boolean;
     /** Makes the bullet clickable, reporting this ref when clicked. */
@@ -26,13 +28,17 @@ type BulletViewProps = {
  * Renders a bullet in world coordinates (SVG user units = world px), centered
  * on its grid cell. Its outer edge, outline included, is exactly 1u across.
  */
-export default function BulletView({ bullet, ghost = false, elementRef }: BulletViewProps): JSX.Element {
+export default function BulletView({
+    bullet,
+    outlineColor = bulletOutlineColor(bullet.color),
+    ghost = false,
+    elementRef,
+}: BulletViewProps): JSX.Element {
     const cx = bullet.point.x * CELL_PX;
     const cy = bullet.point.y * CELL_PX;
     // Inset the path by half the stroke so the outline stays inside 1u.
     const r = RADIUS - OUTLINE_PX / 2;
     const fill = bullet.color;
-    const stroke = bulletOutlineColor(bullet.color);
 
     return (
         <g
@@ -43,7 +49,7 @@ export default function BulletView({ bullet, ghost = false, elementRef }: Bullet
                 <polygon
                     points={`0,${-r} ${r},0 0,${r} ${-r},0`}
                     fill={fill}
-                    stroke={stroke}
+                    stroke={outlineColor}
                     strokeWidth={OUTLINE_PX}
                     strokeLinejoin="round"
                 />
@@ -51,7 +57,7 @@ export default function BulletView({ bullet, ghost = false, elementRef }: Bullet
                 <circle
                     r={r}
                     fill={fill}
-                    stroke={stroke}
+                    stroke={outlineColor}
                     strokeWidth={OUTLINE_PX}
                 />
             )}

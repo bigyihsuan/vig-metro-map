@@ -11,6 +11,7 @@ export const NYCT = {
     LIGHT_BLUE: "#8ba6d0",
     DARK_BLUE: "#00529f",
     LIGHT_GRAY: "#bdbbbc",
+    TURQUOISE: "#00add0",
 } as const;
 
 export const Color = {
@@ -32,6 +33,7 @@ export const NYCTTextColor = {
     LIGHT_BLUE: Color.BLACK,
     DARK_BLUE: Color.WHITE,
     LIGHT_GRAY: Color.BLACK,
+    TURQUOISE: Color.WHITE,
 } as const satisfies Record<keyof typeof NYCT, string>;
 
 export const GridLines = {
