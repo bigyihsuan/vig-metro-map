@@ -4,6 +4,7 @@ import { elementRefAt } from "../../model/elementRef";
 import { moveElement, moveSubjectStation, type MoveSubject } from "../../model/move";
 import type { Point } from "../../model/point";
 import type { Station } from "../../model/station";
+import LabelAnchor from "../addStation/LabelAnchor";
 import { BulletHighlight, LabelHighlight } from "../inspect/SelectionHighlight";
 import type { ToolContext, ToolController } from "../tool";
 
@@ -29,7 +30,8 @@ type MoveOptions = {
  * Move tool: clicking a bullet or station label picks it up, and Shift-clicking
  * either picks up its whole station. What is picked up follows the pointer by
  * the offset from the cell it was grabbed by, drawn translucent and outlined,
- * with the station's transfer bars as they would be. Clicking a cell it may go
+ * with the station's transfer bars as they would be. A moving label shows the
+ * same dotted anchor as when placing a station. Clicking a cell it may go
  * to puts it down there (see `moveElement`); elsewhere the cursor shows that it
  * cannot. The tool stays active for the next move, unless a station's inspector
  * started it. Leaving the tool puts back whatever is picked up.
@@ -103,6 +105,7 @@ export default function useMoveTool(
         hiddenStation: station.id,
         gridLayer: (
             <>
+                {moving.label && <LabelAnchor point={shown.label.point} />}
                 <StationView
                     station={shown}
                     ghost={moving}
