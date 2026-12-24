@@ -50,6 +50,11 @@ export type ToolController = {
     gridLayer?: ReactNode;
     /** HTML content drawn over the workspace, such as pop-up editors. */
     overlay?: ReactNode;
+    /**
+     * Directions for the tool's current state, one line each, shown in a
+     * snackbar at the bottom of the screen while the tool is in that state.
+     */
+    hint?: readonly string[];
     /** A dialog shown over the sidebar, opening the sidebar while it is shown. */
     sidebarPanel?: SidebarPanel | null;
 };

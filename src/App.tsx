@@ -8,6 +8,7 @@ import type { JSX } from "react/jsx-runtime";
 import "./App.css";
 import InfiniteGrid from "./components/InfiniteGrid";
 import Sidebar, { SidebarSection } from "./components/Sidebar";
+import ToolHint from "./components/ToolHint";
 import StationView from "./components/Station";
 import { type MapDocument } from "./model/document";
 import type { Point } from "./model/point";
@@ -21,6 +22,7 @@ import { Tool, type ToolContext, type ToolController } from "./tools/tool";
 import { ThemeProvider } from "@mui/material/styles";
 import { theme } from "./theme";
 import { APP_NAME } from "./strings";
+import { STR_TOOL_EXIT } from "./constants/strings";
 import { SAMPLE_DOCUMENT } from "./sample";
 
 export default function App(): JSX.Element {
@@ -93,6 +95,8 @@ export default function App(): JSX.Element {
         }),
     };
     const active = tools[activeTool];
+    /** The active tool's directions; every tool but Inspect, the default, also says how to leave it. */
+    const hint = activeTool === Tool.INSPECT ? active.hint : [...(active.hint ?? []), STR_TOOL_EXIT];
 
     // Escape exits the active tool, back to Inspect. A tool's open pop-up
     // swallows Escape itself, so there Escape only closes the pop-up.
@@ -184,6 +188,7 @@ export default function App(): JSX.Element {
                     {Object.entries(tools).map(([tool, controller]) => (
                         <Fragment key={tool}>{controller.overlay}</Fragment>
                     ))}
+                    <ToolHint lines={hint} />
                 </main>
             </div>
         </ThemeProvider>

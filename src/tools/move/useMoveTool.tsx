@@ -1,5 +1,6 @@
 import { useState } from "react";
 import StationView, { type StationGhost } from "../../components/Station";
+import { STR_MOVE_DURING, STR_MOVE_DURING_BULLET, STR_MOVE_START, STR_MOVE_START_SHIFT } from "../../constants/strings";
 import { elementRefAt } from "../../model/elementRef";
 import { moveElement, moveSubjectStations, type MoveSubject } from "../../model/move";
 import type { Point } from "../../model/point";
@@ -77,13 +78,15 @@ export default function useMoveTool(
     };
 
     if (!active) return {};
-    if (!picked || stations.length === 0) return { onCellClick, pickElements: true };
+    if (!picked || stations.length === 0)
+        return { onCellClick, pickElements: true, hint: [STR_MOVE_START, STR_MOVE_START_SHIFT] };
 
     const { subject } = picked;
     const preview = hoverCell && moveElement(document, subject, sub(hoverCell, picked.grab));
 
     return {
         onCellClick,
+        hint: subject.kind === "bullet" ? [STR_MOVE_DURING, STR_MOVE_DURING_BULLET] : [STR_MOVE_DURING],
         cursor: hoverCell ? (preview ? "grabbing" : "not-allowed") : undefined,
         hiddenStations: stations.map((s) => s.id),
         gridLayer: stations.map((station) => {
