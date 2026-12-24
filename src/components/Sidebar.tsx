@@ -16,8 +16,8 @@ import type { JSX } from "react/jsx-runtime";
 
 export const SIDEBAR_DEFAULT_WIDTH = 260;
 /** Lower bound on the width until the header has been measured. */
-const FALLBACK_MIN_WIDTH = 180;
-export const SIDEBAR_MAX_WIDTH = 600;
+const FALLBACK_MIN_WIDTH = 260;
+export const SIDEBAR_MAX_WIDTH = FALLBACK_MIN_WIDTH * 2;
 /** Width (px) of the invisible grab area straddling the sidebar's right edge. */
 const HANDLE_PX = 8;
 /** Width change per arrow-key press on the focused handle. */
