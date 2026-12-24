@@ -45,8 +45,8 @@ describe("createBullet", () => {
         expect(createBullet("station", { x: 0, y: 0 }, "").symbol).toBe("");
     });
 
-    it("rejects a symbol longer than one character", () => {
-        expect(() => createBullet("station", { x: 0, y: 0 }, "AB")).toThrow();
+    it("rejects a symbol longer than two characters", () => {
+        expect(() => createBullet("station", { x: 0, y: 0 }, "ABC")).toThrow();
     });
 });
 
@@ -60,16 +60,17 @@ describe("createBulletAppearance", () => {
         });
     });
 
-    it("rejects a symbol longer than one character", () => {
-        expect(() => createBulletAppearance({ x: 0, y: 0 }, "AB")).toThrow();
+    it("rejects a symbol longer than two characters", () => {
+        expect(() => createBulletAppearance({ x: 0, y: 0 }, "ABC")).toThrow();
     });
 });
 
 describe("isValidSymbol", () => {
-    it("accepts empty and single-character symbols", () => {
+    it("accepts empty, single-, and double-character symbols", () => {
         expect(isValidSymbol("")).toBe(true);
         expect(isValidSymbol("A")).toBe(true);
         expect(isValidSymbol("7")).toBe(true);
+        expect(isValidSymbol("QB")).toBe(true);
     });
 
     it("counts user-perceived characters, not code units", () => {
@@ -77,12 +78,13 @@ describe("isValidSymbol", () => {
         expect(isValidSymbol("🚇")).toBe(true);
         expect(isValidSymbol("e\u0301")).toBe(true);
         expect(isValidSymbol("👩‍👩‍👧")).toBe(true);
+        expect(isValidSymbol("👩‍👩‍👧👩‍👩‍👧")).toBe(true);
     });
 
-    it("rejects more than one character", () => {
-        expect(isValidSymbol("AB")).toBe(false);
-        expect(isValidSymbol("10")).toBe(false);
-        expect(isValidSymbol("🚇🚇")).toBe(false);
+    it("rejects more than two characters", () => {
+        expect(isValidSymbol("ABC")).toBe(false);
+        expect(isValidSymbol("101")).toBe(false);
+        expect(isValidSymbol("🚇🚇🚇")).toBe(false);
     });
 });
 
