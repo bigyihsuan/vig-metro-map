@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { Color } from "../colors";
+import { Color } from "../constants/colors";
 import {
     BulletShape,
     bulletOutlineColor,

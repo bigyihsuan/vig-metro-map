@@ -1,3 +1,5 @@
+export const APP_NAME = "Viginelli Map Maker";
+
 export const STR_TOOL_EXIT = "Right click or press Escape to exit.";
 export const STR_TOOL_EXIT_POPUP = "Right click or press Escape to exit this popup.";
 

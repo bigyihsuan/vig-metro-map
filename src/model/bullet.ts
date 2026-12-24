@@ -1,5 +1,5 @@
 import { v4 as uuidv4 } from "uuid";
-import { Color, NYCT, NYCTTextColor, type NYCTColor } from "../colors";
+import { Color, NYCT, NYCTTextColor, type NYCTColor } from "../constants/colors";
 import type { Point } from "./point";
 
 export const BulletShape = {

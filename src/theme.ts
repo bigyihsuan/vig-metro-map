@@ -1,5 +1,5 @@
 import { createTheme } from "@mui/material/styles";
-import { Color } from "./colors";
+import { Color } from "./constants/colors";
 
 const theme = createTheme({
     palette: {

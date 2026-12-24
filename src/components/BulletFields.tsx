@@ -4,7 +4,7 @@ import ToggleButton from "@mui/material/ToggleButton";
 import ToggleButtonGroup from "@mui/material/ToggleButtonGroup";
 import Typography from "@mui/material/Typography";
 import type { JSX } from "react/jsx-runtime";
-import { Color, NYCT } from "../colors";
+import { Color, NYCT } from "../constants/colors";
 import { BulletShape, bulletOutlineColor, isValidSymbol, type BulletAppearance } from "../model/bullet";
 import BulletIcon from "./BulletIcon";
 

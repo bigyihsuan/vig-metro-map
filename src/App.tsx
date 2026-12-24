@@ -21,7 +21,7 @@ import useRotateTool from "./tools/rotate/useRotateTool";
 import { Tool, type ToolContext, type ToolController } from "./tools/tool";
 import { ThemeProvider } from "@mui/material/styles";
 import { theme } from "./theme";
-import { APP_NAME } from "./strings";
+import { APP_NAME } from "./constants/strings";
 import { STR_TOOL_EXIT, STR_TOOL_EXIT_POPUP } from "./constants/strings";
 import { SAMPLE_DOCUMENT } from "./sample";
 
