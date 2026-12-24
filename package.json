@@ -51,6 +51,9 @@
         "singleAttributePerLine": true
     },
     "lint-staged": {
-        "**/*": [ "npm run lint", "npm run prettier" ]
+        "**/*": [
+            "npm run lint",
+            "npm run prettier"
+        ]
     }
 }
