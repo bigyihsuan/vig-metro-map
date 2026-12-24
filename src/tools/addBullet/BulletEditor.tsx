@@ -15,7 +15,7 @@ type BulletEditorProps<B extends BulletAppearance> = {
     onChange: (bullet: B) => void;
     /** Called when the user confirms the bullet (Enter or the Add button). */
     onAdd: () => void;
-    /** Called when the user discards the bullet (Escape, click away or the Cancel button). */
+    /** Called when the user discards the bullet (Escape, click or right-click away, or the Cancel button). */
     onCancel: () => void;
     /** Extra fields shown above the bullet's own, such as a station name. */
     children?: ReactNode;
@@ -45,6 +45,16 @@ export default function BulletEditor<B extends BulletAppearance>({
         <Popover
             open={open}
             onClose={onCancel}
+            // Right-clicking outside the pop-up closes it, as clicking away does.
+            // Inside it, the browser's menu stays, for copying and pasting.
+            slotProps={{
+                backdrop: {
+                    onContextMenu: (e) => {
+                        e.preventDefault();
+                        onCancel();
+                    },
+                },
+            }}
             anchorReference="anchorPosition"
             anchorPosition={anchor ? { left: anchor.x, top: anchor.y } : undefined}
             anchorOrigin={{ vertical: "top", horizontal: "left" }}

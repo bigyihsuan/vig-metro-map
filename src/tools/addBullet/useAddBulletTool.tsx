@@ -4,6 +4,7 @@ import Typography from "@mui/material/Typography";
 import { useState } from "react";
 import BulletView from "../../components/Bullet";
 import StationView from "../../components/Station";
+import { STR_STATION_BULLET } from "../../constants/strings";
 import { createBullet, createBulletAppearance, type Bullet } from "../../model/bullet";
 import { isCellOccupied } from "../../model/document";
 import { addBullet } from "../../model/elementRef";
@@ -97,6 +98,9 @@ export default function useAddBulletTool(
 
     return {
         onCellClick,
+        // Cells take no clicks while the editor is open.
+        hint: station && !pendingBullet ? [STR_STATION_BULLET] : undefined,
+        popupOpen: pendingBullet !== null,
         cursor: ghost ? "crosshair" : hovering ? "not-allowed" : undefined,
         gridLayer: (
             <>

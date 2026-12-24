@@ -22,7 +22,7 @@ import { Tool, type ToolContext, type ToolController } from "./tools/tool";
 import { ThemeProvider } from "@mui/material/styles";
 import { theme } from "./theme";
 import { APP_NAME } from "./strings";
-import { STR_TOOL_EXIT } from "./constants/strings";
+import { STR_TOOL_EXIT, STR_TOOL_EXIT_POPUP } from "./constants/strings";
 import { SAMPLE_DOCUMENT } from "./sample";
 
 export default function App(): JSX.Element {
@@ -95,8 +95,14 @@ export default function App(): JSX.Element {
         }),
     };
     const active = tools[activeTool];
-    /** The active tool's directions; every tool but Inspect, the default, also says how to leave it. */
-    const hint = activeTool === Tool.INSPECT ? active.hint : [...(active.hint ?? []), STR_TOOL_EXIT];
+    /**
+     * The active tool's directions; every tool but Inspect, the default, also
+     * says how to leave it, or how to leave its pop-up while one is open.
+     */
+    const hint =
+        activeTool === Tool.INSPECT
+            ? active.hint
+            : [...(active.hint ?? []), active.popupOpen ? STR_TOOL_EXIT_POPUP : STR_TOOL_EXIT];
 
     // Escape exits the active tool, back to Inspect. A tool's open pop-up
     // swallows Escape itself, so there Escape only closes the pop-up.

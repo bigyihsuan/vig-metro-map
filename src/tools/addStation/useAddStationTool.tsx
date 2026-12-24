@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { StationLabelView } from "../../components/Station";
+import { STR_STATION_LABEL, STR_STATION_START } from "../../constants/strings";
 import type { Point } from "../../model/point";
 import type { StationLabel } from "../../model/station";
 import type { ToolContext, ToolController } from "../tool";
@@ -41,6 +42,8 @@ export default function useAddStationTool(
 
     return {
         onCellClick,
+        hint: active ? [draft ? STR_STATION_LABEL : STR_STATION_START] : undefined,
+        popupOpen: draft !== null,
         cursor: ghost ? "crosshair" : undefined,
         gridLayer: (
             <>

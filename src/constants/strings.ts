@@ -1,4 +1,5 @@
 export const STR_TOOL_EXIT = "Right click or press Escape to exit.";
+export const STR_TOOL_EXIT_POPUP = "Right click or press Escape to exit this popup.";
 
 export const STR_MOVE_START = "Click on an element to start moving it.";
 export const STR_MOVE_START_SHIFT = "Shift-click to move entire stations.";
@@ -9,3 +10,7 @@ export const STR_ROTATE_START = "Click on a station to rotate it.";
 export const STR_ROTATE_START_SHIFT = "Shift-click to add or remove stations.";
 export const STR_ROTATE_PIVOT = "Click on a cell to set the pivot point.";
 export const STR_ROTATE_DURING = "Click on a cell to place.";
+
+export const STR_STATION_START = "Click on a cell to add the station label.";
+export const STR_STATION_LABEL = "Enter station name and text anchor position.";
+export const STR_STATION_BULLET = "Click cells to add bullets.";

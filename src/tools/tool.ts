@@ -55,6 +55,8 @@ export type ToolController = {
      * snackbar at the bottom of the screen while the tool is in that state.
      */
     hint?: readonly string[];
+    /** Whether a pop-up of the tool's is open, so Escape closes it rather than leaving the tool. */
+    popupOpen?: boolean;
     /** A dialog shown over the sidebar, opening the sidebar while it is shown. */
     sidebarPanel?: SidebarPanel | null;
 };

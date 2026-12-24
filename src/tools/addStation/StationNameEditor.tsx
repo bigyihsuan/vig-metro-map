@@ -18,7 +18,7 @@ type StationNameEditorProps = {
     onAlignChange: (align: LabelAlign) => void;
     /** Called when the user confirms a valid name (Enter or the Next button). */
     onNext: () => void;
-    /** Called when the user discards the station (Escape, click away or the Cancel button). */
+    /** Called when the user discards the station (Escape, click or right-click away, or the Cancel button). */
     onCancel: () => void;
 };
 
@@ -39,6 +39,16 @@ export default function StationNameEditor({
         <Popover
             open={open}
             onClose={onCancel}
+            // Right-clicking outside the pop-up closes it, as clicking away does.
+            // Inside it, the browser's menu stays, for copying and pasting.
+            slotProps={{
+                backdrop: {
+                    onContextMenu: (e) => {
+                        e.preventDefault();
+                        onCancel();
+                    },
+                },
+            }}
             anchorReference="anchorPosition"
             anchorPosition={anchor ? { left: anchor.x, top: anchor.y } : undefined}
             anchorOrigin={{ vertical: "top", horizontal: "left" }}
