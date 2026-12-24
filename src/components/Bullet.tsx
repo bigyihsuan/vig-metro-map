@@ -68,7 +68,7 @@ export default function BulletView({
                     fill={bulletSymbolColor(bullet.color)}
                     fontFamily={BULLET_FONT_FAMILY}
                     fontWeight={FONT_WEIGHT}
-                    fontSize={FONT_SIZE}
+                    fontSize={FONT_SIZE * (bullet.symbol.length === 1 ? 1 : 0.8)}
                     // Show the symbol as typed, even inside UI that uppercases text.
                     style={{ textTransform: "none" }}>
                     {bullet.symbol}

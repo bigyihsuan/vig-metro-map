@@ -47,7 +47,7 @@ export default function BulletFields<B extends BulletAppearance>({
                 size="small"
                 autoFocus={autoFocusSymbol}
                 value={bullet.symbol}
-                helperText="One character, or empty"
+                helperText="0-2 characters"
                 onChange={(e) => {
                     if (isValidSymbol(e.target.value)) {
                         onChange({ ...bullet, symbol: e.target.value });

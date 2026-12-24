@@ -23,7 +23,7 @@ type Bullet = {
     /** Default circle. */
     shape: BulletShape;
     /**
-     * A single character, always present. May be the empty string, which
+     * One or two characters, always present. May be the empty string, which
      * draws a bullet with no symbol (e.g. Staten Island Railroad).
      */
     symbol: string;
@@ -44,7 +44,7 @@ type BulletOptions = { shape?: BulletShape; color?: string };
 /** A bullet that is only drawn, never added to the document, so it gets no ID. */
 export function createBulletAppearance(point: Point, symbol: string, options: BulletOptions = {}): BulletAppearance {
     if (!isValidSymbol(symbol)) {
-        throw new Error(`Bullet symbol must be at most one character, got "${symbol}"`);
+        throw new Error(`Bullet symbol must be at most two characters, got "${symbol}"`);
     }
     return {
         point,
@@ -70,7 +70,7 @@ export function createBullet(
 /** A symbol is empty or exactly one user-perceived character. */
 export function isValidSymbol(symbol: string): boolean {
     const segments = new Intl.Segmenter(undefined, { granularity: "grapheme" }).segment(symbol);
-    return [...segments].length <= 1;
+    return [...segments].length <= 2;
 }
 
 /** Light bullets that would vanish against the white map get a black outline. */
