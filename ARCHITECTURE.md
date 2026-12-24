@@ -142,7 +142,16 @@ The inspected element is outlined on the map.
 Clicking another element inspects it instead; clicking empty map, the dialog's close button, Enter or Escape closes the dialog.
 The dialog links to the elements joined to the inspected one: a bullet's dialog links to its station,
 and a station's dialog links to each of its bullets. Following a link inspects that element instead.
-A station's dialog also starts the Add Bullet tool for it, and the Move tool carrying it.
+A station's dialog also starts the Add Bullet tool for it, the Move tool carrying it, and the Rotate tool turning it.
+
+#### Selecting a group
+
+Shift-clicking a bullet or a station label adds its whole station to a group selection,
+matching Shift in the Move tool; an element already selected counts as its station.
+Shift-clicking a station already in the group takes it out again, and shift-clicking empty map keeps the group.
+A group of one station is that station's selection, and shows the station's dialog.
+Every bullet and label of the group is outlined. The group's dialog links to each of its stations,
+and starts the Move tool carrying the whole group and the Rotate tool turning it.
 
 ### Add Bullet
 
@@ -187,6 +196,8 @@ The Move tool moves bullets, station labels, and whole stations.
    - Shift-clicking a bullet or a label picks up the whole station: its bullets and its label.
    - The station inspector also has a Move Station button that picks up the whole station,
      by its top-left-most bullet. Placing the station, or exiting the tool, then returns to the station's inspector.
+     A group's inspector has a Move Group button that picks up every station of the group in the same way,
+     by the group's top-left-most bullet.
    What is picked up keeps its offset from the cell it was grabbed by.
    Every element being moved is outlined, as the inspected element is.
 3. While the ghost is out, the station's transfers are drawn as they would be with the ghost in place.
@@ -194,10 +205,39 @@ The Move tool moves bullets, station labels, and whole stations.
    - A bullet may be placed on an empty cell where its station stays a single, line or L shape.
      Placed on another bullet of the same station, the two bullets swap positions.
    - A label may be placed on any cell. Labels do not block cells, so it may overlap other elements.
-   - A station may be placed where each of its bullets lands on an empty cell or a cell the station already holds.
+   - A station, or a group of stations, may be placed where each of its bullets lands on an empty cell
+     or a cell the station or group already holds.
    - Anywhere else, the cursor shows that it cannot be placed, and the ghost stays where the element was.
    Placing an element where it already is changes nothing.
 5. The element's position changes, and the tool stays active for the next move,
-   unless it was started from the station inspector.
+   unless it was started from an inspector.
 
 Pressing Escape or right-clicking while an element is picked up puts it back where it was and exits the tool.
+
+### Rotate
+
+The Rotate tool turns a group of whole stations about a pivot cell, in steps of 45 degrees.
+
+1. The user activates the tool, from the sidebar or from a station's or group's inspector.
+   - Started from an inspector, the tool turns its station or group.
+   - Started from the sidebar, the user picks the stations first: clicking a bullet or a label picks its station,
+     and shift-clicking adds stations to the group or takes them out, as in the Inspect tool.
+   Every station to turn is outlined.
+2. With at least one station picked, the user clicks a cell to set the pivot. It may be any cell, and is marked with a crosshair.
+3. The group's bullet farthest from the pivot is its hand. The group turns so that the hand points
+   as near as it can to the cursor's direction from the pivot, in steps of 45 degrees.
+   The turned group is drawn as a ghost preview, outlined, with the stations' transfers as they would be.
+4. The user clicks to put the group down. If a bullet would land on a bullet of a station outside the group,
+   the cursor shows that it cannot be put down there.
+5. The group's stations change, and the tool returns to the Inspect tool with the group selected.
+
+Pressing Escape or right-clicking leaves the tool without turning anything, also returning to the group's inspector.
+
+Each station turns as a whole, so it keeps its shape:
+
+- Its root bullet goes around the pivot on the square ring of cells at its distance from the pivot,
+  sliding as many cells along the ring per step as that distance.
+  A bullet on a horizontal, vertical or 45-degree line out from the pivot stays on such a line, at the same distance,
+  so a straight run of single-bullet stations stays a run of neighbors.
+- Its other bullets turn about its root bullet, each arm of the line or L by exactly 45 degrees a step.
+- Its label does not turn: it keeps its offset from the root bullet, moving as far as the root does.

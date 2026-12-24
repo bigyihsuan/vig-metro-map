@@ -121,6 +121,21 @@ export function canAddStationBullet(points: Point[], p: Point): boolean {
     return isValidStationLayout([...points, p]);
 }
 
+/**
+ * The station's root bullet: the corner of an L, or otherwise the
+ * top-left-most bullet (the topmost, leftmost of those on the top row).
+ */
+export function stationRoot(station: Station): Bullet {
+    const bars = lineOrLBars(station.bullets.map((b) => b.point));
+    // An L's two bars both start at its corner.
+    const corner = bars?.length === 2 ? bars[0].from : undefined;
+    const atCorner = corner && station.bullets.find((b) => b.point.x === corner.x && b.point.y === corner.y);
+    if (atCorner) return atCorner;
+    return station.bullets.reduce((best, b) =>
+        b.point.y < best.point.y || (b.point.y === best.point.y && b.point.x < best.point.x) ? b : best,
+    );
+}
+
 /** The bars of a single bullet, a line or an L; null for any other shape. */
 function lineOrLBars(points: Point[]): Segment[] | null {
     if (points.length < 2) return [];

@@ -1,6 +1,14 @@
 import { useEffect, useState } from "react";
-import { elementExists, elementRefAt, encodeElementRef, type ElementRef } from "../../model/elementRef";
+import { elementRefAt } from "../../model/elementRef";
 import type { Point } from "../../model/point";
+import {
+    encodeSelection,
+    sameSelection,
+    selectionInDocument,
+    selectionStations,
+    toggleStation,
+    type Selection,
+} from "../../model/selection";
 import type { ToolContext, ToolController } from "../tool";
 import Inspector from "./Inspector";
 import SelectionHighlight from "./SelectionHighlight";
@@ -8,40 +16,45 @@ import SelectionHighlight from "./SelectionHighlight";
 type InspectOptions = {
     /** Starts the Add Bullet tool for the station with this ID. */
     onAddBullet: (station: string) => void;
-    /** Starts the Move tool carrying the station with this ID. */
-    onMoveStation: (station: string) => void;
+    /** Starts the Move tool carrying the stations with these IDs. */
+    onMove: (stations: readonly string[]) => void;
+    /** Starts the Rotate tool for the stations with these IDs. */
+    onRotate: (stations: readonly string[]) => void;
     /**
-     * ID of a station to select while another tool is active, to show its
-     * inspector when Inspect comes back, such as the station the Add Bullet
-     * tool is adding to. Null ends the selection instead.
+     * What to select while another tool is active, to show its inspector when
+     * Inspect comes back, such as the station the Add Bullet tool is adding
+     * to. Null ends the selection instead.
      */
-    returnTo: string | null;
+    returnTo: Selection | null;
 };
 
 /**
  * Inspect tool, the default: clicking a bullet or station label selects it
  * and opens a dialog over the sidebar for its properties (all but its
- * position), which change the document live. Clicking empty map, the dialog's
+ * position), which change the document live. Shift-clicking a bullet or label
+ * adds its whole station to a group selection, or takes it out again; a
+ * group's dialog links to its stations. Clicking empty map, the dialog's
  * close button, Enter or Escape closes it; clicking another element, or a
  * link in the dialog to a joined element (a bullet's station, a station's
- * bullets), switches to it. A station's dialog starts the Add Bullet tool for
- * it, and the Move tool carrying it.
+ * bullets, a group's stations), switches to it. A station's dialog starts the
+ * Add Bullet tool for it; a station's or a group's starts Move and Rotate for it.
  */
 export default function useInspectTool(
-    { active, document, updateDocument }: ToolContext,
-    { onAddBullet, onMoveStation, returnTo }: InspectOptions,
+    { active, document, updateDocument, modifiers }: ToolContext,
+    { onAddBullet, onMove, onRotate, returnTo }: InspectOptions,
 ): ToolController {
-    const [selected, setSelected] = useState<ElementRef | null>(null);
+    const [selected, setSelected] = useState<Selection | null>(null);
 
-    // While another tool is active, the selection is the `returnTo` station, if any.
+    // While another tool is active, the selection is `returnTo`. A new station
+    // is not in the document until its first bullet is added.
     if (!active) {
-        const ref: ElementRef | null = returnTo === null ? null : { kind: "stationLabel", station: returnTo };
-        // A new station is not in the document until its first bullet is added.
-        const want = ref && elementExists(document, ref) ? ref : null;
-        if (!sameRef(selected, want)) setSelected(want);
+        const want = selectionInDocument(document, returnTo);
+        if (!sameSelection(selected, want)) setSelected(want);
+    } else {
+        // What leaves the document leaves the selection.
+        const present = selectionInDocument(document, selected);
+        if (!sameSelection(selected, present)) setSelected(present);
     }
-    // The element leaving the document ends the selection.
-    if (selected && !elementExists(document, selected)) setSelected(null);
 
     useEffect(() => {
         if (!active || !selected) return;
@@ -54,7 +67,14 @@ export default function useInspectTool(
 
     const onCellClick = (_point: Point, _client: { x: number; y: number }, target: Element) => {
         if (!active) return;
-        setSelected(elementRefAt(target));
+        const ref = elementRefAt(target);
+        if (!modifiers.shift) {
+            setSelected(ref);
+            return;
+        }
+        // Shift-clicking empty map keeps the group.
+        const [station] = ref ? selectionStations(document, ref) : [];
+        if (station) setSelected(toggleStation(document, selected, station));
     };
 
     const close = () => setSelected(null);
@@ -71,25 +91,22 @@ export default function useInspectTool(
             />
         ),
         sidebarPanel: selected && {
-            title: selected.kind === "stationLabel" ? "Station" : "Bullet",
+            title: selected.kind === "stations" ? "Stations" : selected.kind === "stationLabel" ? "Station" : "Bullet",
             onClose: close,
             content: (
-                // Keyed by element, so switching elements starts the fields afresh.
+                // Keyed by selection, so switching starts the fields afresh.
                 <Inspector
-                    key={encodeElementRef(selected)}
+                    key={encodeSelection(selected)}
                     document={document}
                     selected={selected}
                     updateDocument={updateDocument}
                     onSelect={setSelected}
                     onAddBullet={onAddBullet}
-                    onMoveStation={onMoveStation}
+                    onMove={onMove}
+                    onRotate={onRotate}
                     onDone={close}
                 />
             ),
         },
     };
-}
-
-function sameRef(a: ElementRef | null, b: ElementRef | null): boolean {
-    return a === b || (a !== null && b !== null && encodeElementRef(a) === encodeElementRef(b));
 }

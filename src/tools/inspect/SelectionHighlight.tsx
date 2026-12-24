@@ -4,9 +4,10 @@ import type { JSX } from "react/jsx-runtime";
 import { StationLabelView } from "../../components/Station";
 import { CELL_PX, P_PX, U_PX } from "../../constants";
 import type { MapDocument } from "../../model/document";
-import { getBullet, getStation, type ElementRef } from "../../model/elementRef";
+import { getBullet, getStation } from "../../model/elementRef";
 import type { Point } from "../../model/point";
-import type { StationLabel } from "../../model/station";
+import type { Selection } from "../../model/selection";
+import type { Station, StationLabel } from "../../model/station";
 
 const STROKE_PX = P_PX / 2;
 /** Gap between the selected element's edge and the highlight's stroke. */
@@ -80,14 +81,39 @@ export function LabelHighlight({ label }: { label: StationLabel }): JSX.Element 
     );
 }
 
-/** Outlines the selected element on the map. */
+/** Outlines every bullet of a station and its label. */
+export function StationHighlight({ station }: { station: Station }): JSX.Element {
+    return (
+        <>
+            {station.bullets.map((b) => (
+                <BulletHighlight
+                    key={b.id}
+                    point={b.point}
+                />
+            ))}
+            <LabelHighlight label={station.label} />
+        </>
+    );
+}
+
+/** Outlines the selection on the map: the selected element, or every station of a group. */
 export default function SelectionHighlight({
     document,
     selected,
 }: {
     document: MapDocument;
-    selected: ElementRef;
+    selected: Selection;
 }): ReactNode {
+    if (selected.kind === "stations") {
+        return document.stations
+            .filter((s) => selected.stations.includes(s.id))
+            .map((s) => (
+                <StationHighlight
+                    key={s.id}
+                    station={s}
+                />
+            ));
+    }
     if (selected.kind === "stationLabel") {
         const station = getStation(document, selected);
         return station && <LabelHighlight label={station.label} />;

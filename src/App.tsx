@@ -14,10 +14,12 @@ import { createBulletAppearance } from "./model/bullet";
 import { createStation } from "./model/station";
 import { createMapDocument, type MapDocument } from "./model/document";
 import type { Point } from "./model/point";
+import { stationsSelection } from "./model/selection";
 import useAddBulletTool, { type AddBulletTarget } from "./tools/addBullet/useAddBulletTool";
 import useAddStationTool from "./tools/addStation/useAddStationTool";
 import useInspectTool from "./tools/inspect/useInspectTool";
 import useMoveTool from "./tools/move/useMoveTool";
+import useRotateTool from "./tools/rotate/useRotateTool";
 import { Tool, type ToolContext, type ToolController } from "./tools/tool";
 import { ThemeProvider } from "@mui/material/styles";
 import { theme } from "./theme";
@@ -90,8 +92,10 @@ export default function App(): JSX.Element {
     const [hoverCell, setHoverCell] = useState<Point | null>(null);
     /** Station the Add Bullet tool adds to: the one whose inspector started it, or a new one. */
     const [bulletTarget, setBulletTarget] = useState<AddBulletTarget | null>(null);
-    /** Station the Move tool starts carrying: the one whose inspector started it, if any. */
-    const [moveFrom, setMoveFrom] = useState<string | null>(null);
+    /** Stations the Move tool starts carrying: the station or group whose inspector started it, if any. */
+    const [moveFrom, setMoveFrom] = useState<readonly string[]>([]);
+    /** Stations the Rotate tool turns: from the inspector that started it, or picked in the tool. */
+    const [rotateGroup, setRotateGroup] = useState<readonly string[]>([]);
 
     const shift = useKeyModifier("Shift");
 
@@ -112,18 +116,25 @@ export default function App(): JSX.Element {
     const tools: Record<Tool, ToolController> = {
         [Tool.INSPECT]: useInspectTool(toolContext(Tool.INSPECT), {
             onAddBullet: (station) => addBulletsTo({ station }),
-            onMoveStation: (station) => {
-                setMoveFrom(station);
+            onMove: (stations) => {
+                setMoveFrom(stations);
                 setActiveTool(Tool.MOVE);
             },
+            onRotate: (stations) => {
+                setRotateGroup(stations);
+                setActiveTool(Tool.ROTATE);
+            },
             // Adding bullets returns to the inspector of the station they were added to,
-            // and moving returns to the inspector of the station that started it.
+            // moving returns to the inspector of the station or group that started it,
+            // and rotating returns to the inspector of the group it turned.
             returnTo:
                 activeTool === Tool.ADD_BULLET
-                    ? (bulletTarget?.station ?? null)
+                    ? stationsSelection(bulletTarget ? [bulletTarget.station] : [])
                     : activeTool === Tool.MOVE
-                      ? moveFrom
-                      : null,
+                      ? stationsSelection(moveFrom)
+                      : activeTool === Tool.ROTATE
+                        ? stationsSelection(rotateGroup)
+                        : null,
         }),
         [Tool.ADD_BULLET]: useAddBulletTool(toolContext(Tool.ADD_BULLET), {
             target: bulletTarget,
@@ -135,6 +146,11 @@ export default function App(): JSX.Element {
         }),
         [Tool.MOVE]: useMoveTool(toolContext(Tool.MOVE), {
             from: moveFrom,
+            onExit: () => setActiveTool(Tool.INSPECT),
+        }),
+        [Tool.ROTATE]: useRotateTool(toolContext(Tool.ROTATE), {
+            group: rotateGroup,
+            onGroupChange: setRotateGroup,
             onExit: () => setActiveTool(Tool.INSPECT),
         }),
     };
@@ -153,8 +169,9 @@ export default function App(): JSX.Element {
 
     /** Clicking the active tool's button again deselects it, back to Inspect. */
     const toggleTool = (tool: Tool) => {
-        // Started from the sidebar, a tool belongs to no station's inspector.
-        setMoveFrom(null);
+        // Started from the sidebar, a tool belongs to no inspector.
+        setMoveFrom([]);
+        setRotateGroup([]);
         setActiveTool((t) => (t === tool ? Tool.INSPECT : tool));
     };
 
@@ -184,6 +201,15 @@ export default function App(): JSX.Element {
                                 color="primary">
                                 Move
                             </ToggleButton>
+                            <ToggleButton
+                                value={Tool.ROTATE}
+                                selected={activeTool === Tool.ROTATE}
+                                onChange={() => toggleTool(Tool.ROTATE)}
+                                size="small"
+                                fullWidth
+                                color="primary">
+                                Rotate
+                            </ToggleButton>
                         </Stack>
                     </SidebarSection>
                     <SidebarSection label="Stations">
@@ -205,7 +231,7 @@ export default function App(): JSX.Element {
                         onRightClick={() => setActiveTool(Tool.INSPECT)}
                         cursor={active.cursor}>
                         {mapDocument.stations
-                            .filter((station) => station.id !== active.hiddenStation)
+                            .filter((station) => !active.hiddenStations?.includes(station.id))
                             .map((station) => (
                                 <StationView
                                     key={station.id}

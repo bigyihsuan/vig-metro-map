@@ -22,6 +22,7 @@ import {
     replaceBullet,
     type ElementRef,
 } from "../../model/elementRef";
+import type { Selection } from "../../model/selection";
 import { isValidStationName, type Station } from "../../model/station";
 import type { ToolContext } from "../tool";
 
@@ -30,7 +31,7 @@ const LINK_ICON_PX = 24;
 
 type InspectorProps = {
     document: MapDocument;
-    selected: ElementRef;
+    selected: Selection;
     updateDocument: ToolContext["updateDocument"];
     /** Inspects another element instead, from a link in this one. */
     onSelect: (ref: ElementRef) => void;
@@ -38,13 +39,16 @@ type InspectorProps = {
     onDone: () => void;
     /** Starts the Add Bullet tool for the station with this ID. */
     onAddBullet: (station: string) => void;
-    /** Starts the Move tool carrying the station with this ID. */
-    onMoveStation: (station: string) => void;
+    /** Starts the Move tool carrying the stations with these IDs. */
+    onMove: (stations: readonly string[]) => void;
+    /** Starts the Rotate tool for the stations with these IDs. */
+    onRotate: (stations: readonly string[]) => void;
 };
 
 /**
  * The selected element's editable properties, all but its position, and links
- * to the elements it is joined to. Changes apply to the document as they are made.
+ * to the elements it is joined to; or, for a group, links to its stations.
+ * Changes apply to the document as they are made.
  */
 export default function Inspector({
     document,
@@ -53,8 +57,36 @@ export default function Inspector({
     onSelect,
     onDone,
     onAddBullet,
-    onMoveStation,
+    onMove,
+    onRotate,
 }: InspectorProps): JSX.Element | null {
+    if (selected.kind === "stations") {
+        const stations = document.stations.filter((s) => selected.stations.includes(s.id));
+        return (
+            <Fields onDone={onDone}>
+                <LinkSection label={`${stations.length} stations`}>
+                    {stations.map((station) => (
+                        <StationLink
+                            key={station.id}
+                            station={station}
+                            onSelect={onSelect}
+                        />
+                    ))}
+                </LinkSection>
+                <ActionButton
+                    action="move-group"
+                    onClick={() => onMove(selected.stations)}>
+                    Move Group
+                </ActionButton>
+                <ActionButton
+                    action="rotate-group"
+                    onClick={() => onRotate(selected.stations)}>
+                    Rotate Group
+                </ActionButton>
+            </Fields>
+        );
+    }
+
     if (selected.kind === "stationLabel") {
         const station = getStation(document, selected);
         if (!station) return null;
@@ -65,7 +97,8 @@ export default function Inspector({
                 onSelect={onSelect}
                 onDone={onDone}
                 onAddBullet={() => onAddBullet(station.id)}
-                onMove={() => onMoveStation(station.id)}
+                onMove={() => onMove([station.id])}
+                onRotate={() => onRotate([station.id])}
             />
         );
     }
@@ -100,6 +133,7 @@ type StationInspectorProps = {
     onDone: () => void;
     onAddBullet: () => void;
     onMove: () => void;
+    onRotate: () => void;
 };
 
 function StationInspector({
@@ -109,6 +143,7 @@ function StationInspector({
     onDone,
     onAddBullet,
     onMove,
+    onRotate,
 }: StationInspectorProps): JSX.Element {
     // Kept apart from the document so the field can be blank for a moment
     // while the document keeps the last valid name.
@@ -142,22 +177,42 @@ function StationInspector({
                     />
                 ))}
             </LinkSection>
-            <Button
-                size="small"
-                variant="outlined"
-                // Marked as an action so Enter on it adds a bullet instead of closing the dialog.
-                data-action="add-bullet"
+            <ActionButton
+                action="add-bullet"
                 onClick={onAddBullet}>
                 Add Bullet
-            </Button>
-            <Button
-                size="small"
-                variant="outlined"
-                data-action="move-station"
+            </ActionButton>
+            <ActionButton
+                action="move-station"
                 onClick={onMove}>
                 Move Station
-            </Button>
+            </ActionButton>
+            <ActionButton
+                action="rotate-station"
+                onClick={onRotate}>
+                Rotate Station
+            </ActionButton>
         </Fields>
+    );
+}
+
+type ActionButtonProps = {
+    /** Marks the button as an action, so Enter on it presses it instead of closing the dialog. */
+    action: string;
+    onClick: () => void;
+    children: ReactNode;
+};
+
+/** A button in an inspector that starts another tool. */
+function ActionButton({ action, onClick, children }: ActionButtonProps): JSX.Element {
+    return (
+        <Button
+            size="small"
+            variant="outlined"
+            data-action={action}
+            onClick={onClick}>
+            {children}
+        </Button>
     );
 }
 

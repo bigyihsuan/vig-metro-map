@@ -6,6 +6,7 @@ import {
     createStation,
     isValidStationLayout,
     isValidStationName,
+    stationRoot,
     stationTransferBars,
 } from "./station";
 
@@ -316,5 +317,22 @@ describe("canAddStationBullet", () => {
                 [2, 1],
             ),
         ).toBe(false);
+    });
+});
+
+describe("stationRoot", () => {
+    const station = (...points: { x: number; y: number }[]) =>
+        createStation(
+            { name: "S", point: { x: 0, y: 0 } },
+            points.map((p, i) => createBulletAppearance(p, String(i))),
+        );
+
+    it("is the top-left-most bullet of a line", () => {
+        expect(stationRoot(station({ x: 2, y: 0 }, { x: 0, y: 0 }, { x: 1, y: 0 })).point).toEqual({ x: 0, y: 0 });
+        expect(stationRoot(station({ x: 0, y: 2 }, { x: 1, y: 1 }, { x: 2, y: 0 })).point).toEqual({ x: 2, y: 0 });
+    });
+
+    it("is the corner of an L", () => {
+        expect(stationRoot(station({ x: 0, y: 1 }, { x: 1, y: 1 }, { x: 1, y: 0 })).point).toEqual({ x: 1, y: 1 });
     });
 });

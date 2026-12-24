@@ -5,7 +5,8 @@ import type { Point } from "../model/point";
 
 /**
  * Editor tools, selectable from the sidebar, except Add Bullet, which a
- * station's inspector starts. A station's inspector can also start Move. Editor state, not map content.
+ * station's inspector starts. An inspector can also start Move and Rotate for
+ * its station or group. Editor state, not map content.
  * Exactly one tool is active. Inspect is the default: deselecting any other
  * tool returns to it.
  */
@@ -14,6 +15,7 @@ export const Tool = {
     ADD_BULLET: "addBullet",
     ADD_STATION: "addStation",
     MOVE: "move",
+    ROTATE: "rotate",
 } as const;
 export type Tool = (typeof Tool)[keyof typeof Tool];
 
@@ -42,8 +44,8 @@ export type ToolController = {
     cursor?: string;
     /** Whether clickable map elements show a pointer cursor, as things to pick. */
     pickElements?: boolean;
-    /** ID of a station the tool draws itself in `gridLayer`, left out of the document's own drawing. */
-    hiddenStation?: string;
+    /** IDs of stations the tool draws itself in `gridLayer`, left out of the document's own drawing. */
+    hiddenStations?: readonly string[];
     /** SVG content drawn in grid space, above the document's own content. */
     gridLayer?: ReactNode;
     /** HTML content drawn over the workspace, such as pop-up editors. */

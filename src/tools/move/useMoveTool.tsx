@@ -1,7 +1,7 @@
 import { useState } from "react";
 import StationView, { type StationGhost } from "../../components/Station";
 import { elementRefAt } from "../../model/elementRef";
-import { moveElement, moveSubjectStation, type MoveSubject } from "../../model/move";
+import { moveElement, moveSubjectStations, type MoveSubject } from "../../model/move";
 import type { Point } from "../../model/point";
 import type { Station } from "../../model/station";
 import LabelAnchor from "../addStation/LabelAnchor";
@@ -17,11 +17,11 @@ type Picked = {
 
 type MoveOptions = {
     /**
-     * ID of a station to pick up as the tool starts, when a station's
-     * inspector starts it. Placing it then leaves the tool. Null starts with
-     * nothing picked up.
+     * IDs of stations to pick up together as the tool starts, when an
+     * inspector starts it. Placing them then leaves the tool. Empty starts
+     * with nothing picked up.
      */
-    from: string | null;
+    from: readonly string[];
     /** Leaves the tool, back to Inspect. */
     onExit: () => void;
 };
@@ -30,11 +30,11 @@ type MoveOptions = {
  * Move tool: clicking a bullet or station label picks it up, and Shift-clicking
  * either picks up its whole station. What is picked up follows the pointer by
  * the offset from the cell it was grabbed by, drawn translucent and outlined,
- * with the station's transfer bars as they would be. A moving label shows the
+ * with the stations' transfer bars as they would be. A moving label shows the
  * same dotted anchor as when placing a station. Clicking a cell it may go
  * to puts it down there (see `moveElement`); elsewhere the cursor shows that it
- * cannot. The tool stays active for the next move, unless a station's inspector
- * started it. Leaving the tool puts back whatever is picked up.
+ * cannot. The tool stays active for the next move, unless an inspector
+ * started it carrying a station or group. Leaving the tool puts back whatever is picked up.
  */
 export default function useMoveTool(
     { active, document, updateDocument, hoverCell, modifiers }: ToolContext,
@@ -49,85 +49,93 @@ export default function useMoveTool(
         if (started) setStarted(false);
     } else if (!started) {
         setStarted(true);
-        const station = from === null ? undefined : document.stations.find((s) => s.id === from);
-        if (station) setPicked({ subject: { kind: "station", station: station.id }, grab: topLeftBullet(station) });
+        const group = document.stations.filter((s) => from.includes(s.id));
+        if (group.length > 0) {
+            setPicked({ subject: { kind: "stations", stations: from }, grab: topLeftBullet(group) });
+        }
     }
 
-    const station = picked ? moveSubjectStation(document, picked.subject) : undefined;
+    const stations = picked ? moveSubjectStations(document, picked.subject) : [];
     // What is picked up leaving the document drops it.
-    if (picked && !station) setPicked(null);
+    if (picked && stations.length === 0) setPicked(null);
 
     const onCellClick = (point: Point, _client: { x: number; y: number }, target: Element) => {
         if (!active) return;
         if (!picked) {
             const ref = elementRefAt(target);
-            const owner = ref && moveSubjectStation(document, ref);
+            const [owner] = ref ? moveSubjectStations(document, ref) : [];
             if (!ref || !owner) return;
-            setPicked({ subject: modifiers.shift ? { kind: "station", station: owner.id } : ref, grab: point });
+            setPicked({ subject: modifiers.shift ? { kind: "stations", stations: [owner.id] } : ref, grab: point });
             return;
         }
         const offset = sub(point, picked.grab);
         if (!moveElement(document, picked.subject, offset)) return;
         updateDocument((doc) => moveElement(doc, picked.subject, offset) ?? doc);
         setPicked(null);
-        // Started from a station's inspector, placing the station goes back to it.
-        if (from !== null) onExit();
+        // Started from an inspector, placing its station or group goes back to it.
+        if (from.length > 0) onExit();
     };
 
     if (!active) return {};
-    if (!picked || !station) return { onCellClick, pickElements: true };
+    if (!picked || stations.length === 0) return { onCellClick, pickElements: true };
 
     const { subject } = picked;
     const preview = hoverCell && moveElement(document, subject, sub(hoverCell, picked.grab));
-    /** The station as it would be put down here, or as it is when it cannot be. */
-    const shown = preview?.stations.find((s) => s.id === station.id) ?? station;
-
-    // The moving parts: the subject, and a bullet it swaps places with.
-    const moving: StationGhost = {
-        bullets: new Set(
-            subject.kind === "station"
-                ? station.bullets.map((b) => b.id)
-                : shown.bullets
-                      .filter(
-                          (b, i) =>
-                              (subject.kind === "bullet" && b.id === subject.id) ||
-                              !samePoint(b.point, station.bullets[i].point),
-                      )
-                      .map((b) => b.id),
-        ),
-        label: subject.kind !== "bullet",
-        bars: subject.kind !== "stationLabel",
-    };
 
     return {
         onCellClick,
         cursor: hoverCell ? (preview ? "grabbing" : "not-allowed") : undefined,
-        hiddenStation: station.id,
-        gridLayer: (
-            <>
-                {moving.label && <LabelAnchor point={shown.label.point} />}
-                <StationView
-                    station={shown}
-                    ghost={moving}
-                />
-                {shown.bullets
-                    .filter((b) => moving.bullets.has(b.id))
-                    .map((b) => (
-                        <BulletHighlight
-                            key={b.id}
-                            point={b.point}
-                        />
-                    ))}
-                {moving.label && <LabelHighlight label={shown.label} />}
-            </>
-        ),
+        hiddenStations: stations.map((s) => s.id),
+        gridLayer: stations.map((station) => {
+            /** The station as it would be put down here, or as it is when it cannot be. */
+            const shown = preview?.stations.find((s) => s.id === station.id) ?? station;
+            const moving = movingParts(subject, station, shown);
+            return (
+                <g key={station.id}>
+                    {moving.label && <LabelAnchor point={shown.label.point} />}
+                    <StationView
+                        station={shown}
+                        ghost={moving}
+                    />
+                    {shown.bullets
+                        .filter((b) => moving.bullets.has(b.id))
+                        .map((b) => (
+                            <BulletHighlight
+                                key={b.id}
+                                point={b.point}
+                            />
+                        ))}
+                    {moving.label && <LabelHighlight label={shown.label} />}
+                </g>
+            );
+        }),
     };
 }
 
-/** The top-left-most bullet's cell: the handle of a station picked up from its inspector. */
-function topLeftBullet(station: Station): Point {
-    return station.bullets
-        .map((b) => b.point)
+/** The moving parts of a station: the subject, and a bullet it swaps places with. */
+function movingParts(subject: MoveSubject, station: Station, shown: Station): StationGhost {
+    if (subject.kind === "stations") {
+        return { bullets: new Set(station.bullets.map((b) => b.id)), label: true, bars: true };
+    }
+    return {
+        bullets: new Set(
+            shown.bullets
+                .filter(
+                    (b, i) =>
+                        (subject.kind === "bullet" && b.id === subject.id) ||
+                        !samePoint(b.point, station.bullets[i].point),
+                )
+                .map((b) => b.id),
+        ),
+        label: subject.kind === "stationLabel",
+        bars: subject.kind === "bullet",
+    };
+}
+
+/** The top-left-most bullet's cell of a group: the handle of stations picked up from an inspector. */
+function topLeftBullet(stations: Station[]): Point {
+    return stations
+        .flatMap((s) => s.bullets.map((b) => b.point))
         .reduce((best, p) => (p.y < best.y || (p.y === best.y && p.x < best.x) ? p : best));
 }
 
