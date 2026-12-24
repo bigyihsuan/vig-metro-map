@@ -14,6 +14,7 @@ export const Tool = {
     INSPECT: "inspect",
     ADD_BULLET: "addBullet",
     ADD_STATION: "addStation",
+    ADD_LINE: "addLine",
     MOVE: "move",
     ROTATE: "rotate",
     MOVE_ANCHOR: "moveAnchor",
@@ -52,6 +53,11 @@ export type ToolController = {
     pickElements?: boolean;
     /** IDs of stations the tool draws itself in `gridLayer`, left out of the document's own drawing. */
     hiddenStations?: readonly string[];
+    /**
+     * The document as it would be with the tool's change in progress. Lines are
+     * drawn from it, so that they stay joined to bullets the tool is moving.
+     */
+    preview?: MapDocument | null;
     /** SVG content drawn in grid space, above the document's own content. */
     gridLayer?: ReactNode;
     /** HTML content drawn over the workspace, such as pop-up editors. */

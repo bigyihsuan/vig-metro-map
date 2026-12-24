@@ -1,5 +1,38 @@
 # Architecture
 
+- [Architecture](#architecture)
+  - [Units](#units)
+  - [Map Document](#map-document)
+  - [Infinite Grid](#infinite-grid)
+  - [Background Tiles](#background-tiles)
+  - [Bullets](#bullets)
+  - [Stations](#stations)
+    - [Anchor and slots](#anchor-and-slots)
+    - [Station Label](#station-label)
+    - [Stations with multiple bullets: Thick transfers](#stations-with-multiple-bullets-thick-transfers)
+    - [Inter-station Transfers](#inter-station-transfers)
+  - [Lines](#lines)
+    - [Line Styling](#line-styling)
+    - [Line limitations](#line-limitations)
+    - [Straight line](#straight-line)
+  - [Tools](#tools)
+    - [Basic Flow](#basic-flow)
+    - [Exiting pop-ups](#exiting-pop-ups)
+    - [Manipulators](#manipulators)
+      - [Inspect](#inspect)
+        - [Inspecting Bullets](#inspecting-bullets)
+        - [Inspecting Stations](#inspecting-stations)
+        - [Inspecting Lines](#inspecting-lines)
+        - [Selecting a group](#selecting-a-group)
+      - [Move](#move)
+      - [Move Anchor](#move-anchor)
+      - [Rotate](#rotate)
+    - [Map Elements](#map-elements)
+      - [Add Bullet](#add-bullet)
+      - [Add Station](#add-station)
+      - [Add Line](#add-line)
+
+
 ## Units
 
 All distances in the app are in terms of a constant `u = 48px`.
@@ -10,6 +43,7 @@ The padding unit is defined as `p = u/8 = 6px`.
 The editable map is a versioned, plain-data document.
 Its JSON representation contains metadata, stations and their bullets, line paths, transfers, and background tiles.
 Elements have stable IDs where they are referenced by other elements; map positions use integer grid coordinates.
+A line is stored as its color and the IDs of the two bullets it joins, so it follows them when they move.
 Where a bullet is off the grid, its position is worked out from its station's anchor, not stored.
 
 The document is the source of truth: React SVG is rendered from it,
@@ -134,6 +168,32 @@ There are two kinds:
 - Dotted: A dotted `1p` wide black line similar to Thin.
 - Blob: A white blob with black outline that surrounds all bullets in the stations.
 
+## Lines
+
+Lines are colored paths connecting bullets.
+
+### Line Styling
+
+Each line is exactly `1u` wide (matching the diameter of a bullet). Lines have:
+
+- a color,
+- a round endcap that is `1u` in diameter,
+- and a `p/2` white (TODO: base tile background) outline on the outside. This outline may overlap other line's outlines.
+
+Lines are drawn beneath all stations. Where lines cross, the later one is on top.
+Lines that meet at a bullet are drawn together, with their outlines beneath all of their colors,
+so that one line's outline does not cut into the other.
+
+### Line limitations
+
+Lines may only connect to bullets of the same symbol.
+So if a line starts on an "A" bullet, it will only connect to other A bullets.
+Two bullets are joined by at most one line.
+
+### Straight line
+
+The simplest line is a straight line, connecting point-to-point between two bullets.
+
 ## Tools
 
 Tiles, bullets, and stations each have tools to manipulate them.
@@ -152,7 +212,9 @@ The state returns to the Inspect tool, and the user can then use another tool.
 Pressing Enter or clicking "Add"/"OK"/etc will exit the pop-up and perform the action of the tool.
 Presing Escape, clicking the tool button again, or clicking the cancel button, will discard and not perform the action of the tool.
 
-### Inspect
+### Manipulators
+
+#### Inspect
 
 Inspect is the default tool. When no tools are selected, the Inspect tool is selected.
 The Inspect tool allows the user to view and edit properties of clickable elements.
@@ -162,11 +224,23 @@ When clicked, a dialog appears over the sidebar that shows various properties (*
 The dialog allows for changing the shown properties, shows changes to the element live.
 The inspected element is outlined on the map.
 Clicking another element inspects it instead; clicking empty map, the dialog's close button, Enter or Escape closes the dialog.
-The dialog links to the elements joined to the inspected one: a bullet's dialog links to its station,
-and a station's dialog links to each of its bullets. Following a link inspects that element instead.
-A station's dialog also starts the Add Bullet tool for it, the Move tool carrying it, and the Rotate tool turning it.
 
-#### Selecting a group
+##### Inspecting Bullets
+
+Inspecting a bullet allows the user to edit its symbol, color, and shape.
+It includes a link to the station that owns the bullet.
+
+##### Inspecting Stations
+
+Inspecting a station allows the user to edit its label and its text anchor.
+It includes buttons to add more bullets, move the entire station, rotate the station bullets, and move the anchor (for diagonal stations).
+A list of bullets that the station owns is included.
+
+##### Inspecting Lines
+
+Inspecting a line allows the user to edit its color.
+
+##### Selecting a group
 
 Shift-clicking a bullet or a station label adds its whole station to a group selection,
 matching Shift in the Move tool; an element already selected counts as its station.
@@ -175,38 +249,7 @@ A group of one station is that station's selection, and shows the station's dial
 Every bullet and label of the group is outlined. The group's dialog links to each of its stations,
 and starts the Move tool carrying the whole group and the Rotate tool turning it.
 
-### Add Bullet
-
-The Add Bullet tool adds bullets to the canvas.
-It is only accessible from the station inspector menu, as bullets are not "free-floating" without a station,
-and it follows on from the Add Station tool for the new station.
-A new station's first bullet may go on any empty cell, and the station joins the document with it, anchored to that cell.
-The bullets it places are added to that station.
-When active, a ghost bullet appears on the user's cursor, snapped to the station's nearest slot, and the station's anchor is marked.
-The ghost only appears in empty slots where a bullet keeps the station a line or L shape that its anchor is on;
-anywhere else the cursor shows that the bullet cannot be placed.
-When the user left clicks, a blank bullet is placed in the slot,
-and the station's thick transfers are drawn with it.
-A pop-up appears allowing the user to enter the symbol, color, and shape of the bullet.
-(TEMP: This symbol field will be removed when lines are implemented.)
-Pressing Enter or the Add button adds the bullet to the document, and it is rendered on the map.
-Pressing Escape, clicking away from the pop-up, or pressing the Cancel button discards the bullet.
-The tool stays active for adding more bullets to the station.
-Exiting it, by the Done button in the sidebar or the usual ways, returns to the station's inspector.
-
-### Add Station
-
-The Add Station tool adds a station to the document.
-
-1. The user activates the tool. A ghost station label appears on the user's cursor.
-2. The user left-clicks on the map. The label is placed there, and a pop-up for the station name appears.
-3. Pressing Enter or the Next button starts the Add Bullet tool for the new station.
-4. The first bullet placed adds the station to the document; the user goes on adding its other bullets.
-5. Exiting the Add Bullet tool completes the station and opens the station's inspector.
-
-The user may exit this flow at any time before the first bullet is added, and it will discard the station.
-
-### Move
+#### Move
 
 The Move tool moves bullets, station labels, and whole stations.
 
@@ -239,7 +282,7 @@ The Move tool moves bullets, station labels, and whole stations.
 
 Pressing Escape or right-clicking while an element is picked up puts it back where it was and exits the tool.
 
-### Move Anchor
+#### Move Anchor
 
 The Move Anchor tool changes which slot a station is anchored by. It is started from the station's inspector,
 which also marks the anchor on the map with brackets around its cell.
@@ -252,7 +295,7 @@ The bullets keep their places relative to each other.
 In a diagonal station the new anchor's slot may be off the grid, and the anchor must be on it,
 so the whole station shifts, by less than a cell, to put the slot on the nearest cell.
 
-### Rotate
+#### Rotate
 
 The Rotate tool turns a group of whole stations about a pivot cell, in steps of 45 degrees.
 
@@ -279,3 +322,45 @@ Each station turns as a whole, so it keeps its shape:
   so a straight run of single-bullet stations stays a run of neighbors.
 - Its bullets turn about its anchor by exactly 45 degrees a step, staying in the same slots.
 - Its label does not turn: it keeps its offset from the anchor, moving as far as the anchor does.
+
+### Map Elements
+
+#### Add Bullet
+
+The Add Bullet tool adds bullets to the canvas.
+It is only accessible from the station inspector menu, as bullets are not "free-floating" without a station, and it follows on from the Add Station tool for the new station.
+A new station's first bullet may go on any empty cell, and the station joins the document with it, anchored to that cell.
+The bullets it places are added to that station.
+When active, a ghost bullet appears on the user's cursor, snapped to the station's nearest slot, and the station's anchor is marked.
+The ghost only appears in empty slots where a bullet keeps the station a line or L shape that its anchor is on;
+anywhere else the cursor shows that the bullet cannot be placed.
+When the user left clicks, a blank bullet is placed in the slot,
+and the station's thick transfers are drawn with it.
+A pop-up appears allowing the user to enter the symbol, color, and shape of the bullet.
+Pressing Enter or the Add button adds the bullet to the document, and it is rendered on the map.
+Pressing Escape, clicking away from the pop-up, or pressing the Cancel button discards the bullet.
+The tool stays active for adding more bullets to the station.
+Exiting it, by the Done button in the sidebar or the usual ways, returns to the station's inspector.
+
+#### Add Station
+
+The Add Station tool adds a station to the document.
+
+1. The user activates the tool. A ghost station label appears on the user's cursor.
+1. The user left-clicks on the map. The label is placed there, and a pop-up for the station name appears.
+1. Pressing Enter or the Next button starts the Add Bullet tool for the new station.
+1. The first bullet placed adds the station to the document; the user goes on adding its other bullets.
+1. Exiting the Add Bullet tool completes the station and opens the station's inspector.
+
+The user may exit this flow at any time before the first bullet is added, and it will discard the station.
+
+#### Add Line
+
+The Add Line tool adds a line to the document.
+
+1. The user activates the tool. A toast shows directing the user to click on the starting bullet.
+1. After the user clicks on a bullet, that bullet becomes the starting point. A new toast directs the user to select the second bullet.
+1. When the second bullet is clicked, a preview of the line is shown, and a pop up appears to select the line color.
+1. When the user accepts the line color, the line is placed, and the tool is reset for another placement.
+
+The user may exit the flow at any time to discard placing the line.

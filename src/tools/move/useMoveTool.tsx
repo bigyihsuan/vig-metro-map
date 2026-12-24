@@ -87,6 +87,7 @@ export default function useMoveTool(
         onCellClick,
         hint: subject.kind === "bullet" ? [STR_MOVE_DURING, STR_MOVE_DURING_BULLET] : [STR_MOVE_DURING],
         cursor: hoverPosition ? (preview ? "grabbing" : "not-allowed") : undefined,
+        preview,
         hiddenStations: stations.map((s) => s.id),
         gridLayer: stations.map((station) => {
             /** The station as it would be put down here, or as it is when it cannot be. */

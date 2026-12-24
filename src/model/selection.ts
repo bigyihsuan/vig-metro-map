@@ -19,7 +19,7 @@ export function stationsSelection(stations: readonly string[]): Selection | null
     return { kind: "stations", stations };
 }
 
-/** The IDs of the stations a selection touches: an element's own station, or the group's. */
+/** The IDs of the stations a selection touches: an element's own station, or the group's. A line touches none. */
 export function selectionStations(doc: MapDocument, selection: Selection | null): string[] {
     if (selection === null) return [];
     switch (selection.kind) {
@@ -31,6 +31,8 @@ export function selectionStations(doc: MapDocument, selection: Selection | null)
             const station = doc.stations.find((s) => s.bullets.some((b) => b.id === selection.id));
             return station ? [station.id] : [];
         }
+        case "line":
+            return [];
     }
 }
 

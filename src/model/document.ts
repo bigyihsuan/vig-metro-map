@@ -1,8 +1,9 @@
+import type { Line } from "./line";
 import { distance, type Position } from "./point";
 import { bulletPositions, type Station } from "./station";
 
 /** Schema version of the map document. Bump when its JSON shape changes. */
-export const MAP_DOCUMENT_VERSION = 7;
+export const MAP_DOCUMENT_VERSION = 8;
 
 /**
  * The editable map: the single source of truth that the SVG is rendered
@@ -18,12 +19,14 @@ type MapDocument = {
     /** Schema version, for migrating older saved documents. */
     version: number;
     stations: Station[];
+    /** Lines between bullets, drawn in this order, beneath the stations. */
+    lines: Line[];
 };
 
 export type { MapDocument };
 
-export function createMapDocument(stations: Station[] = []): MapDocument {
-    return { version: MAP_DOCUMENT_VERSION, stations };
+export function createMapDocument(stations: Station[] = [], lines: Line[] = []): MapDocument {
+    return { version: MAP_DOCUMENT_VERSION, stations, lines };
 }
 
 /** Bullets closer than this, in cells, overlap. Just under 1, to forgive rounding. */

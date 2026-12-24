@@ -7,6 +7,7 @@ import type { JSX } from "react/jsx-runtime";
 import "./App.css";
 import AppTitle from "./components/AppTitle";
 import InfiniteGrid from "./components/InfiniteGrid";
+import LinesView from "./components/Line";
 import Sidebar, { SidebarSection } from "./components/Sidebar";
 import ToolHint from "./components/ToolHint";
 import StationView from "./components/Station";
@@ -14,6 +15,7 @@ import { type MapDocument } from "./model/document";
 import { cellAt, type Position } from "./model/point";
 import { stationsSelection } from "./model/selection";
 import useAddBulletTool, { type AddBulletTarget } from "./tools/addBullet/useAddBulletTool";
+import useAddLineTool from "./tools/addLine/useAddLineTool";
 import useAddStationTool from "./tools/addStation/useAddStationTool";
 import useInspectTool from "./tools/inspect/useInspectTool";
 import useMoveTool from "./tools/move/useMoveTool";
@@ -99,6 +101,7 @@ export default function App(): JSX.Element {
         [Tool.ADD_STATION]: useAddStationTool(toolContext(Tool.ADD_STATION), {
             onLabelPlaced: (label) => addBulletsTo({ station: uuidv4(), label }),
         }),
+        [Tool.ADD_LINE]: useAddLineTool(toolContext(Tool.ADD_LINE)),
         [Tool.MOVE]: useMoveTool(toolContext(Tool.MOVE), {
             from: moveFrom,
             onExit: () => setActiveTool(Tool.INSPECT),
@@ -192,6 +195,17 @@ export default function App(): JSX.Element {
                             Add Station
                         </ToggleButton>
                     </SidebarSection>
+                    <SidebarSection label="Lines">
+                        <ToggleButton
+                            value={Tool.ADD_LINE}
+                            selected={activeTool === Tool.ADD_LINE}
+                            onChange={() => toggleTool(Tool.ADD_LINE)}
+                            size="small"
+                            fullWidth
+                            color="primary">
+                            Add Line
+                        </ToggleButton>
+                    </SidebarSection>
                 </Sidebar>
                 <main className={clsx("map-workspace", active.pickElements && "picking")}>
                     <InfiniteGrid
@@ -199,6 +213,11 @@ export default function App(): JSX.Element {
                         onCellClick={active.onCellClick}
                         onRightClick={() => setActiveTool(Tool.INSPECT)}
                         cursor={active.cursor}>
+                        {/* Only Inspect works on lines; for other tools, clicks go through them to the map. */}
+                        <LinesView
+                            document={active.preview ?? mapDocument}
+                            inspectable={activeTool === Tool.INSPECT}
+                        />
                         {mapDocument.stations
                             .filter((station) => !active.hiddenStations?.includes(station.id))
                             .map((station) => (

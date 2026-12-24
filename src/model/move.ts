@@ -11,13 +11,15 @@ type MoveSubject = ElementRef | { kind: "stations"; stations: readonly string[] 
 
 export type { MoveSubject };
 
-/** The stations a subject belongs to that are in the document, in document order. */
+/** The stations a subject belongs to that are in the document, in document order. A line has none, so it cannot be moved. */
 export function moveSubjectStations(doc: MapDocument, subject: MoveSubject): Station[] {
     switch (subject.kind) {
         case "bullet":
             return doc.stations.filter((s) => s.bullets.some((b) => b.id === subject.id));
         case "stationLabel":
             return doc.stations.filter((s) => s.id === subject.station);
+        case "line":
+            return [];
         case "stations":
             return doc.stations.filter((s) => subject.stations.includes(s.id));
     }

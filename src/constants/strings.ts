@@ -15,6 +15,10 @@ export const STR_ROTATE_START_SHIFT = "Shift-click to add or remove stations.";
 export const STR_ROTATE_PIVOT = "Click on a cell to set the pivot point.";
 export const STR_ROTATE_DURING = "Click on a cell to place.";
 
+export const STR_LINE_START = "Click on a bullet to start the line.";
+export const STR_LINE_END = "Click on another bullet with the same symbol to end the line.";
+export const STR_LINE_COLOR = "Select the line's color.";
+
 export const STR_STATION_START = "Click on a cell to add the station label.";
 export const STR_STATION_LABEL = "Enter station name and text anchor position.";
 export const STR_STATION_BULLET = "Click cells to add bullets.";

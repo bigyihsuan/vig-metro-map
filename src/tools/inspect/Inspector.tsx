@@ -12,6 +12,7 @@ import { useState, type KeyboardEvent, type ReactNode } from "react";
 import type { JSX } from "react/jsx-runtime";
 import BulletFields from "../../components/BulletFields";
 import BulletIcon from "../../components/BulletIcon";
+import ColorField from "../../components/ColorField";
 import LabelAlignField from "../../components/LabelAlignField";
 import type { Bullet } from "../../model/bullet";
 import type { MapDocument } from "../../model/document";
@@ -19,11 +20,13 @@ import {
     alignStationLabel,
     getBullet,
     getBulletStation,
+    getLine,
     getStation,
     renameStation,
     replaceBullet,
     type ElementRef,
 } from "../../model/elementRef";
+import { recolorLine } from "../../model/line";
 import type { Selection } from "../../model/selection";
 import { isValidStationName, type LabelAlign, type Station } from "../../model/station";
 import type { ToolContext } from "../tool";
@@ -107,6 +110,19 @@ export default function Inspector({
                 onRotate={() => onRotate([station.id])}
                 onMoveAnchor={() => onMoveAnchor(station.id)}
             />
+        );
+    }
+
+    if (selected.kind === "line") {
+        const line = getLine(document, selected);
+        if (!line) return null;
+        return (
+            <Fields onDone={onDone}>
+                <ColorField
+                    color={line.color}
+                    onChange={(color) => updateDocument((doc) => recolorLine(doc, line.id, color))}
+                />
+            </Fields>
         );
     }
 

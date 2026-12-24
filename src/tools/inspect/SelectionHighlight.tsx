@@ -3,10 +3,11 @@ import { useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import type { JSX } from "react/jsx-runtime";
 import { StationLabelView } from "../../components/Station";
 import StationAnchorMarker from "../../components/StationAnchorMarker";
-import { CELL_PX, P_PX, U_PX } from "../../constants/units";
+import { CELL_PX, LINE_WIDTH, P_PX, U_PX } from "../../constants/units";
 import type { MapDocument } from "../../model/document";
-import { getBullet, getBulletStation, getStation } from "../../model/elementRef";
-import type { Position } from "../../model/point";
+import { getBullet, getBulletStation, getLine, getStation } from "../../model/elementRef";
+import { lineEnds, type LineEnds } from "../../model/line";
+import { distance, type Position } from "../../model/point";
 import type { Selection } from "../../model/selection";
 import { bulletPositions, slotPosition, type Station, type StationLabel } from "../../model/station";
 
@@ -33,6 +34,24 @@ export function BulletHighlight({ position }: { position: Position }): JSX.Eleme
             cx={position.x * CELL_PX}
             cy={position.y * CELL_PX}
             r={U_PX / 2 + GAP_PX + STROKE_PX / 2}
+            {...stroke}
+        />
+    );
+}
+
+/** A dashed outline around a line, round at the ends as the line is. */
+function LineHighlight({ ends: { from, to } }: { ends: LineEnds }): JSX.Element {
+    const stroke = useHighlightStroke();
+    const r = LINE_WIDTH / 2 + GAP_PX + STROKE_PX / 2;
+    const angle = (Math.atan2(to.y - from.y, to.x - from.x) * 180) / Math.PI;
+    return (
+        <rect
+            transform={`translate(${from.x * CELL_PX} ${from.y * CELL_PX}) rotate(${angle})`}
+            x={-r}
+            y={-r}
+            width={distance(from, to) * CELL_PX + r * 2}
+            height={r * 2}
+            rx={r}
             {...stroke}
         />
     );
@@ -128,6 +147,11 @@ export default function SelectionHighlight({
                 </>
             )
         );
+    }
+    if (selected.kind === "line") {
+        const line = getLine(document, selected);
+        const ends = line && lineEnds(document, line);
+        return ends && <LineHighlight ends={ends} />;
     }
     const bullet = getBullet(document, selected);
     const station = bullet && getBulletStation(document, bullet);

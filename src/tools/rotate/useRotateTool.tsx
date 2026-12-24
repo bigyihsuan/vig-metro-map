@@ -97,6 +97,7 @@ export default function useRotateTool(
         onCellClick,
         hint: [STR_ROTATE_DURING],
         cursor: hoverPosition ? (rotated ? "grabbing" : "not-allowed") : undefined,
+        preview: rotated,
         hiddenStations: stations.map((s) => s.id),
         gridLayer: (
             <>

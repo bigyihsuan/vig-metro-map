@@ -13,6 +13,14 @@ import type { ToolContext, ToolController } from "../tool";
 import Inspector from "./Inspector";
 import SelectionHighlight from "./SelectionHighlight";
 
+/** The dialog's title for each kind of selection. */
+const TITLES: Record<Selection["kind"], string> = {
+    bullet: "Bullet",
+    stationLabel: "Station",
+    line: "Line",
+    stations: "Stations",
+};
+
 type InspectOptions = {
     /** Starts the Add Bullet tool for the station with this ID. */
     onAddBullet: (station: string) => void;
@@ -31,7 +39,7 @@ type InspectOptions = {
 };
 
 /**
- * Inspect tool, the default: clicking a bullet or station label selects it
+ * Inspect tool, the default: clicking a bullet, station label or line selects it
  * and opens a dialog over the sidebar for its properties (all but its
  * position), which change the document live. Shift-clicking a bullet or label
  * adds its whole station to a group selection, or takes it out again; a
@@ -93,7 +101,7 @@ export default function useInspectTool(
             />
         ),
         sidebarPanel: selected && {
-            title: selected.kind === "stations" ? "Stations" : selected.kind === "stationLabel" ? "Station" : "Bullet",
+            title: TITLES[selected.kind],
             onClose: close,
             content: (
                 // Keyed by selection, so switching starts the fields afresh.
