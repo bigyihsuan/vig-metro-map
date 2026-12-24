@@ -1,6 +1,6 @@
 import { useTheme } from "@mui/material/styles";
 import type { JSX } from "react/jsx-runtime";
-import { CELL_PX, P_PX, U_PX } from "../../constants";
+import { CELL_PX, P_PX, U_PX } from "../../constants/units";
 import type { Point } from "../../model/point";
 
 const PIVOT_STROKE_PX = P_PX / 2;

@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type MouseEvent, type PointerEvent, type ReactNode } from "react";
 import type { JSX } from "react/jsx-runtime";
 import { Color, GridLines } from "../colors";
-import { CELL_PX } from "../constants";
+import { CELL_PX } from "../constants/units";
 import type { Point } from "../model/point";
 
 /** Screen-space line widths (CSS px), independent of zoom. */

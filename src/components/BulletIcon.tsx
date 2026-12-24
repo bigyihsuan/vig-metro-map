@@ -1,5 +1,5 @@
 import type { JSX } from "react/jsx-runtime";
-import { U_PX } from "../constants";
+import { U_PX } from "../constants/units";
 import type { BulletAppearance } from "../model/bullet";
 import BulletView from "./Bullet";
 

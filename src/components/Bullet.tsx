@@ -1,6 +1,6 @@
 import "@fontsource-variable/inter";
 import type { JSX } from "react/jsx-runtime";
-import { CELL_PX, P_PX, U_PX } from "../constants";
+import { CELL_PX, P_PX, U_PX } from "../constants/units";
 import { BulletShape, bulletOutlineColor, bulletSymbolColor, type BulletAppearance } from "../model/bullet";
 import { elementRefProps, type ElementRef } from "../model/elementRef";
 

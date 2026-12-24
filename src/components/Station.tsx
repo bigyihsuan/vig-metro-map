@@ -1,6 +1,6 @@
 import type { JSX } from "react/jsx-runtime";
 import { Color } from "../colors";
-import { CELL_PX, P_PX, U_PX } from "../constants";
+import { CELL_PX, P_PX, U_PX } from "../constants/units";
 import { elementRefProps, type ElementRef } from "../model/elementRef";
 import {
     DEFAULT_LABEL_ALIGN,

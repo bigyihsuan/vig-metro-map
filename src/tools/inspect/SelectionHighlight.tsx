@@ -2,7 +2,7 @@ import { useTheme } from "@mui/material/styles";
 import { useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import type { JSX } from "react/jsx-runtime";
 import { StationLabelView } from "../../components/Station";
-import { CELL_PX, P_PX, U_PX } from "../../constants";
+import { CELL_PX, P_PX, U_PX } from "../../constants/units";
 import type { MapDocument } from "../../model/document";
 import { getBullet, getStation } from "../../model/elementRef";
 import type { Point } from "../../model/point";
