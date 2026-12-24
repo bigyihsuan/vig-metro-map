@@ -82,7 +82,10 @@ export default function Inspector({
             />
             {station && (
                 <LinkSection label="Station">
-                    <StationLink station={station} onSelect={onSelect} />
+                    <StationLink
+                        station={station}
+                        onSelect={onSelect}
+                    />
                 </LinkSection>
             )}
         </Fields>
@@ -99,14 +102,23 @@ type StationInspectorProps = {
     onMove: () => void;
 };
 
-function StationInspector({ station, onRename, onSelect, onDone, onAddBullet, onMove }: StationInspectorProps): JSX.Element {
+function StationInspector({
+    station,
+    onRename,
+    onSelect,
+    onDone,
+    onAddBullet,
+    onMove,
+}: StationInspectorProps): JSX.Element {
     // Kept apart from the document so the field can be blank for a moment
     // while the document keeps the last valid name.
     const [name, setName] = useState(station.label.name);
     const valid = isValidStationName(name);
 
     return (
-        <Fields onDone={onDone} doneDisabled={!valid}>
+        <Fields
+            onDone={onDone}
+            doneDisabled={!valid}>
             <TextField
                 label="Station name"
                 size="small"
@@ -123,7 +135,11 @@ function StationInspector({ station, onRename, onSelect, onDone, onAddBullet, on
             />
             <LinkSection label="Bullets">
                 {station.bullets.map((bullet) => (
-                    <BulletLink key={bullet.id} bullet={bullet} onSelect={onSelect} />
+                    <BulletLink
+                        key={bullet.id}
+                        bullet={bullet}
+                        onSelect={onSelect}
+                    />
                 ))}
             </LinkSection>
             <Button
@@ -131,11 +147,14 @@ function StationInspector({ station, onRename, onSelect, onDone, onAddBullet, on
                 variant="outlined"
                 // Marked as an action so Enter on it adds a bullet instead of closing the dialog.
                 data-action="add-bullet"
-                onClick={onAddBullet}
-            >
+                onClick={onAddBullet}>
                 Add Bullet
             </Button>
-            <Button size="small" variant="outlined" data-action="move-station" onClick={onMove}>
+            <Button
+                size="small"
+                variant="outlined"
+                data-action="move-station"
+                onClick={onMove}>
                 Move Station
             </Button>
         </Fields>
@@ -146,10 +165,16 @@ function StationInspector({ station, onRename, onSelect, onDone, onAddBullet, on
 function LinkSection({ label, children }: { label: string; children: ReactNode }): JSX.Element {
     return (
         <Box>
-            <Typography variant="caption" color="text.secondary" component="div">
+            <Typography
+                variant="caption"
+                color="text.secondary"
+                component="div">
                 {label}
             </Typography>
-            <List dense disablePadding aria-label={label}>
+            <List
+                dense
+                disablePadding
+                aria-label={label}>
                 {children}
             </List>
         </Box>
@@ -166,10 +191,19 @@ type LinkProps = {
 function Link({ icon, text, onClick }: LinkProps): JSX.Element {
     return (
         // Marked as an action so Enter on it follows the link instead of closing the dialog.
-        <ListItemButton data-action="link" onClick={onClick} sx={{ borderRadius: 1, px: 1 }}>
+        <ListItemButton
+            data-action="link"
+            onClick={onClick}
+            sx={{ borderRadius: 1, px: 1 }}>
             {icon && <ListItemIcon sx={{ minWidth: LINK_ICON_PX + 12 }}>{icon}</ListItemIcon>}
-            <ListItemText primary={text} slotProps={{ primary: { noWrap: true } }} />
-            <ChevronRightIcon fontSize="small" color="action" />
+            <ListItemText
+                primary={text}
+                slotProps={{ primary: { noWrap: true } }}
+            />
+            <ChevronRightIcon
+                fontSize="small"
+                color="action"
+            />
         </ListItemButton>
     );
 }
@@ -187,7 +221,12 @@ function StationLink({ station, onSelect }: { station: Station; onSelect: (ref: 
 function BulletLink({ bullet, onSelect }: { bullet: Bullet; onSelect: (ref: ElementRef) => void }): JSX.Element {
     return (
         <Link
-            icon={<BulletIcon bullet={bullet} size={LINK_ICON_PX} />}
+            icon={
+                <BulletIcon
+                    bullet={bullet}
+                    size={LINK_ICON_PX}
+                />
+            }
             text={bullet.symbol === "" ? "No symbol" : `${bullet.symbol} bullet`}
             onClick={() => onSelect({ kind: "bullet", id: bullet.id })}
         />
@@ -212,9 +251,16 @@ function Fields({ children, onDone, doneDisabled = false }: FieldsProps): JSX.El
     };
 
     return (
-        <Stack spacing={2} sx={{ p: 2 }} onKeyDown={onKeyDown}>
+        <Stack
+            spacing={2}
+            sx={{ p: 2 }}
+            onKeyDown={onKeyDown}>
             {children}
-            <Button variant="contained" size="small" onClick={onDone} sx={{ alignSelf: "flex-end" }}>
+            <Button
+                variant="contained"
+                size="small"
+                onClick={onDone}
+                sx={{ alignSelf: "flex-end" }}>
                 Done
             </Button>
         </Stack>

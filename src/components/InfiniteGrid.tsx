@@ -251,9 +251,11 @@ export default function InfiniteGrid({
                 userSelect: "none",
                 background: Color.WHITE,
                 cursor,
-            }}
-        >
-            <canvas ref={canvasRef} style={{ display: "block", width: "100%", height: "100%" }} />
+            }}>
+            <canvas
+                ref={canvasRef}
+                style={{ display: "block", width: "100%", height: "100%" }}
+            />
             <svg
                 width={size.width}
                 height={size.height}
@@ -265,11 +267,9 @@ export default function InfiniteGrid({
                     // turns pointer events back on still bubbles its presses to the
                     // container, which pans as usual and reports the pressed element on click.
                     pointerEvents: "none",
-                }}
-            >
+                }}>
                 <g
-                    transform={`translate(${size.width / 2 + view.panX} ${size.height / 2 + view.panY}) scale(${view.zoom})`}
-                >
+                    transform={`translate(${size.width / 2 + view.panX} ${size.height / 2 + view.panY}) scale(${view.zoom})`}>
                     {children}
                 </g>
             </svg>

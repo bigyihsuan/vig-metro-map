@@ -103,11 +103,17 @@ export default function useMoveTool(
         hiddenStation: station.id,
         gridLayer: (
             <>
-                <StationView station={shown} ghost={moving} />
+                <StationView
+                    station={shown}
+                    ghost={moving}
+                />
                 {shown.bullets
                     .filter((b) => moving.bullets.has(b.id))
                     .map((b) => (
-                        <BulletHighlight key={b.id} point={b.point} />
+                        <BulletHighlight
+                            key={b.id}
+                            point={b.point}
+                        />
                     ))}
                 {moving.label && <LabelHighlight label={shown.label} />}
             </>

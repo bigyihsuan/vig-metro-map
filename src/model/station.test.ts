@@ -1,7 +1,13 @@
 import { describe, expect, it } from "vitest";
 import { createBullet, createBulletAppearance } from "./bullet";
 import { createMapDocument, isCellOccupied } from "./document";
-import { canAddStationBullet, createStation, isValidStationLayout, isValidStationName, stationTransferBars } from "./station";
+import {
+    canAddStationBullet,
+    createStation,
+    isValidStationLayout,
+    isValidStationName,
+    stationTransferBars,
+} from "./station";
 
 describe("createStation", () => {
     const bullet = createBulletAppearance({ x: 0, y: 0 }, "A");
@@ -225,25 +231,90 @@ describe("canAddStationBullet", () => {
 
     it("accepts a neighbor that extends a line or makes an L", () => {
         expect(can([[0, 0]], [1, 1])).toBe(true);
-        expect(can([[0, 0], [1, 0]], [2, 0])).toBe(true);
-        expect(can([[0, 0], [1, 0]], [-1, 0])).toBe(true);
-        expect(can([[0, 0], [1, 0]], [0, 1])).toBe(true);
+        expect(
+            can(
+                [
+                    [0, 0],
+                    [1, 0],
+                ],
+                [2, 0],
+            ),
+        ).toBe(true);
+        expect(
+            can(
+                [
+                    [0, 0],
+                    [1, 0],
+                ],
+                [-1, 0],
+            ),
+        ).toBe(true);
+        expect(
+            can(
+                [
+                    [0, 0],
+                    [1, 0],
+                ],
+                [0, 1],
+            ),
+        ).toBe(true);
     });
 
     it("accepts a cell not next to any bullet that extends a line or makes an L", () => {
         expect(can([[0, 0]], [2, 0])).toBe(true);
-        expect(can([[0, 0], [1, 0]], [3, 0])).toBe(true);
-        expect(can([[0, 0], [1, 0]], [0, 2])).toBe(true);
+        expect(
+            can(
+                [
+                    [0, 0],
+                    [1, 0],
+                ],
+                [3, 0],
+            ),
+        ).toBe(true);
+        expect(
+            can(
+                [
+                    [0, 0],
+                    [1, 0],
+                ],
+                [0, 2],
+            ),
+        ).toBe(true);
         expect(can([[0, 0]], [3, 3])).toBe(true);
     });
 
     it("rejects a distant cell that breaks the line or L", () => {
         expect(can([[0, 0]], [2, 1])).toBe(false);
-        expect(can([[0, 0], [1, 0]], [3, 1])).toBe(false);
+        expect(
+            can(
+                [
+                    [0, 0],
+                    [1, 0],
+                ],
+                [3, 1],
+            ),
+        ).toBe(false);
     });
 
     it("rejects a neighbor that breaks the line or L", () => {
-        expect(can([[0, 0], [1, 0], [2, 0]], [1, 1])).toBe(false);
-        expect(can([[0, 0], [1, 0]], [2, 1])).toBe(false);
+        expect(
+            can(
+                [
+                    [0, 0],
+                    [1, 0],
+                    [2, 0],
+                ],
+                [1, 1],
+            ),
+        ).toBe(false);
+        expect(
+            can(
+                [
+                    [0, 0],
+                    [1, 0],
+                ],
+                [2, 1],
+            ),
+        ).toBe(false);
     });
 });

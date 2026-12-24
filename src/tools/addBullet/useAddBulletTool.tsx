@@ -106,7 +106,12 @@ export default function useAddBulletTool(
                 {station && pendingBullet && (
                     <StationView station={{ ...station, bullets: [...station.bullets, pendingBullet] }} />
                 )}
-                {ghost && <BulletView bullet={ghost} ghost />}
+                {ghost && (
+                    <BulletView
+                        bullet={ghost}
+                        ghost
+                    />
+                )}
             </>
         ),
         overlay: (
@@ -122,13 +127,19 @@ export default function useAddBulletTool(
             title: "Add Bullet",
             onClose: onExit,
             content: (
-                <Stack spacing={2} sx={{ p: 2 }}>
+                <Stack
+                    spacing={2}
+                    sx={{ p: 2 }}>
                     <Typography variant="body2">
                         {isNew
                             ? `Click an empty cell to place the first bullet of ${oneLine(station.label.name)}. Leaving before then discards the station.`
                             : `Click a cell to add a bullet to ${oneLine(station.label.name)}. The station's bullets must stay in a line or an L.`}
                     </Typography>
-                    <Button variant="contained" size="small" onClick={onExit} sx={{ alignSelf: "flex-end" }}>
+                    <Button
+                        variant="contained"
+                        size="small"
+                        onClick={onExit}
+                        sx={{ alignSelf: "flex-end" }}>
                         Done
                     </Button>
                 </Stack>

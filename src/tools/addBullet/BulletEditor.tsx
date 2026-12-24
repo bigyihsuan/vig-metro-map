@@ -48,8 +48,7 @@ export default function BulletEditor<B extends BulletAppearance>({
             anchorReference="anchorPosition"
             anchorPosition={anchor ? { left: anchor.x, top: anchor.y } : undefined}
             anchorOrigin={{ vertical: "top", horizontal: "left" }}
-            transformOrigin={{ vertical: "top", horizontal: "left" }}
-        >
+            transformOrigin={{ vertical: "top", horizontal: "left" }}>
             {bullet && (
                 <Stack
                     spacing={2}
@@ -62,14 +61,20 @@ export default function BulletEditor<B extends BulletAppearance>({
                         if ((e.target as HTMLElement).closest("[data-action]")) return;
                         e.preventDefault();
                         if (!addDisabled) onAdd();
-                    }}
-                >
+                    }}>
                     {children}
 
-                    <BulletFields bullet={bullet} onChange={onChange} autoFocusSymbol={autoFocusSymbol} />
+                    <BulletFields
+                        bullet={bullet}
+                        onChange={onChange}
+                        autoFocusSymbol={autoFocusSymbol}
+                    />
 
                     <Box sx={{ display: "flex", justifyContent: "flex-end", gap: 1 }}>
-                        <Button size="small" data-action="cancel" onClick={onCancel}>
+                        <Button
+                            size="small"
+                            data-action="cancel"
+                            onClick={onCancel}>
                             Cancel
                         </Button>
                         <Button
@@ -77,8 +82,7 @@ export default function BulletEditor<B extends BulletAppearance>({
                             variant="contained"
                             data-action="add"
                             disabled={addDisabled}
-                            onClick={onAdd}
-                        >
+                            onClick={onAdd}>
                             {addLabel}
                         </Button>
                     </Box>

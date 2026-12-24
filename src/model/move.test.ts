@@ -14,8 +14,7 @@ const [a, c, e] = penn.bullets;
 const hoyt = createStation({ name: "Hoyt", point: { x: 0, y: 4 } }, [createBulletAppearance({ x: 0, y: 3 }, "G")]);
 const doc = createMapDocument([penn, hoyt]);
 
-const points = (d: ReturnType<typeof createMapDocument> | null, i = 0) =>
-    d?.stations[i].bullets.map((b) => b.point);
+const points = (d: ReturnType<typeof createMapDocument> | null, i = 0) => d?.stations[i].bullets.map((b) => b.point);
 
 describe("moveSubjectStation", () => {
     it("finds the station of each kind of subject", () => {

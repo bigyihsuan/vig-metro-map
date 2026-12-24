@@ -25,62 +25,62 @@ import { APP_NAME } from "./strings";
 
 /** Placeholder content until documents can be loaded or edited. */
 const SAMPLE_DOCUMENT: MapDocument = createMapDocument([
-        createStation(
-            {
-                name: "34 St\nPenn\nStation",
-                point: {
-                    x: -2,
-                    y: 0,
-                },
+    createStation(
+        {
+            name: "34 St\nPenn\nStation",
+            point: {
+                x: -2,
+                y: 0,
             },
-            [
-                createBulletAppearance({ x: 0, y: 0 }, "A", { color: Color.BLACK }),
-                createBulletAppearance({ x: 1, y: 0 }, "C", { color: Color.BLACK }),
-                createBulletAppearance({ x: 2, y: 0 }, "E", { color: Color.BLACK }),
-            ],
-        ),
-        createStation(
-            {
-                name: "4 Av-9 St",
-                point: {
-                    x: -3,
-                    y: 3,
-                },
+        },
+        [
+            createBulletAppearance({ x: 0, y: 0 }, "A", { color: Color.BLACK }),
+            createBulletAppearance({ x: 1, y: 0 }, "C", { color: Color.BLACK }),
+            createBulletAppearance({ x: 2, y: 0 }, "E", { color: Color.BLACK }),
+        ],
+    ),
+    createStation(
+        {
+            name: "4 Av-9 St",
+            point: {
+                x: -3,
+                y: 3,
             },
-            [
-                createBulletAppearance({ x: 0, y: 3 }, "G"),
-                createBulletAppearance({ x: 0, y: 4 }, "F"),
-                createBulletAppearance({ x: 1, y: 3 }, "R"),
-            ],
-        ),
-        createStation(
-            {
-                name: "Queens Plaza",
-                point: {
-                    x: 7,
-                    y: 3,
-                },
+        },
+        [
+            createBulletAppearance({ x: 0, y: 3 }, "G"),
+            createBulletAppearance({ x: 0, y: 4 }, "F"),
+            createBulletAppearance({ x: 1, y: 3 }, "R"),
+        ],
+    ),
+    createStation(
+        {
+            name: "Queens Plaza",
+            point: {
+                x: 7,
+                y: 3,
             },
-            [
-                createBulletAppearance({ x: 4, y: 0 }, "R"),
-                createBulletAppearance({ x: 5, y: 1 }, "F"),
-                createBulletAppearance({ x: 6, y: 2 }, "E"),
-            ],
-        ),
-        createStation(
-            {
-                name: "Some St",
-                point: {
-                    x: 0,
-                    y: 6,
-                },
+        },
+        [
+            createBulletAppearance({ x: 4, y: 0 }, "R"),
+            createBulletAppearance({ x: 5, y: 1 }, "F"),
+            createBulletAppearance({ x: 6, y: 2 }, "E"),
+        ],
+    ),
+    createStation(
+        {
+            name: "Some St",
+            point: {
+                x: 0,
+                y: 6,
             },
-            [
-                createBulletAppearance({ x: 4, y: 5 }, "1"),
-                createBulletAppearance({ x: 5, y: 6 }, "7"),
-                createBulletAppearance({ x: 3, y: 6 }, "Q"),
-            ],
-        ),
+        },
+        [
+            createBulletAppearance({ x: 4, y: 5 }, "1"),
+            createBulletAppearance({ x: 5, y: 6 }, "7"),
+            createBulletAppearance({ x: 3, y: 6 }, "Q"),
+        ],
+    ),
 ]);
 
 export default function App(): JSX.Element {
@@ -161,7 +161,9 @@ export default function App(): JSX.Element {
     return (
         <ThemeProvider theme={theme}>
             <div className="app-shell">
-                <Sidebar title={APP_NAME} panel={active.sidebarPanel}>
+                <Sidebar
+                    title={APP_NAME}
+                    panel={active.sidebarPanel}>
                     <SidebarSection label="Select">
                         <Stack spacing={1}>
                             <ToggleButton
@@ -170,8 +172,7 @@ export default function App(): JSX.Element {
                                 onChange={() => toggleTool(Tool.INSPECT)}
                                 size="small"
                                 fullWidth
-                                color="primary"
-                            >
+                                color="primary">
                                 Inspect
                             </ToggleButton>
                             <ToggleButton
@@ -180,8 +181,7 @@ export default function App(): JSX.Element {
                                 onChange={() => toggleTool(Tool.MOVE)}
                                 size="small"
                                 fullWidth
-                                color="primary"
-                            >
+                                color="primary">
                                 Move
                             </ToggleButton>
                         </Stack>
@@ -193,8 +193,7 @@ export default function App(): JSX.Element {
                             onChange={() => toggleTool(Tool.ADD_STATION)}
                             size="small"
                             fullWidth
-                            color="primary"
-                        >
+                            color="primary">
                             Add Station
                         </ToggleButton>
                     </SidebarSection>
@@ -204,12 +203,15 @@ export default function App(): JSX.Element {
                         onCellHover={setHoverCell}
                         onCellClick={active.onCellClick}
                         onRightClick={() => setActiveTool(Tool.INSPECT)}
-                        cursor={active.cursor}
-                    >
+                        cursor={active.cursor}>
                         {mapDocument.stations
                             .filter((station) => station.id !== active.hiddenStation)
                             .map((station) => (
-                                <StationView key={station.id} station={station} inspectable />
+                                <StationView
+                                    key={station.id}
+                                    station={station}
+                                    inspectable
+                                />
                             ))}
                         {Object.entries(tools).map(([tool, controller]) => (
                             <Fragment key={tool}>{controller.gridLayer}</Fragment>

@@ -27,7 +27,12 @@ function useHighlightStroke() {
 export function BulletHighlight({ point }: { point: Point }): JSX.Element {
     const stroke = useHighlightStroke();
     return (
-        <circle cx={point.x * CELL_PX} cy={point.y * CELL_PX} r={U_PX / 2 + GAP_PX + STROKE_PX / 2} {...stroke} />
+        <circle
+            cx={point.x * CELL_PX}
+            cy={point.y * CELL_PX}
+            r={U_PX / 2 + GAP_PX + STROKE_PX / 2}
+            {...stroke}
+        />
     );
 }
 
@@ -56,7 +61,9 @@ export function LabelHighlight({ label }: { label: StationLabel }): JSX.Element 
     const inset = GAP_PX + STROKE_PX / 2;
     return (
         <>
-            <g ref={measureRef} visibility="hidden">
+            <g
+                ref={measureRef}
+                visibility="hidden">
                 <StationLabelView label={label} />
             </g>
             {box && (

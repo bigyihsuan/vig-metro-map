@@ -53,7 +53,10 @@ export default function useAddStationTool(
                 {ghost && (
                     <>
                         <LabelAnchor point={ghost.point} />
-                        <StationLabelView label={ghost} ghost />
+                        <StationLabelView
+                            label={ghost}
+                            ghost
+                        />
                     </>
                 )}
             </>

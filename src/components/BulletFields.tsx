@@ -56,10 +56,16 @@ export default function BulletFields<B extends BulletAppearance>({
             />
 
             <Box>
-                <Typography variant="caption" color="text.secondary" component="div">
+                <Typography
+                    variant="caption"
+                    color="text.secondary"
+                    component="div">
                     Color
                 </Typography>
-                <Box role="radiogroup" aria-label="Color" sx={{ display: "flex", flexWrap: "wrap", gap: 0.75, mt: 0.5 }}>
+                <Box
+                    role="radiogroup"
+                    aria-label="Color"
+                    sx={{ display: "flex", flexWrap: "wrap", gap: 0.75, mt: 0.5 }}>
                     {PALETTE.map(({ name, value }) => {
                         const selected = bullet.color.toLowerCase() === value;
                         return (
@@ -91,7 +97,10 @@ export default function BulletFields<B extends BulletAppearance>({
             </Box>
 
             <Box>
-                <Typography variant="caption" color="text.secondary" component="div">
+                <Typography
+                    variant="caption"
+                    color="text.secondary"
+                    component="div">
                     Shape
                 </Typography>
                 <ToggleButtonGroup
@@ -102,11 +111,16 @@ export default function BulletFields<B extends BulletAppearance>({
                     onChange={(_, shape: BulletShape | null) => {
                         if (shape) onChange({ ...bullet, shape });
                     }}
-                    sx={{ mt: 0.5 }}
-                >
+                    sx={{ mt: 0.5 }}>
                     {SHAPES.map(({ shape, label }) => (
-                        <ToggleButton key={shape} value={shape} sx={{ gap: 1 }}>
-                            <BulletIcon bullet={{ ...bullet, shape }} size={SHAPE_PREVIEW_PX} />
+                        <ToggleButton
+                            key={shape}
+                            value={shape}
+                            sx={{ gap: 1 }}>
+                            <BulletIcon
+                                bullet={{ ...bullet, shape }}
+                                size={SHAPE_PREVIEW_PX}
+                            />
                             {label}
                         </ToggleButton>
                     ))}

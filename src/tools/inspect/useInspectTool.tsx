@@ -64,7 +64,12 @@ export default function useInspectTool(
     return {
         onCellClick,
         pickElements: true,
-        gridLayer: selected && <SelectionHighlight document={document} selected={selected} />,
+        gridLayer: selected && (
+            <SelectionHighlight
+                document={document}
+                selected={selected}
+            />
+        ),
         sidebarPanel: selected && {
             title: selected.kind === "stationLabel" ? "Station" : "Bullet",
             onClose: close,

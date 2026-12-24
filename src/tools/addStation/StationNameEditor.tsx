@@ -36,8 +36,7 @@ export default function StationNameEditor({
             anchorReference="anchorPosition"
             anchorPosition={anchor ? { left: anchor.x, top: anchor.y } : undefined}
             anchorOrigin={{ vertical: "top", horizontal: "left" }}
-            transformOrigin={{ vertical: "top", horizontal: "left" }}
-        >
+            transformOrigin={{ vertical: "top", horizontal: "left" }}>
             {name !== null && (
                 <Stack
                     spacing={2}
@@ -50,8 +49,7 @@ export default function StationNameEditor({
                         if ((e.target as HTMLElement).closest("[data-action]")) return;
                         e.preventDefault();
                         if (valid) onNext();
-                    }}
-                >
+                    }}>
                     <TextField
                         label="Station name"
                         size="small"
@@ -62,7 +60,10 @@ export default function StationNameEditor({
                         onChange={(e) => onChange(e.target.value)}
                     />
                     <Box sx={{ display: "flex", justifyContent: "flex-end", gap: 1 }}>
-                        <Button size="small" data-action="cancel" onClick={onCancel}>
+                        <Button
+                            size="small"
+                            data-action="cancel"
+                            onClick={onCancel}>
                             Cancel
                         </Button>
                         <Button
@@ -70,8 +71,7 @@ export default function StationNameEditor({
                             variant="contained"
                             data-action="next"
                             disabled={!valid}
-                            onClick={onNext}
-                        >
+                            onClick={onNext}>
                             Next
                         </Button>
                     </Box>
