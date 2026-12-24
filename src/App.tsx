@@ -1,4 +1,3 @@
-import Stack from "@mui/material/Stack";
 import ToggleButton from "@mui/material/ToggleButton";
 import { useKeyModifier } from "@reactuses/core";
 import clsx from "clsx";
@@ -24,6 +23,7 @@ import { theme } from "./theme";
 import { APP_NAME } from "./constants/strings";
 import { STR_TOOL_EXIT, STR_TOOL_EXIT_POPUP } from "./constants/strings";
 import { SAMPLE_DOCUMENT } from "./sample";
+import { ToggleButtonGroup } from "@mui/material";
 
 export default function App(): JSX.Element {
     const [mapDocument, setMapDocument] = useState<MapDocument>(SAMPLE_DOCUMENT);
@@ -129,8 +129,10 @@ export default function App(): JSX.Element {
                 <Sidebar
                     title={APP_NAME}
                     panel={active.sidebarPanel}>
-                    <SidebarSection label="Select">
-                        <Stack spacing={1}>
+                    <SidebarSection label="Manipulators">
+                        <ToggleButtonGroup
+                            exclusive
+                            fullWidth>
                             <ToggleButton
                                 value={Tool.INSPECT}
                                 selected={activeTool === Tool.INSPECT}
@@ -158,7 +160,7 @@ export default function App(): JSX.Element {
                                 color="primary">
                                 Rotate
                             </ToggleButton>
-                        </Stack>
+                        </ToggleButtonGroup>
                     </SidebarSection>
                     <SidebarSection label="Stations">
                         <ToggleButton
