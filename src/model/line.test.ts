@@ -1,8 +1,18 @@
 import { describe, expect, it } from "vitest";
 import { createBulletAppearance } from "./bullet";
-import { createMapDocument } from "./document";
+import { createMapDocument, type MapDocument } from "./document";
 import { elementExists } from "./elementRef";
-import { addLine, bulletAt, canConnect, createLine, joinedLines, lineEnds, recolorLine, type Line } from "./line";
+import {
+    addLine,
+    bulletAt,
+    canConnect,
+    createLine,
+    joinedLines,
+    lineEnds,
+    recolorLine,
+    splitLines,
+    type Line,
+} from "./line";
 import { moveElement } from "./move";
 import { createStation } from "./station";
 
@@ -29,6 +39,91 @@ describe("addLine", () => {
         expect(canConnect(doc, a, a)).toBe(false);
         expect(canConnect(joined, a, a2)).toBe(false);
         expect(canConnect(joined, a2, a)).toBe(false);
+    });
+});
+
+/** A station with one bullet, on its anchor. */
+const stop = (x: number, y: number, symbol = "A") =>
+    createStation({ name: `${x},${y}`, point: { x, y: y + 1 } }, [createBulletAppearance({ x, y }, symbol)]);
+
+/** Each line's ends, as the names of their stations. */
+const routes = (d: MapDocument) =>
+    d.lines.map((l) =>
+        [l.from, l.to].map((id) => d.stations.find((s) => s.bullets.some((b) => b.id === id))!.label.name).join(" - "),
+    );
+
+describe("dividing lines", () => {
+    const [s0, s2, s4, s6] = [stop(0, 0), stop(2, 0), stop(4, 0), stop(6, 0)];
+    const [b0, b2, b4, b6] = [s0, s2, s4, s6].map((s) => s.bullets[0]);
+
+    it("divides a new line at each bullet of its symbol, in order", () => {
+        const map = createMapDocument([s4, s6, stop(3, 0, "C"), stop(5, 1), stop(8, 0), s0, s2]);
+        const line = { ...createLine(b6, b0), color: "#ffffff" };
+        const out = addLine(map, line);
+        expect(routes(out)).toEqual(["6,0 - 4,0", "4,0 - 2,0", "2,0 - 0,0"]);
+        expect(out.lines.every((l) => l.color === "#ffffff")).toBe(true);
+        expect(out.lines[0].id).toBe(line.id);
+        expect(new Set(out.lines.map((l) => l.id)).size).toBe(3);
+    });
+
+    it("divides along a diagonal trunk, off the grid", () => {
+        const trunk = [0, 3, 6].map((k) =>
+            createStation({ name: `${k}`, point: { x: k, y: k } }, [
+                createBulletAppearance({ x: k, y: k }, "4"),
+                createBulletAppearance({ x: k + 2, y: k - 2 }, "6"),
+            ]),
+        );
+        const out = addLine(createMapDocument(trunk), createLine(trunk[0].bullets[1], trunk[2].bullets[1]));
+        expect(routes(out)).toEqual(["0 - 3", "3 - 6"]);
+    });
+
+    it("refuses a line that others already cover, and fills in one they partly cover", () => {
+        const map = createMapDocument([s0, s2, s4, s6]);
+        const first = addLine(map, createLine(b2, b4));
+        const all = addLine(first, createLine(b0, b6));
+        expect(routes(all)).toEqual(["2,0 - 4,0", "0,0 - 2,0", "4,0 - 6,0"]);
+        expect(all.lines[0]).toBe(first.lines[0]);
+        expect(canConnect(all, b0, b6)).toBe(false);
+        expect(canConnect(all, b4, b0)).toBe(false);
+    });
+
+    it("lets a line join bullets that each have other lines", () => {
+        const top = stop(0, 5);
+        const far = stop(6, 5);
+        let map = createMapDocument([s0, s6, top, far]);
+        map = addLine(map, createLine(b0, top.bullets[0]));
+        map = addLine(map, createLine(b6, far.bullets[0]));
+        expect(canConnect(map, b0, b6)).toBe(true);
+    });
+
+    it("divides a line at a bullet added to it", () => {
+        const before = addLine(createMapDocument([s0, s4]), createLine(b0, b4));
+        const added = { ...before, stations: [...before.stations, s2] };
+        expect(routes(splitLines(added, new Set([s2.id])))).toEqual(["0,0 - 2,0", "2,0 - 4,0"]);
+        const other = stop(2, 0, "C");
+        const withOther = { ...before, stations: [...before.stations, other] };
+        expect(splitLines(withOther, new Set([other.id]))).toBe(withOther);
+    });
+
+    it("divides a line at a bullet moved onto it, and a line moved onto a bullet", () => {
+        const off = stop(2, 3);
+        const bulletOnto = addLine(createMapDocument([s0, s4, off]), createLine(b0, b4));
+        const moved = moveElement(bulletOnto, { kind: "bullet", id: off.bullets[0].id }, { x: 0, y: -3 })!;
+        expect(routes(moved)).toEqual(["0,0 - 2,3", "2,3 - 4,0"]);
+
+        const end = stop(4, 4);
+        const lineOnto = addLine(createMapDocument([s0, s2, end]), createLine(b0, end.bullets[0]));
+        const swung = moveElement(lineOnto, { kind: "stations", stations: [end.id] }, { x: 0, y: -4 })!;
+        expect(routes(swung)).toEqual(["0,0 - 2,0", "2,0 - 4,4"]);
+    });
+
+    it("leaves out parts that would lie on another line", () => {
+        const off = stop(2, 3);
+        const [o] = off.bullets;
+        let map = createMapDocument([s0, s4, off]);
+        for (const line of [createLine(b0, b4), createLine(b0, o), createLine(o, b4)]) map = addLine(map, line);
+        const moved = moveElement(map, { kind: "bullet", id: o.id }, { x: 0, y: -3 })!;
+        expect(moved.lines).toEqual(map.lines.slice(1));
     });
 });
 

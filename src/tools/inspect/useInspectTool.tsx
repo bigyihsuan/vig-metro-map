@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { elementRefAt } from "../../model/elementRef";
+import { splitLines } from "../../model/line";
 import type { Point } from "../../model/point";
 import {
     encodeSelection,
@@ -74,6 +75,18 @@ export default function useInspectTool(
         window.addEventListener("keydown", onKeyDown);
         return () => window.removeEventListener("keydown", onKeyDown);
     }, [active, selected]);
+
+    // A bullet's symbol may have been changed to that of a line it is on. The
+    // line is divided there only once the bullet is no longer inspected, since
+    // a half-typed symbol could match the wrong line.
+    const inspectedBullet = active && selected?.kind === "bullet" ? selected.id : null;
+    useEffect(() => {
+        if (!inspectedBullet) return;
+        return () =>
+            updateDocument((doc) =>
+                splitLines(doc, new Set(selectionStations(doc, { kind: "bullet", id: inspectedBullet }))),
+            );
+    }, [inspectedBullet, updateDocument]);
 
     const onCellClick = (_point: Point, _client: { x: number; y: number }, target: Element) => {
         if (!active) return;

@@ -12,7 +12,7 @@ import LineEditor from "./LineEditor";
  * Add Line tool: clicking a bullet starts a line there, drawn translucent out
  * to the pointer, and clicking a second bullet with the same symbol draws the
  * line there and opens the editor for its color. The line joins the document on
- * Add; either way the tool then starts over for the next line. Over a bullet the
+ * Add, divided at bullets of the same symbol on its way; either way the tool then starts over for the next line. Over a bullet the
  * line may not go to, the cursor shows that it cannot. Leaving the tool
  * discards the line in progress.
  */

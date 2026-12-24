@@ -9,6 +9,7 @@ import { STR_STATION_BULLET } from "../../constants/strings";
 import { createBullet, createBulletAppearance, type Bullet } from "../../model/bullet";
 import { isOccupied } from "../../model/document";
 import { addBullet } from "../../model/elementRef";
+import { splitLines } from "../../model/line";
 import { cellAt, type Point, type Position } from "../../model/point";
 import {
     canAddStationBullet,
@@ -102,11 +103,13 @@ export default function useAddBulletTool(
         const bullet = pendingBullet;
         const label = station?.label;
         if (bullet && label) {
-            updateDocument((doc) =>
-                doc.stations.some((s) => s.id === bullet.station)
+            updateDocument((doc) => {
+                const added = doc.stations.some((s) => s.id === bullet.station)
                     ? addBullet(doc, bullet)
-                    : { ...doc, stations: [...doc.stations, createStation(label, [bullet], bullet.station)] },
-            );
+                    : { ...doc, stations: [...doc.stations, createStation(label, [bullet], bullet.station)] };
+                // A line the bullet was placed on now stops at it.
+                return splitLines(added, new Set([bullet.station]));
+            });
         }
         closeEditor();
     };

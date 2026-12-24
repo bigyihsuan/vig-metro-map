@@ -32,23 +32,105 @@ export function createLine(from: Bullet, to: Bullet): Line {
 
 /**
  * Whether a new line may join two bullets: they are different bullets with the
- * same symbol, and no line joins them already, in either direction.
+ * same symbol, and lines do not already join them all the way along the
+ * straight path between them.
  */
 export function canConnect(doc: MapDocument, a: Bullet, b: Bullet): boolean {
-    if (a.id === b.id || a.symbol !== b.symbol) return false;
-    return !bulletLines(doc, a.id).some((line) => line.from === b.id || line.to === b.id);
+    return addLine(doc, createLine(a, b)) !== doc;
 }
 
-/** The document with a new line added. Unchanged if its bullets are missing or may not be joined. */
+/**
+ * The document with a new line added, divided at each bullet of the same symbol
+ * on its way (see `splitLines`). Parts of the way that lines already cover keep
+ * the lines they have. Unchanged if they cover all of it, or if the line's
+ * bullets are missing, the same, or of different symbols.
+ */
 export function addLine(doc: MapDocument, line: Line): MapDocument {
-    const from = getBullet(doc, { kind: "bullet", id: line.from });
-    const to = getBullet(doc, { kind: "bullet", id: line.to });
-    return from && to && canConnect(doc, from, to) ? { ...doc, lines: [...doc.lines, line] } : doc;
+    if (line.from === line.to) return doc;
+    const placed = placedBullets(doc);
+    const path = linePath(placed, line);
+    if (!path) return doc;
+    // Divide the lines already there first, so any that this one would overlap show up as its parts.
+    const stations = new Set(placed.filter((p) => path.includes(p.bullet.id)).map((p) => p.bullet.station));
+    const divided = splitLines(doc, stations);
+    const parts = missingParts(line, path, divided.lines);
+    return parts.length > 0 ? { ...divided, lines: [...divided.lines, ...parts] } : doc;
 }
 
-/** The lines that start or end at the bullet with this ID. */
-export function bulletLines(doc: MapDocument, bullet: string): Line[] {
-    return doc.lines.filter((line) => line.from === bullet || line.to === bullet);
+/**
+ * The document with lines divided at the bullets on them: a line that passes
+ * exactly through the center of a bullet with its symbol becomes a line to that
+ * bullet and one from it. A part that would lie on another line between
+ * the same two bullets is left out.
+ *
+ * Only looks at what the stations with these IDs could have changed by being
+ * placed: lines that end at their bullets, and lines their bullets are on.
+ */
+export function splitLines(doc: MapDocument, stations: ReadonlySet<string>): MapDocument {
+    const placed = placedBullets(doc);
+    const touched = new Set(placed.filter((p) => stations.has(p.bullet.station)).map((p) => p.bullet.id));
+    let lines = doc.lines;
+    for (const line of doc.lines) {
+        const path = linePath(placed, line);
+        if (!path || path.length === 2 || !path.some((id) => touched.has(id))) continue;
+        const i = lines.indexOf(line);
+        const others = lines.toSpliced(i, 1);
+        lines = others.toSpliced(i, 0, ...missingParts(line, path, others));
+    }
+    return lines === doc.lines ? doc : { ...doc, lines };
+}
+
+type PlacedBullet = { bullet: Bullet; position: Position };
+
+function placedBullets(doc: MapDocument): PlacedBullet[] {
+    return doc.stations.flatMap((station) => {
+        const positions = bulletPositions(station);
+        return station.bullets.map((bullet, i) => ({ bullet, position: positions[i] }));
+    });
+}
+
+/** How far off a line, in cells, a bullet's center may be and still be on it. Only forgives rounding. */
+const ON_LINE = 1e-6;
+
+/**
+ * The IDs of the bullets a line goes through, in order: its ends, and those of
+ * the same symbol between them. Null if an end is missing or the ends' symbols differ.
+ */
+function linePath(placed: readonly PlacedBullet[], line: Line): string[] | null {
+    const from = placed.find((p) => p.bullet.id === line.from);
+    const to = placed.find((p) => p.bullet.id === line.to);
+    if (!from || !to || from.bullet.symbol !== to.bullet.symbol) return null;
+
+    const dx = to.position.x - from.position.x;
+    const dy = to.position.y - from.position.y;
+    const length = Math.hypot(dx, dy);
+    const between = placed
+        .filter(({ bullet }) => bullet.symbol === from.bullet.symbol && bullet !== from.bullet && bullet !== to.bullet)
+        .map(({ bullet, position }) => {
+            const x = position.x - from.position.x;
+            const y = position.y - from.position.y;
+            return { id: bullet.id, along: (x * dx + y * dy) / length, off: Math.abs(x * dy - y * dx) / length };
+        })
+        .filter(({ along, off }) => off < ON_LINE && along > 0 && along < length)
+        .sort((a, b) => a.along - b.along);
+    return [line.from, ...between.map((b) => b.id), line.to];
+}
+
+/**
+ * The parts of a line between each two consecutive bullets of its path, less
+ * those that `existing` lines already join. The first keeps the line's ID.
+ */
+function missingParts(line: Line, path: readonly string[], existing: readonly Line[]): Line[] {
+    return path
+        .slice(1)
+        .map((to, i) => ({ ...line, from: path[i], to }))
+        .filter(({ from, to }) => !existing.some((l) => joins(l, from, to)))
+        .map((part, i) => (i === 0 ? part : { ...part, id: uuidv4() }));
+}
+
+/** Whether a line joins two bullets, in either direction. */
+function joins(line: Line, a: string, b: string): boolean {
+    return (line.from === a && line.to === b) || (line.from === b && line.to === a);
 }
 
 /** The document with a line's color replaced. Unchanged if there is no such line. */

@@ -1,4 +1,4 @@
-import type { Line } from "./line";
+import { splitLines, type Line } from "./line";
 import { distance, type Position } from "./point";
 import { bulletPositions, type Station } from "./station";
 
@@ -44,9 +44,11 @@ export function isOccupied(doc: MapDocument, p: Position, except?: string): bool
 
 /**
  * The document with the station of the same ID replaced by `station`, or null
- * if one of its bullets would overlap a bullet of another station.
+ * if one of its bullets would overlap a bullet of another station. Lines are
+ * divided at the bullets that end up on them.
  */
 export function placeStation(doc: MapDocument, station: Station): MapDocument | null {
     if (bulletPositions(station).some((p) => isOccupied(doc, p, station.id))) return null;
-    return { ...doc, stations: doc.stations.map((s) => (s.id === station.id ? station : s)) };
+    const stations = doc.stations.map((s) => (s.id === station.id ? station : s));
+    return splitLines({ ...doc, stations }, new Set([station.id]));
 }

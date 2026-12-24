@@ -190,6 +190,18 @@ Lines may only connect to bullets of the same symbol.
 So if a line starts on an "A" bullet, it will only connect to other A bullets.
 Two bullets are joined by at most one line.
 
+A line stops at every bullet of its symbol that it passes exactly through the center of:
+
+- A line drawn through such bullets is divided into one line between each two consecutive bullets.
+  Parts of the way that already have a line keep it.
+- When a bullet is placed on a line, by adding, moving or rotating, the line is divided at the bullet,
+  and both parts keep its color.
+- When a bullet on a line is given the line's symbol in its inspector, the line is divided at the bullet
+  once the bullet is no longer inspected, so that half-typed symbols do not divide lines.
+
+A line cannot be drawn where lines already join its two bullets all the way along,
+so lines of the same symbol never exactly overlap.
+
 ### Straight line
 
 The simplest line is a straight line, connecting point-to-point between two bullets.

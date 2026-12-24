@@ -1,5 +1,6 @@
 import { bulletsOverlap, placeStation, type MapDocument } from "./document";
 import type { ElementRef } from "./elementRef";
+import { splitLines } from "./line";
 import { cellAt, type Point, type Position } from "./point";
 import { bulletPositions, isValidStation, nearestSlot, slotPosition, type Station } from "./station";
 
@@ -94,6 +95,7 @@ export function moveElement(doc: MapDocument, subject: MoveSubject, offset: Poin
  * The document with each station whose ID is in `ids` replaced by
  * `transform(station)`, or null if a bullet of a transformed station overlaps
  * a bullet of a station outside the group, or another of the group's bullets.
+ * Lines are divided at the bullets that end up on them.
  */
 export function transformStations(
     doc: MapDocument,
@@ -109,7 +111,7 @@ export function transformStations(
             blocked.push(p);
         }
     }
-    return { ...doc, stations };
+    return splitLines({ ...doc, stations }, ids);
 }
 
 /** A station with one of its bullets moved, or null if that breaks its shape. */
