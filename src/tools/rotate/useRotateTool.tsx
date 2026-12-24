@@ -1,5 +1,11 @@
 import { useState } from "react";
 import StationView from "../../components/Station";
+import {
+    STR_ROTATE_DURING,
+    STR_ROTATE_PIVOT,
+    STR_ROTATE_START,
+    STR_ROTATE_START_SHIFT,
+} from "../../constants/strings";
 import { elementRefAt } from "../../model/elementRef";
 import type { Point } from "../../model/point";
 import { rotateStations, stepsToward } from "../../model/rotate";
@@ -79,6 +85,8 @@ export default function useRotateTool(
             // Until there is a group, clicks pick stations; then they set the pivot.
             pickElements: stations.length === 0 || modifiers.shift,
             cursor: stations.length > 0 && !modifiers.shift ? "crosshair" : undefined,
+            // Shift-clicking changes the group both before and after there is one.
+            hint: [stations.length === 0 ? STR_ROTATE_START : STR_ROTATE_PIVOT, STR_ROTATE_START_SHIFT],
             gridLayer: stations.map((s) => (
                 <StationHighlight
                     key={s.id}
@@ -92,6 +100,7 @@ export default function useRotateTool(
     const shown = stations.map((s) => rotated?.stations.find((r) => r.id === s.id) ?? s);
     return {
         onCellClick,
+        hint: [STR_ROTATE_DURING],
         cursor: hoverCell ? (rotated ? "grabbing" : "not-allowed") : undefined,
         hiddenStations: stations.map((s) => s.id),
         gridLayer: (
