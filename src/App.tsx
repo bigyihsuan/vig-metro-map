@@ -6,13 +6,10 @@ import { Fragment, useEffect, useState } from "react";
 import { v4 as uuidv4 } from "uuid";
 import type { JSX } from "react/jsx-runtime";
 import "./App.css";
-import { Color } from "./colors";
 import InfiniteGrid from "./components/InfiniteGrid";
 import Sidebar, { SidebarSection } from "./components/Sidebar";
 import StationView from "./components/Station";
-import { createBulletAppearance } from "./model/bullet";
-import { createStation } from "./model/station";
-import { createMapDocument, type MapDocument } from "./model/document";
+import { type MapDocument } from "./model/document";
 import type { Point } from "./model/point";
 import { stationsSelection } from "./model/selection";
 import useAddBulletTool, { type AddBulletTarget } from "./tools/addBullet/useAddBulletTool";
@@ -24,66 +21,7 @@ import { Tool, type ToolContext, type ToolController } from "./tools/tool";
 import { ThemeProvider } from "@mui/material/styles";
 import { theme } from "./theme";
 import { APP_NAME } from "./strings";
-
-/** Placeholder content until documents can be loaded or edited. */
-const SAMPLE_DOCUMENT: MapDocument = createMapDocument([
-    createStation(
-        {
-            name: "34 St\nPenn\nStation",
-            point: {
-                x: -2,
-                y: 0,
-            },
-        },
-        [
-            createBulletAppearance({ x: 0, y: 0 }, "A", { color: Color.BLACK }),
-            createBulletAppearance({ x: 1, y: 0 }, "C", { color: Color.BLACK }),
-            createBulletAppearance({ x: 2, y: 0 }, "E", { color: Color.BLACK }),
-        ],
-    ),
-    createStation(
-        {
-            name: "4 Av-9 St",
-            point: {
-                x: -3,
-                y: 3,
-            },
-        },
-        [
-            createBulletAppearance({ x: 0, y: 3 }, "G"),
-            createBulletAppearance({ x: 0, y: 4 }, "F"),
-            createBulletAppearance({ x: 1, y: 3 }, "R"),
-        ],
-    ),
-    createStation(
-        {
-            name: "Queens Plaza",
-            point: {
-                x: 7,
-                y: 3,
-            },
-        },
-        [
-            createBulletAppearance({ x: 4, y: 0 }, "R"),
-            createBulletAppearance({ x: 5, y: 1 }, "F"),
-            createBulletAppearance({ x: 6, y: 2 }, "E"),
-        ],
-    ),
-    createStation(
-        {
-            name: "Some St",
-            point: {
-                x: 0,
-                y: 6,
-            },
-        },
-        [
-            createBulletAppearance({ x: 4, y: 5 }, "1"),
-            createBulletAppearance({ x: 5, y: 6 }, "7"),
-            createBulletAppearance({ x: 3, y: 6 }, "Q"),
-        ],
-    ),
-]);
+import { SAMPLE_DOCUMENT } from "./sample";
 
 export default function App(): JSX.Element {
     const [mapDocument, setMapDocument] = useState<MapDocument>(SAMPLE_DOCUMENT);
