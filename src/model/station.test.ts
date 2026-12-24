@@ -1,12 +1,15 @@
 import { describe, expect, it } from "vitest";
 import { createBullet, createBulletAppearance } from "./bullet";
-import { createMapDocument, isCellOccupied } from "./document";
+import { createMapDocument, isOccupied } from "./document";
 import {
+    bulletPositions,
     canAddStationBullet,
     createStation,
+    isValidStation,
     isValidStationLayout,
+    nearestSlot,
+    slotPosition,
     isValidStationName,
-    stationRoot,
     stationTransferBars,
 } from "./station";
 
@@ -19,6 +22,7 @@ describe("createStation", () => {
         expect(station).toEqual({
             id: station.id,
             label,
+            anchor: { x: 0, y: 0 },
             bullets: [{ ...bullet, id: station.bullets[0].id, station: station.id }],
         });
     });
@@ -61,18 +65,18 @@ describe("isValidStationName", () => {
     });
 });
 
-describe("isCellOccupied", () => {
+describe("isOccupied", () => {
     const doc = createMapDocument([
         createStation({ name: "Fulton St", point: { x: 5, y: 5 } }, [createBulletAppearance({ x: 2, y: 3 }, "2")]),
     ]);
 
     it("sees station bullets", () => {
-        expect(isCellOccupied(doc, { x: 2, y: 3 })).toBe(true);
-        expect(isCellOccupied(doc, { x: 0, y: 0 })).toBe(false);
+        expect(isOccupied(doc, { x: 2, y: 3 })).toBe(true);
+        expect(isOccupied(doc, { x: 0, y: 0 })).toBe(false);
     });
 
     it("does not count a station label as occupying its cell", () => {
-        expect(isCellOccupied(doc, { x: 5, y: 5 })).toBe(false);
+        expect(isOccupied(doc, { x: 5, y: 5 })).toBe(false);
     });
 });
 
@@ -106,13 +110,12 @@ describe("stationTransferBars", () => {
         ]);
     });
 
-    it("joins a diagonal line end to end", () => {
-        expect(segments(stationTransferBars(station([4, 0], [5, 1], [6, 2])))).toEqual([
-            [
-                [4, 0],
-                [6, 2],
-            ],
-        ]);
+    it("joins a diagonal line end to end, where its bullets are drawn", () => {
+        const [bar, ...rest] = stationTransferBars(station([4, 0], [5, 1], [6, 2]));
+        expect(rest).toEqual([]);
+        expect(bar.from).toEqual({ x: 4, y: 0 });
+        expect(bar.to.x).toBeCloseTo(4 + Math.SQRT2);
+        expect(bar.to.y).toBeCloseTo(Math.SQRT2);
     });
 
     it("joins an L along both arms from its corner", () => {
@@ -183,12 +186,9 @@ describe("stationTransferBars", () => {
 
     it("splits a diagonal line at its gaps", () => {
         const bars = stationTransferBars(station([0, 0], [1, 1], [3, 3]));
-        expect(segments(bars.filter((b) => b.thin))).toEqual([
-            [
-                [1, 1],
-                [3, 3],
-            ],
-        ]);
+        expect(bars.map((b) => b.thin)).toEqual([false, true]);
+        expect(bars[1].from.x).toBeCloseTo(Math.SQRT1_2);
+        expect(bars[1].to.x).toBeCloseTo(3 * Math.SQRT1_2);
     });
 });
 
@@ -226,7 +226,7 @@ describe("isValidStationLayout", () => {
 describe("canAddStationBullet", () => {
     const can = (points: [number, number][], [x, y]: [number, number]) =>
         canAddStationBullet(
-            points.map(([px, py]) => ({ x: px, y: py })),
+            { anchor: { x: 0, y: 0 }, bullets: points.map(([px, py]) => ({ point: { x: px, y: py } })) },
             { x, y },
         );
 
@@ -320,19 +320,82 @@ describe("canAddStationBullet", () => {
     });
 });
 
-describe("stationRoot", () => {
-    const station = (...points: { x: number; y: number }[]) =>
-        createStation(
-            { name: "S", point: { x: 0, y: 0 } },
-            points.map((p, i) => createBulletAppearance(p, String(i))),
+describe("isValidStation", () => {
+    const valid = ([ax, ay]: [number, number], ...points: [number, number][]) =>
+        isValidStation(
+            { x: ax, y: ay },
+            points.map(([x, y]) => ({ x, y })),
         );
 
-    it("is the top-left-most bullet of a line", () => {
-        expect(stationRoot(station({ x: 2, y: 0 }, { x: 0, y: 0 }, { x: 1, y: 0 })).point).toEqual({ x: 0, y: 0 });
-        expect(stationRoot(station({ x: 0, y: 2 }, { x: 1, y: 1 }, { x: 2, y: 0 })).point).toEqual({ x: 2, y: 0 });
+    it("accepts an anchor on a bullet, in a gap or past an end", () => {
+        expect(valid([0, 0], [0, 0])).toBe(true);
+        expect(valid([1, 0], [0, 0], [2, 0])).toBe(true);
+        expect(valid([-2, 0], [0, 0], [1, 0])).toBe(true);
+        expect(valid([0, 0], [2, -2])).toBe(true);
     });
 
-    it("is the corner of an L", () => {
-        expect(stationRoot(station({ x: 0, y: 1 }, { x: 1, y: 1 }, { x: 1, y: 0 })).point).toEqual({ x: 1, y: 1 });
+    it("rejects an anchor off the station's line or L", () => {
+        expect(valid([0, 0], [2, 1])).toBe(false);
+        expect(valid([0, 1], [0, 0], [1, 0])).toBe(false);
+        // The corner of an L that the two bullets alone would not make.
+        expect(valid([0, 0], [1, 0], [0, 1])).toBe(false);
+    });
+});
+
+describe("slotPosition", () => {
+    const layout = (anchor: { x: number; y: number }, ...points: [number, number][]) => ({
+        anchor,
+        bullets: points.map(([x, y]) => ({ point: { x, y } })),
+    });
+    const gaps = (station: ReturnType<typeof layout>) => {
+        const p = bulletPositions(station);
+        return p.slice(1).map((q, i) => Math.hypot(q.x - p[i].x, q.y - p[i].y));
+    };
+
+    it("is the slot's own cell in horizontal and vertical stations", () => {
+        expect(bulletPositions(layout({ x: 1, y: 5 }, [0, 5], [1, 5], [3, 5]))).toEqual([
+            { x: 0, y: 5 },
+            { x: 1, y: 5 },
+            { x: 3, y: 5 },
+        ]);
+    });
+
+    it("puts neighbors on a diagonal one cell apart, with the anchor on its cell", () => {
+        const station = layout({ x: 1, y: 1 }, [0, 0], [1, 1], [2, 2]);
+        for (const gap of gaps(station)) expect(gap).toBeCloseTo(1);
+        expect(bulletPositions(station)[1]).toEqual({ x: 1, y: 1 });
+    });
+
+    it("keeps both arms of a diagonal L the same length, even anchored at an arm's end", () => {
+        for (const gap of gaps(layout({ x: 0, y: 0 }, [0, 0], [1, 1], [2, 0]))) expect(gap).toBeCloseTo(1);
+    });
+
+    it("lines a local stop up with express stops anchored to the same track", () => {
+        const express = slotPosition(layout({ x: 0, y: 0 }, [0, 0], [1, -1], [2, -2]), { x: 2, y: -2 });
+        const local = slotPosition(layout({ x: 3, y: 3 }, [5, 1]), { x: 5, y: 1 });
+        expect(local.x - express.x).toBeCloseTo(3);
+        expect(local.y - express.y).toBeCloseTo(3);
+    });
+});
+
+describe("nearestSlot", () => {
+    const origin = { slot: { x: 0, y: 0 }, position: { x: 0, y: 0 } };
+    /** Slots of a station with one bullet, on its anchor at the origin. */
+    const near = (x: number, y: number) =>
+        nearestSlot(origin, { x, y }, (slot) => {
+            const station = { anchor: origin.slot, bullets: [{ point: origin.slot }] };
+            if ((slot.x === 0 && slot.y === 0) || !canAddStationBullet(station, slot)) return null;
+            return slotPosition({ ...station, bullets: [...station.bullets, { point: slot }] }, slot);
+        });
+
+    it("finds slots along rows and along compact diagonals", () => {
+        expect(near(2.1, 0.2)).toEqual({ x: 2, y: 0 });
+        expect(near(0.7, 0.7)).toEqual({ x: 1, y: 1 });
+        // The fourth slot of a diagonal is just short of the third cell.
+        expect(near(2.83, -2.83)).toEqual({ x: 4, y: -4 });
+    });
+
+    it("finds nothing away from any slot", () => {
+        expect(near(5, 2)).toBeNull();
     });
 });

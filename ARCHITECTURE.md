@@ -10,6 +10,7 @@ The padding unit is defined as `p = u/8 = 6px`.
 The editable map is a versioned, plain-data document.
 Its JSON representation contains metadata, stations and their bullets, line paths, transfers, and background tiles.
 Elements have stable IDs where they are referenced by other elements; map positions use integer grid coordinates.
+Where a bullet is off the grid, its position is worked out from its station's anchor, not stored.
 
 The document is the source of truth: React SVG is rendered from it,
 and the standalone SVG exporter uses the same document rather than serializing the current viewport.
@@ -20,7 +21,7 @@ PNG export rasterizes the generated SVG, while PDF output uses the browser print
 ## Infinite Grid
 
 The application lays on top of an infinte grid of cells.
-Elements are placed on the center of cells.
+Elements are placed on the center of cells, except for some bullets of diagonal stations (see [Anchor and slots](#anchor-and-slots)).
 Each cell is a square, with side length `u+p`.
 (The `p` term is to allow for `p/2` padding on each side of the center.)
 
@@ -81,7 +82,28 @@ Stations may only have the following shapes:
 - Line
 - L-shape
 
-The root position of the station is considered to be the location of the top-left-most bullet (for single and line), or the corner of the L (for L-shape stations).
+### Anchor and slots
+
+A station is fixed to the grid by its anchor, which is always on the center of a cell.
+The first bullet placed sets the anchor, and it can be moved afterwards with the Move Anchor tool.
+
+A station's bullets sit in slots, counted out from the anchor along the station's line or the arms of its L.
+Neighboring slots are always one cell apart, in every direction:
+
+- In a horizontal or vertical station, every slot is the center of a cell.
+- In a diagonal station, cells are `sqrt(2)` cells apart, so slots do not line up with them.
+  Only the anchor's slot is sure to be on the grid; the others are off it.
+
+Slots are stored as integer grid coordinates, as if they were cells.
+In a diagonal station, a slot's position is its offset from the anchor, scaled by `1/sqrt(2)`.
+
+The anchor is one of the station's slots, but need not hold a bullet: it may be in a gap or past an end.
+This keeps bullets in line along a diagonal trunk. If the 4, 5 and 6 run together and the express stops are anchored to the 4,
+then a local stop with only the 6 is also anchored to the 4's track, with its bullet two slots away.
+
+Since bullets can be off the grid, a bullet does not simply fill a cell.
+Two bullets overlap, which is not allowed, when their centers are less than one cell apart.
+An "empty" cell or slot below is one where a bullet would not overlap another.
 
 ### Station Label
 
@@ -158,13 +180,12 @@ and starts the Move tool carrying the whole group and the Rotate tool turning it
 The Add Bullet tool adds bullets to the canvas.
 It is only accessible from the station inspector menu, as bullets are not "free-floating" without a station,
 and it follows on from the Add Station tool for the new station.
-A new station's first bullet may go on any empty cell, and the station joins the document with it.
+A new station's first bullet may go on any empty cell, and the station joins the document with it, anchored to that cell.
 The bullets it places are added to that station.
-When active, a ghost bullet appears on the user's cursor, snapped to the center of the cell that it is hovering over.
-The ghost only appears on empty cells next to one of the station's bullets (including diagonally)
-where a bullet keeps the station a single, line or L shape;
-on any other cell the cursor shows that the bullet cannot be placed.
-When the user left clicks, a blank bullet is placed on the cell,
+When active, a ghost bullet appears on the user's cursor, snapped to the station's nearest slot, and the station's anchor is marked.
+The ghost only appears in empty slots where a bullet keeps the station a line or L shape that its anchor is on;
+anywhere else the cursor shows that the bullet cannot be placed.
+When the user left clicks, a blank bullet is placed in the slot,
 and the station's thick transfers are drawn with it.
 A pop-up appears allowing the user to enter the symbol, color, and shape of the bullet.
 (TEMP: This symbol field will be removed when lines are implemented.)
@@ -195,24 +216,41 @@ The Move tool moves bullets, station labels, and whole stations.
    - Clicking a station label picks up that label.
    - Shift-clicking a bullet or a label picks up the whole station: its bullets and its label.
    - The station inspector also has a Move Station button that picks up the whole station,
-     by its top-left-most bullet. Placing the station, or exiting the tool, then returns to the station's inspector.
+     by its anchor. Placing the station, or exiting the tool, then returns to the station's inspector.
      A group's inspector has a Move Group button that picks up every station of the group in the same way,
-     by the group's top-left-most bullet.
-   What is picked up keeps its offset from the cell it was grabbed by.
+     by the group's top-left-most anchor.
+   What is picked up keeps its offset from the cell it was grabbed by,
+   except for a bullet of a station with others, which snaps to the station's slot nearest the cursor.
    Every element being moved is outlined, as the inspected element is.
 3. While the ghost is out, the station's transfers are drawn as they would be with the ghost in place.
 4. The user clicks on the map to place it:
-   - A bullet may be placed on an empty cell where its station stays a single, line or L shape.
+   - A bullet may be placed in an empty slot where its station stays a line or L shape.
      Placed on another bullet of the same station, the two bullets swap positions.
+     The anchor stays where it is, unless the bullet was on it and the new shape has no place for it there;
+     then it goes with the bullet.
+   - A station's only bullet may be placed anywhere empty, and takes the anchor along.
    - A label may be placed on any cell. Labels do not block cells, so it may overlap other elements.
-   - A station, or a group of stations, may be placed where each of its bullets lands on an empty cell
-     or a cell the station or group already holds.
+   - A station, or a group of stations, may be placed where none of its bullets overlaps
+     a bullet outside the station or group.
    - Anywhere else, the cursor shows that it cannot be placed, and the ghost stays where the element was.
    Placing an element where it already is changes nothing.
 5. The element's position changes, and the tool stays active for the next move,
    unless it was started from an inspector.
 
 Pressing Escape or right-clicking while an element is picked up puts it back where it was and exits the tool.
+
+### Move Anchor
+
+The Move Anchor tool changes which slot a station is anchored by. It is started from the station's inspector,
+which also marks the anchor on the map with brackets around its cell.
+
+1. The user activates the tool. The marker follows the cursor along the station's slots, with or without a bullet in them.
+   A station with one bullet may be anchored in any horizontal, vertical or 45-degree direction from it.
+2. The user clicks to place the anchor, and the tool returns to the station's inspector.
+
+The bullets keep their places relative to each other.
+In a diagonal station the new anchor's slot may be off the grid, and the anchor must be on it,
+so the whole station shifts, by less than a cell, to put the slot on the nearest cell.
 
 ### Rotate
 
@@ -227,7 +265,7 @@ The Rotate tool turns a group of whole stations about a pivot cell, in steps of 
 3. The group's bullet farthest from the pivot is its hand. The group turns so that the hand points
    as near as it can to the cursor's direction from the pivot, in steps of 45 degrees.
    The turned group is drawn as a ghost preview, outlined, with the stations' transfers as they would be.
-4. The user clicks to put the group down. If a bullet would land on a bullet of a station outside the group,
+4. The user clicks to put the group down. If a bullet would overlap a bullet of a station outside the group,
    the cursor shows that it cannot be put down there.
 5. The group's stations change, and the tool returns to the Inspect tool with the group selected.
 
@@ -235,9 +273,9 @@ Pressing Escape or right-clicking leaves the tool without turning anything, also
 
 Each station turns as a whole, so it keeps its shape:
 
-- Its root bullet goes around the pivot on the square ring of cells at its distance from the pivot,
+- Its anchor goes around the pivot on the square ring of cells at its distance from the pivot,
   sliding as many cells along the ring per step as that distance.
-  A bullet on a horizontal, vertical or 45-degree line out from the pivot stays on such a line, at the same distance,
+  An anchor on a horizontal, vertical or 45-degree line out from the pivot stays on such a line, the same number of cells away,
   so a straight run of single-bullet stations stays a run of neighbors.
-- Its other bullets turn about its root bullet, each arm of the line or L by exactly 45 degrees a step.
-- Its label does not turn: it keeps its offset from the root bullet, moving as far as the root does.
+- Its bullets turn about its anchor by exactly 45 degrees a step, staying in the same slots.
+- Its label does not turn: it keeps its offset from the anchor, moving as far as the anchor does.

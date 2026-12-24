@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, type MouseEvent, type PointerEvent, type R
 import type { JSX } from "react/jsx-runtime";
 import { Color, GridLines } from "../constants/colors";
 import { CELL_PX } from "../constants/units";
-import type { Point } from "../model/point";
+import { cellAt, type Point, type Position } from "../model/point";
 
 /** Screen-space line widths (CSS px), independent of zoom. */
 const MINOR_LINE_PX = 1;
@@ -83,14 +83,15 @@ type InfiniteGridProps = {
      * cell (0,0)). Drawn above the grid with the same pan and zoom.
      */
     children?: ReactNode;
-    /** Called with the cell under the pointer as it moves, and null when it leaves. */
-    onCellHover?: (point: Point | null) => void;
+    /** Called with the pointer's position on the map as it moves, and null when it leaves. */
+    onHover?: (position: Position | null) => void;
     /**
      * Called when the canvas is left-clicked without panning, with the cell
-     * clicked, the pointer's position in the viewport, and the element that was
-     * pressed (a child SVG element that takes pointer events, else the canvas).
+     * clicked, the pointer's position in the viewport, the element that was
+     * pressed (a child SVG element that takes pointer events, else the canvas),
+     * and the pointer's position on the map.
      */
-    onCellClick?: (point: Point, client: { x: number; y: number }, target: Element) => void;
+    onCellClick?: (point: Point, client: { x: number; y: number }, target: Element, position: Position) => void;
     /** Called on right-click; the browser's context menu is suppressed when set. */
     onRightClick?: () => void;
     /** CSS cursor over the canvas. */
@@ -99,7 +100,7 @@ type InfiniteGridProps = {
 
 export default function InfiniteGrid({
     children,
-    onCellHover,
+    onHover,
     onCellClick,
     onRightClick,
     cursor,
@@ -120,15 +121,15 @@ export default function InfiniteGrid({
         target: Element;
     } | null>(null);
 
-    /** The grid cell under a viewport position. */
-    const cellAt = (clientX: number, clientY: number): Point | null => {
+    /** The position on the map, in cells, under a viewport position. */
+    const positionAt = (clientX: number, clientY: number): Position | null => {
         const el = containerRef.current;
         if (!el) return null;
         const rect = el.getBoundingClientRect();
         const worldX = (clientX - rect.left - rect.width / 2 - view.panX) / view.zoom;
         const worldY = (clientY - rect.top - rect.height / 2 - view.panY) / view.zoom;
         // Cell (x, y) is centered on world (x * CELL_PX, y * CELL_PX).
-        return { x: Math.round(worldX / CELL_PX), y: Math.round(worldY / CELL_PX) };
+        return { x: worldX / CELL_PX, y: worldY / CELL_PX };
     };
 
     // Track container size.
@@ -201,7 +202,7 @@ export default function InfiniteGrid({
     };
 
     const onPointerMove = (e: PointerEvent<HTMLDivElement>) => {
-        onCellHover?.(cellAt(e.clientX, e.clientY));
+        onHover?.(positionAt(e.clientX, e.clientY));
         const drag = dragRef.current;
         if (!drag || drag.pointerId !== e.pointerId) return;
         if (!drag.panning && Math.hypot(e.clientX - drag.startX, e.clientY - drag.startY) < CLICK_SLOP_PX) {
@@ -223,8 +224,10 @@ export default function InfiniteGrid({
             e.currentTarget.releasePointerCapture(e.pointerId);
         }
         if (e.type === "pointerup" && !drag.panning && onCellClick) {
-            const point = cellAt(e.clientX, e.clientY);
-            if (point) onCellClick(point, { x: e.clientX, y: e.clientY }, drag.target);
+            const position = positionAt(e.clientX, e.clientY);
+            if (position) {
+                onCellClick(cellAt(position), { x: e.clientX, y: e.clientY }, drag.target, position);
+            }
         }
     };
 
@@ -242,7 +245,7 @@ export default function InfiniteGrid({
             onPointerMove={onPointerMove}
             onPointerUp={endDrag}
             onPointerCancel={endDrag}
-            onPointerLeave={() => onCellHover?.(null)}
+            onPointerLeave={() => onHover?.(null)}
             onContextMenu={onContextMenu}
             style={{
                 position: "relative",

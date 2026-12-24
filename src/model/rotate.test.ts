@@ -3,7 +3,7 @@ import { createBulletAppearance } from "./bullet";
 import { createMapDocument } from "./document";
 import type { Point } from "./point";
 import { rotatePoint, rotateStations, stepsToward } from "./rotate";
-import { createStation, isValidStationLayout, stationTransferBars } from "./station";
+import { bulletPositions, createStation, isValidStationLayout, stationTransferBars } from "./station";
 
 const origin = { x: 0, y: 0 };
 
@@ -79,11 +79,16 @@ describe("rotateStations", () => {
     });
 
     it("turns a station about its own bullet on the pivot", () => {
-        const line = createStation({ name: "Line", point: { x: 0, y: -1 } }, [
-            createBulletAppearance({ x: -1, y: 0 }, "1"),
-            createBulletAppearance({ x: 0, y: 0 }, "2"),
-            createBulletAppearance({ x: 1, y: 0 }, "3"),
-        ]);
+        const line = createStation(
+            { name: "Line", point: { x: 0, y: -1 } },
+            [
+                createBulletAppearance({ x: -1, y: 0 }, "1"),
+                createBulletAppearance({ x: 0, y: 0 }, "2"),
+                createBulletAppearance({ x: 1, y: 0 }, "3"),
+            ],
+            undefined,
+            origin,
+        );
         const out = rotateStations(createMapDocument([line]), new Set([line.id]), origin, -1);
         expect(out?.stations[0].bullets.map((b) => b.point)).toEqual([
             { x: -1, y: 1 },
@@ -92,7 +97,7 @@ describe("rotateStations", () => {
         ]);
     });
 
-    it("keeps a station's shape about a far pivot, and its label beside its root", () => {
+    it("keeps a station's shape about a far pivot, and its label beside its anchor", () => {
         // An L with its corner at (0, 0), arms east and south, labelled at (-2, 0).
         const l = createStation({ name: "L", point: { x: -2, y: 0 } }, [
             createBulletAppearance({ x: 0, y: 0 }, "1"),
@@ -105,6 +110,30 @@ describe("rotateStations", () => {
         expect(stationTransferBars(turned).every((bar) => !bar.thin)).toBe(true);
         const corner = turned.bullets[0].point;
         expect(turned.label.point).toEqual({ x: corner.x - 2, y: corner.y });
+    });
+});
+
+describe("turning a station anchored away from its corner", () => {
+    // An L anchored at the end of one arm: corner at (2, 0), other arm down to (2, 1).
+    const l = createStation({ name: "L", point: { x: 0, y: -1 } }, [
+        createBulletAppearance({ x: 0, y: 0 }, "1"),
+        createBulletAppearance({ x: 2, y: 0 }, "2"),
+        createBulletAppearance({ x: 2, y: 1 }, "3"),
+    ]);
+    const ids = new Set([l.id]);
+    const lengths = (s: typeof l) => {
+        const [p, q, r] = bulletPositions(s);
+        return [Math.hypot(q.x - p.x, q.y - p.y), Math.hypot(r.x - q.x, r.y - q.y)];
+    };
+
+    it("keeps every distance at every step, and undoes exactly", () => {
+        for (let steps = 1; steps < 8; steps++) {
+            const out = rotateStations(createMapDocument([l]), ids, { x: 3, y: 2 }, steps)!;
+            const [long, short] = lengths(out.stations[0]);
+            expect(long).toBeCloseTo(2);
+            expect(short).toBeCloseTo(1);
+            expect(rotateStations(out, ids, { x: 3, y: 2 }, -steps)?.stations[0]).toEqual(l);
+        }
     });
 });
 

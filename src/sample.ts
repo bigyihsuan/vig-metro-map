@@ -95,4 +95,58 @@ export const SAMPLE_DOCUMENT: MapDocument = createMapDocument([
             // createBulletAppearance({ x: 1, y: 7 }, "E", { color: Color.BLACK }),
         ],
     ),
+    // A diagonal trunk. The local stop has only the 6, but is anchored to the 4's
+    // track like its neighbors, so its 6 is in line with theirs.
+    createStation(
+        {
+            name: "125 St",
+            point: {
+                x: 11,
+                y: -4,
+            },
+            align: {
+                horizontal: "right",
+                vertical: "top",
+            },
+        },
+        [
+            createBulletAppearance({ x: 12, y: -4 }, "4", { color: Color.GREEN }),
+            createBulletAppearance({ x: 13, y: -5 }, "5", { color: Color.GREEN }),
+            createBulletAppearance({ x: 14, y: -6 }, "6", { color: Color.GREEN }),
+        ],
+    ),
+    createStation(
+        {
+            name: "116 St",
+            point: {
+                x: 14,
+                y: -1,
+            },
+            align: {
+                horizontal: "right",
+                vertical: "top",
+            },
+        },
+        [createBulletAppearance({ x: 17, y: -3 }, "6", { color: Color.GREEN })],
+        undefined,
+        { x: 15, y: -1 },
+    ),
+    createStation(
+        {
+            name: "86 St",
+            point: {
+                x: 17,
+                y: 2,
+            },
+            align: {
+                horizontal: "right",
+                vertical: "top",
+            },
+        },
+        [
+            createBulletAppearance({ x: 18, y: 2 }, "4", { color: Color.GREEN }),
+            createBulletAppearance({ x: 19, y: 1 }, "5", { color: Color.GREEN }),
+            createBulletAppearance({ x: 20, y: 0 }, "6", { color: Color.GREEN }),
+        ],
+    ),
 ]);

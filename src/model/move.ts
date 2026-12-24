@@ -1,7 +1,7 @@
-import type { MapDocument } from "./document";
+import { bulletsOverlap, placeStation, type MapDocument } from "./document";
 import type { ElementRef } from "./elementRef";
-import type { Point } from "./point";
-import { isValidStationLayout, type Station } from "./station";
+import { cellAt, type Point, type Position } from "./point";
+import { bulletPositions, isValidStation, nearestSlot, slotPosition, type Station } from "./station";
 
 /**
  * What the Move tool carries: one bullet, one station's label, or a group of
@@ -24,13 +24,43 @@ export function moveSubjectStations(doc: MapDocument, subject: MoveSubject): Sta
 }
 
 /**
- * The document with `subject` moved by `offset` cells, or null if it may not go there.
+ * The document with `subject`, grabbed at the cell `grab`, put down with the
+ * pointer at `target`, or null if it may not go there. A station's only bullet,
+ * a label and whole stations move by whole cells, as far as the pointer has.
+ * Any other bullet goes to its station's slot nearest the pointer. What may go
+ * where is up to `moveElement`.
+ */
+export function moveElementTo(
+    doc: MapDocument,
+    subject: MoveSubject,
+    grab: Point,
+    target: Position,
+): MapDocument | null {
+    const offset = sub(cellAt(target), grab);
+    if (subject.kind !== "bullet") return moveElement(doc, subject, offset);
+    const [station] = moveSubjectStations(doc, subject);
+    const bullet = station?.bullets.find((b) => b.id === subject.id);
+    if (!bullet) return null;
+    if (station.bullets.length === 1) return moveElement(doc, subject, offset);
+
+    const slot = nearestSlot({ slot: station.anchor, position: station.anchor }, target, (p) => {
+        const moved = moveElement(doc, subject, sub(p, bullet.point))?.stations.find((s) => s.id === station.id);
+        return moved ? slotPosition(moved, p) : null;
+    });
+    return slot && moveElement(doc, subject, sub(slot, bullet.point));
+}
+
+/**
+ * The document with `subject` moved by `offset`, or null if it may not go there.
  *
  * - A label may go anywhere: labels do not block cells.
- * - A bullet may go to an empty cell where its station stays a single, line
- *   or L shape. Moved onto another bullet of its own station, the two swap places.
- * - A group of stations may go where each of their bullets lands on an empty
- *   cell or one the group already holds; their labels move with them.
+ * - A bullet may go to an empty slot of its station, where the station stays a
+ *   line or L shape. Moved onto another bullet of its own station, the two swap
+ *   places. The station's anchor stays, unless the bullet was on it and the new
+ *   shape has no place for it there: then it goes with the bullet.
+ * - A station's only bullet may go anywhere empty, and takes the anchor along.
+ * - A group of stations may go where none of their bullets overlaps one
+ *   outside the group; their labels move with them.
  *
  * Bullets of stations outside the subject always block. A zero offset changes
  * nothing and is allowed.
@@ -44,77 +74,69 @@ export function moveElement(doc: MapDocument, subject: MoveSubject, offset: Poin
         return transformStations(doc, new Set(stations.map((s) => s.id)), (station) => ({
             ...station,
             label: { ...station.label, point: add(station.label.point, offset) },
+            anchor: add(station.anchor, offset),
             bullets: station.bullets.map((b) => ({ ...b, point: add(b.point, offset) })),
         }));
     }
 
     const [station] = stations;
-    const moved = movedPart(doc, station, subject, offset);
-    if (!moved) return null;
-    return { ...doc, stations: doc.stations.map((s) => (s.id === station.id ? moved : s)) };
+    if (subject.kind === "stationLabel") {
+        const label = { ...station.label, point: add(station.label.point, offset) };
+        return { ...doc, stations: doc.stations.map((s) => (s.id === station.id ? { ...s, label } : s)) };
+    }
+    const moved = moveBullet(station, subject.id, offset);
+    return moved && placeStation(doc, moved);
 }
 
 /**
  * The document with each station whose ID is in `ids` replaced by
- * `transform(station)`, or null if a bullet of a transformed station lands on
- * a bullet of a station outside the group, or on another of the group's bullets.
+ * `transform(station)`, or null if a bullet of a transformed station overlaps
+ * a bullet of a station outside the group, or another of the group's bullets.
  */
 export function transformStations(
     doc: MapDocument,
     ids: ReadonlySet<string>,
     transform: (station: Station) => Station,
 ): MapDocument | null {
-    const blocked = new Set(
-        doc.stations.filter((s) => !ids.has(s.id)).flatMap((s) => s.bullets.map((b) => cellKey(b.point))),
-    );
     const stations = doc.stations.map((s) => (ids.has(s.id) ? transform(s) : s));
+    const blocked = stations.filter((s) => !ids.has(s.id)).flatMap(bulletPositions);
     for (const s of stations) {
         if (!ids.has(s.id)) continue;
-        for (const b of s.bullets) {
-            const key = cellKey(b.point);
-            if (blocked.has(key)) return null;
-            blocked.add(key);
+        for (const p of bulletPositions(s)) {
+            if (blocked.some((q) => bulletsOverlap(p, q))) return null;
+            blocked.push(p);
         }
     }
     return { ...doc, stations };
 }
 
-/** A station with one bullet or its label moved. */
-function movedPart(doc: MapDocument, station: Station, subject: ElementRef, offset: Point): Station | null {
-    switch (subject.kind) {
-        case "stationLabel":
-            return { ...station, label: { ...station.label, point: add(station.label.point, offset) } };
+/** A station with one of its bullets moved, or null if that breaks its shape. */
+function moveBullet(station: Station, id: string, offset: Point): Station | null {
+    const bullet = station.bullets.find((b) => b.id === id);
+    if (!bullet) return null;
+    const to = add(bullet.point, offset);
+    const sibling = station.bullets.find((b) => samePoint(b.point, to));
+    const bullets = station.bullets.map((b) =>
+        b === bullet ? { ...b, point: to } : b === sibling ? { ...b, point: bullet.point } : b,
+    );
+    // A swap keeps the same slots filled, so the shape stays valid.
+    if (sibling) return { ...station, bullets };
+    if (bullets.length === 1) return { ...station, anchor: add(station.anchor, offset), bullets };
 
-        case "bullet": {
-            const bullet = station.bullets.find((b) => b.id === subject.id);
-            if (!bullet) return null;
-            const to = add(bullet.point, offset);
-            const sibling = station.bullets.find((b) => samePoint(b.point, to));
-            if (sibling) {
-                // A swap keeps the same cells filled, so the shape stays valid.
-                const bullets = station.bullets.map((b) =>
-                    b.id === bullet.id ? { ...b, point: to } : b.id === sibling.id ? { ...b, point: bullet.point } : b,
-                );
-                return { ...station, bullets };
-            }
-            if (heldByOtherStation(doc, station.id, to)) return null;
-            const bullets = station.bullets.map((b) => (b.id === bullet.id ? { ...b, point: to } : b));
-            return isValidStationLayout(bullets.map((b) => b.point)) ? { ...station, bullets } : null;
-        }
+    const points = bullets.map((b) => b.point);
+    if (isValidStation(station.anchor, points)) return { ...station, bullets };
+    if (samePoint(bullet.point, station.anchor) && isValidStation(to, points)) {
+        return { ...station, anchor: to, bullets };
     }
-}
-
-/** Whether a bullet of a station other than `stationId` sits in the cell. */
-function heldByOtherStation(doc: MapDocument, stationId: string, p: Point): boolean {
-    return doc.stations.some((s) => s.id !== stationId && s.bullets.some((b) => samePoint(b.point, p)));
-}
-
-function cellKey(p: Point): string {
-    return `${p.x},${p.y}`;
+    return null;
 }
 
 function add(a: Point, b: Point): Point {
     return { x: a.x + b.x, y: a.y + b.y };
+}
+
+function sub(a: Point, b: Point): Point {
+    return { x: a.x - b.x, y: a.y - b.y };
 }
 
 function samePoint(a: Point, b: Point): boolean {

@@ -2,6 +2,7 @@ import "@fontsource-variable/inter";
 import type { JSX } from "react/jsx-runtime";
 import { CELL_PX, P_PX, U_PX } from "../constants/units";
 import { BulletShape, bulletOutlineColor, bulletSymbolColor, type BulletAppearance } from "../model/bullet";
+import type { Position } from "../model/point";
 import { elementRefProps, type ElementRef } from "../model/elementRef";
 
 export const BULLET_FONT_FAMILY = "'Inter Variable', sans-serif";
@@ -16,6 +17,8 @@ const GHOST_OPACITY = 0.4;
 type BulletViewProps = {
     /** The bullet to draw. Needs no ID, so previews can be drawn without one. */
     bullet: BulletAppearance;
+    /** Where on the map to center it. Default the cell of its slot, which is only right outside a diagonal station. */
+    position?: Position;
     /** Outline color, in place of the one that suits the white map. */
     outlineColor?: string;
     /** Draw translucent, as a placement preview. */
@@ -26,16 +29,17 @@ type BulletViewProps = {
 
 /**
  * Renders a bullet in world coordinates (SVG user units = world px), centered
- * on its grid cell. Its outer edge, outline included, is exactly 1u across.
+ * on its position. Its outer edge, outline included, is exactly 1u across.
  */
 export default function BulletView({
     bullet,
+    position = bullet.point,
     outlineColor = bulletOutlineColor(bullet.color),
     ghost = false,
     elementRef,
 }: BulletViewProps): JSX.Element {
-    const cx = bullet.point.x * CELL_PX;
-    const cy = bullet.point.y * CELL_PX;
+    const cx = position.x * CELL_PX;
+    const cy = position.y * CELL_PX;
     // Inset the path by half the stroke so the outline stays inside 1u.
     const r = RADIUS - OUTLINE_PX / 2;
     const fill = bullet.color;

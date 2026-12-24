@@ -1,7 +1,7 @@
 import type { MapDocument } from "./document";
 import { transformStations } from "./move";
-import type { Point } from "./point";
-import { stationRoot, type Station } from "./station";
+import { distance, type Point, type Position } from "./point";
+import { bulletPositions, isDiagonalStation, type Station } from "./station";
 
 /** Eighth-turns (45 degrees each) in a full turn. */
 const STEPS_PER_TURN = 8;
@@ -50,14 +50,14 @@ function ringCell(t: number, r: number): Point {
 
 /**
  * The document with the stations whose IDs are in `ids` turned `steps`
- * eighth-turns clockwise about `pivot`, or null if a bullet would land on a
- * bullet of a station outside the group, or two of the group's bullets on one cell.
+ * eighth-turns clockwise about `pivot`, or null if a bullet would overlap a
+ * bullet of a station outside the group, or another of the group's bullets.
  *
- * Each station turns as a whole, so it keeps its shape: its root bullet (see
- * `stationRoot`) goes around the pivot (see `rotatePoint`), and its other
- * bullets turn about the root, each arm of a line or L exactly 45 degrees a
- * step. Labels do not turn: each keeps its offset from its station's root,
- * moving as far as the root does. A whole number of turns changes nothing.
+ * Each station turns as a whole, so it keeps its shape: its anchor goes around
+ * the pivot (see `rotatePoint`), and its bullets turn about the anchor, exactly
+ * 45 degrees a step at the same distance. Labels do not turn: each keeps its
+ * offset from its station's anchor, moving as far as the anchor does. A whole
+ * number of turns changes nothing.
  */
 export function rotateStations(
     doc: MapDocument,
@@ -66,22 +66,40 @@ export function rotateStations(
     steps: number,
 ): MapDocument | null {
     if (mod(steps, STEPS_PER_TURN) === 0) return doc;
-    return transformStations(doc, ids, (station) => {
-        const turn = stationTurn(station, pivot, steps);
-        return {
-            ...station,
-            label: { ...station.label, point: turn.translate(station.label.point) },
-            bullets: station.bullets.map((b) => ({ ...b, point: turn.bullet(b.point) })),
-        };
-    });
+    return transformStations(doc, ids, (station) => turnStation(station, pivot, steps));
 }
 
-/** How one station turns about a pivot: where its bullets go, and how far its root moves. */
-function stationTurn(station: Station, pivot: Point, steps: number) {
-    const root = stationRoot(station).point;
-    const rootTo = rotatePoint(root, pivot, steps);
-    const translate = (p: Point): Point => ({ x: p.x + rootTo.x - root.x, y: p.y + rootTo.y - root.y });
-    return { translate, bullet: (p: Point) => translate(rotatePoint(p, root, steps)) };
+/** A station turned about a pivot, without regard to what is in the way. */
+function turnStation(station: Station, pivot: Point, steps: number): Station {
+    const { anchor, label } = station;
+    const to = rotatePoint(anchor, pivot, steps);
+    const diagonal = isDiagonalStation(station);
+    return {
+        ...station,
+        label: { ...label, point: { x: label.point.x + to.x - anchor.x, y: label.point.y + to.y - anchor.y } },
+        anchor: to,
+        bullets: station.bullets.map((b) => {
+            const offset = turnSlot({ x: b.point.x - anchor.x, y: b.point.y - anchor.y }, diagonal, steps);
+            return { ...b, point: { x: to.x + offset.x, y: to.y + offset.y } };
+        }),
+    };
+}
+
+/**
+ * A slot's offset from its station's anchor, turned `steps` eighth-turns
+ * clockwise. `diagonal` says whether the station is diagonal to begin with; each
+ * step changes whether it is. Exact, and undone by turning back.
+ */
+function turnSlot(offset: Point, diagonal: boolean, steps: number): Point {
+    let { x, y } = offset;
+    for (let i = mod(steps, STEPS_PER_TURN); i > 0; i--) {
+        // A 45-degree turn that also stretches by sqrt(2): one slot along a row is one along a
+        // diagonal, (1, 0) to (1, 1). Back from a diagonal, (1, 1) goes to (0, 2), so it is halved.
+        const divisor = diagonal ? 2 : 1;
+        [x, y] = [(x - y) / divisor, (x + y) / divisor];
+        diagonal = !diagonal;
+    }
+    return { x, y };
 }
 
 /**
@@ -91,27 +109,28 @@ function stationTurn(station: Station, pivot: Point, steps: number) {
  * that puts the hand closest in direction to `toward` wins. 0 if `toward` or
  * the hand is on the pivot, or the group has no bullets.
  */
-export function stepsToward(doc: MapDocument, ids: ReadonlySet<string>, pivot: Point, toward: Point): number {
-    let hand: { station: Station; point: Point } | undefined;
+export function stepsToward(doc: MapDocument, ids: ReadonlySet<string>, pivot: Point, toward: Position): number {
+    let hand: { station: Station; bullet: number } | undefined;
     let far = 0;
     for (const station of doc.stations) {
         if (!ids.has(station.id)) continue;
-        for (const { point } of station.bullets) {
-            const d = (point.x - pivot.x) ** 2 + (point.y - pivot.y) ** 2;
-            if (d > far) {
-                hand = { station, point };
+        for (const [bullet, p] of bulletPositions(station).entries()) {
+            const d = distance(p, pivot);
+            // Allow for rounding, so that a tie goes to the first.
+            if (d > far + 1e-9) {
+                hand = { station, bullet };
                 far = d;
             }
         }
     }
-    if (!hand || samePoint(toward, pivot)) return 0;
+    if (!hand || distance(toward, pivot) === 0) return 0;
 
     const target = Math.atan2(toward.y - pivot.y, toward.x - pivot.x);
     let best = 0;
     let bestGap = Infinity;
     for (let steps = 0; steps < STEPS_PER_TURN; steps++) {
-        const p = stationTurn(hand.station, pivot, steps).bullet(hand.point);
-        if (samePoint(p, pivot)) continue;
+        const p = bulletPositions(turnStation(hand.station, pivot, steps))[hand.bullet];
+        if (distance(p, pivot) < 1e-9) continue;
         const gap = angleGap(Math.atan2(p.y - pivot.y, p.x - pivot.x), target);
         if (gap < bestGap - 1e-9) {
             best = steps;
@@ -129,8 +148,4 @@ function angleGap(a: number, b: number): number {
 
 function mod(n: number, m: number): number {
     return ((n % m) + m) % m;
-}
-
-function samePoint(a: Point, b: Point): boolean {
-    return a.x === b.x && a.y === b.y;
 }

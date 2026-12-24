@@ -1,11 +1,11 @@
 import type { ReactNode } from "react";
 import type { SidebarPanel } from "../components/Sidebar";
 import type { MapDocument } from "../model/document";
-import type { Point } from "../model/point";
+import type { Point, Position } from "../model/point";
 
 /**
  * Editor tools, selectable from the sidebar, except Add Bullet, which a
- * station's inspector starts. An inspector can also start Move and Rotate for
+ * station's inspector starts, as it does Move Anchor. An inspector can also start Move and Rotate for
  * its station or group. Editor state, not map content.
  * Exactly one tool is active. Inspect is the default: deselecting any other
  * tool returns to it.
@@ -16,6 +16,7 @@ export const Tool = {
     ADD_STATION: "addStation",
     MOVE: "move",
     ROTATE: "rotate",
+    MOVE_ANCHOR: "moveAnchor",
 } as const;
 export type Tool = (typeof Tool)[keyof typeof Tool];
 
@@ -33,13 +34,18 @@ export type ToolContext = {
     updateDocument: (update: (doc: MapDocument) => MapDocument) => void;
     /** Grid cell under the pointer, or null when the pointer is off the grid. */
     hoverCell: Point | null;
+    /** Exactly where on the map the pointer is, or null when it is off the grid. */
+    hoverPosition: Position | null;
     modifiers: ModifierKeys;
 };
 
 /** What a tool hook gives back for App to wire into the grid and workspace. */
 export type ToolController = {
-    /** Called when the grid is clicked; `target` is the element pressed. */
-    onCellClick?: (point: Point, client: { x: number; y: number }, target: Element) => void;
+    /**
+     * Called when the grid is clicked, with the cell clicked, the pointer's
+     * position in the viewport, the element pressed, and exactly where on the map it was.
+     */
+    onCellClick?: (point: Point, client: { x: number; y: number }, target: Element, position: Position) => void;
     /** CSS cursor for the grid while this tool is active. */
     cursor?: string;
     /** Whether clickable map elements show a pointer cursor, as things to pick. */

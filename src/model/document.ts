@@ -1,8 +1,8 @@
-import type { Point } from "./point";
-import type { Station } from "./station";
+import { distance, type Position } from "./point";
+import { bulletPositions, type Station } from "./station";
 
 /** Schema version of the map document. Bump when its JSON shape changes. */
-export const MAP_DOCUMENT_VERSION = 6;
+export const MAP_DOCUMENT_VERSION = 7;
 
 /**
  * The editable map: the single source of truth that the SVG is rendered
@@ -26,7 +26,24 @@ export function createMapDocument(stations: Station[] = []): MapDocument {
     return { version: MAP_DOCUMENT_VERSION, stations };
 }
 
-/** Whether a bullet of any station already sits in the cell. */
-export function isCellOccupied(doc: MapDocument, p: Point): boolean {
-    return doc.stations.some((s) => s.bullets.some((b) => b.point.x === p.x && b.point.y === p.y));
+/** Bullets closer than this, in cells, overlap. Just under 1, to forgive rounding. */
+const MIN_BULLET_DISTANCE = 1 - 1e-6;
+
+/** Whether bullets at two positions would overlap: their centers are less than one cell apart. */
+export function bulletsOverlap(a: Position, b: Position): boolean {
+    return distance(a, b) < MIN_BULLET_DISTANCE;
+}
+
+/** Whether a bullet at `p` would overlap a bullet of any station, other than the one with ID `except`. */
+export function isOccupied(doc: MapDocument, p: Position, except?: string): boolean {
+    return doc.stations.some((s) => s.id !== except && bulletPositions(s).some((q) => bulletsOverlap(p, q)));
+}
+
+/**
+ * The document with the station of the same ID replaced by `station`, or null
+ * if one of its bullets would overlap a bullet of another station.
+ */
+export function placeStation(doc: MapDocument, station: Station): MapDocument | null {
+    if (bulletPositions(station).some((p) => isOccupied(doc, p, station.id))) return null;
+    return { ...doc, stations: doc.stations.map((s) => (s.id === station.id ? station : s)) };
 }

@@ -2,12 +2,13 @@ import { useTheme } from "@mui/material/styles";
 import { useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import type { JSX } from "react/jsx-runtime";
 import { StationLabelView } from "../../components/Station";
+import StationAnchorMarker from "../../components/StationAnchorMarker";
 import { CELL_PX, P_PX, U_PX } from "../../constants/units";
 import type { MapDocument } from "../../model/document";
-import { getBullet, getStation } from "../../model/elementRef";
-import type { Point } from "../../model/point";
+import { getBullet, getBulletStation, getStation } from "../../model/elementRef";
+import type { Position } from "../../model/point";
 import type { Selection } from "../../model/selection";
-import type { Station, StationLabel } from "../../model/station";
+import { bulletPositions, slotPosition, type Station, type StationLabel } from "../../model/station";
 
 const STROKE_PX = P_PX / 2;
 /** Gap between the selected element's edge and the highlight's stroke. */
@@ -24,13 +25,13 @@ function useHighlightStroke() {
     } as const;
 }
 
-/** A dashed ring around the bullet in the given cell. */
-export function BulletHighlight({ point }: { point: Point }): JSX.Element {
+/** A dashed ring around the bullet at the given position. */
+export function BulletHighlight({ position }: { position: Position }): JSX.Element {
     const stroke = useHighlightStroke();
     return (
         <circle
-            cx={point.x * CELL_PX}
-            cy={point.y * CELL_PX}
+            cx={position.x * CELL_PX}
+            cy={position.y * CELL_PX}
             r={U_PX / 2 + GAP_PX + STROKE_PX / 2}
             {...stroke}
         />
@@ -85,10 +86,10 @@ export function LabelHighlight({ label }: { label: StationLabel }): JSX.Element 
 export function StationHighlight({ station }: { station: Station }): JSX.Element {
     return (
         <>
-            {station.bullets.map((b) => (
+            {bulletPositions(station).map((position, i) => (
                 <BulletHighlight
-                    key={b.id}
-                    point={b.point}
+                    key={station.bullets[i].id}
+                    position={position}
                 />
             ))}
             <LabelHighlight label={station.label} />
@@ -96,7 +97,10 @@ export function StationHighlight({ station }: { station: Station }): JSX.Element
     );
 }
 
-/** Outlines the selection on the map: the selected element, or every station of a group. */
+/**
+ * Outlines the selection on the map: the selected element, or every station of
+ * a group. A selected station's anchor is marked too.
+ */
 export default function SelectionHighlight({
     document,
     selected,
@@ -116,8 +120,16 @@ export default function SelectionHighlight({
     }
     if (selected.kind === "stationLabel") {
         const station = getStation(document, selected);
-        return station && <LabelHighlight label={station.label} />;
+        return (
+            station && (
+                <>
+                    <StationAnchorMarker point={station.anchor} />
+                    <LabelHighlight label={station.label} />
+                </>
+            )
+        );
     }
     const bullet = getBullet(document, selected);
-    return bullet && <BulletHighlight point={bullet.point} />;
+    const station = bullet && getBulletStation(document, bullet);
+    return station && <BulletHighlight position={slotPosition(station, bullet.point)} />;
 }

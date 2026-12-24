@@ -10,15 +10,20 @@ export type BulletShape = (typeof BulletShape)[keyof typeof BulletShape];
 
 /**
  * A service bullet. Plain data, so it can live in the map document as JSON.
- * Always belongs to a station, named by `station`; positioned on the center
- * of a grid cell.
+ * Always belongs to a station, named by `station`, which also decides where
+ * on the map the bullet's slot is (see `slotPosition`).
  */
 type Bullet = {
     /** Stable unique ID (UUID v4), for referring to the bullet across edits. */
     id: string;
     /** ID of the station whose `bullets` hold this bullet. */
     station: string;
-    /** Integer grid coordinates of the cell the bullet sits in. */
+    /**
+     * The bullet's slot, in integer grid coordinates. In a horizontal or
+     * vertical station this is the cell the bullet sits in. In a diagonal
+     * station, slots are pulled in toward the station's anchor so they are
+     * one cell apart, and only the anchor's slot is on the center of a cell.
+     */
     point: Point;
     /** Default circle. */
     shape: BulletShape;

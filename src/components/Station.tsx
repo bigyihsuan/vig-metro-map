@@ -3,6 +3,7 @@ import { Color } from "../constants/colors";
 import { CELL_PX, P_PX, U_PX } from "../constants/units";
 import { elementRefProps, type ElementRef } from "../model/elementRef";
 import {
+    bulletPositions,
     DEFAULT_LABEL_ALIGN,
     stationTransferBars,
     type LabelHorizontalAlign,
@@ -106,6 +107,7 @@ export default function StationView({ station, inspectable = false, ghost }: Sta
     const whole =
         ghost !== undefined && ghost.bars && ghost.label && station.bullets.every((b) => ghost.bullets.has(b.id));
     const part = whole ? undefined : ghost;
+    const positions = bulletPositions(station);
     return (
         <g opacity={whole ? GHOST_OPACITY : undefined}>
             <g opacity={part?.bars ? GHOST_OPACITY : undefined}>
@@ -123,10 +125,11 @@ export default function StationView({ station, inspectable = false, ghost }: Sta
                     />
                 ))}
             </g>
-            {station.bullets.map((bullet) => (
+            {station.bullets.map((bullet, i) => (
                 <BulletView
                     key={bullet.id}
                     bullet={bullet}
+                    position={positions[i]}
                     ghost={part?.bullets.has(bullet.id)}
                     elementRef={inspectable ? { kind: "bullet", id: bullet.id } : undefined}
                 />

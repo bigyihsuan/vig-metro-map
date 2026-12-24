@@ -11,12 +11,13 @@ import Sidebar, { SidebarSection } from "./components/Sidebar";
 import ToolHint from "./components/ToolHint";
 import StationView from "./components/Station";
 import { type MapDocument } from "./model/document";
-import type { Point } from "./model/point";
+import { cellAt, type Position } from "./model/point";
 import { stationsSelection } from "./model/selection";
 import useAddBulletTool, { type AddBulletTarget } from "./tools/addBullet/useAddBulletTool";
 import useAddStationTool from "./tools/addStation/useAddStationTool";
 import useInspectTool from "./tools/inspect/useInspectTool";
 import useMoveTool from "./tools/move/useMoveTool";
+import useMoveAnchorTool from "./tools/moveAnchor/useMoveAnchorTool";
 import useRotateTool from "./tools/rotate/useRotateTool";
 import { Tool, type ToolContext, type ToolController } from "./tools/tool";
 import { ThemeProvider } from "@mui/material/styles";
@@ -31,14 +32,17 @@ const APP_TITLE = <AppTitle />;
 export default function App(): JSX.Element {
     const [mapDocument, setMapDocument] = useState<MapDocument>(SAMPLE_DOCUMENT);
     const [activeTool, setActiveTool] = useState<Tool>(Tool.INSPECT);
-    /** Cell under the pointer, passed to tools for hover previews. */
-    const [hoverCell, setHoverCell] = useState<Point | null>(null);
+    /** Where on the map the pointer is, passed to tools for hover previews. */
+    const [hoverPosition, setHoverPosition] = useState<Position | null>(null);
+    const hoverCell = hoverPosition && cellAt(hoverPosition);
     /** Station the Add Bullet tool adds to: the one whose inspector started it, or a new one. */
     const [bulletTarget, setBulletTarget] = useState<AddBulletTarget | null>(null);
     /** Stations the Move tool starts carrying: the station or group whose inspector started it, if any. */
     const [moveFrom, setMoveFrom] = useState<readonly string[]>([]);
     /** Stations the Rotate tool turns: from the inspector that started it, or picked in the tool. */
     const [rotateGroup, setRotateGroup] = useState<readonly string[]>([]);
+    /** Station the Move Anchor tool works on: the one whose inspector started it. */
+    const [anchorStation, setAnchorStation] = useState<string | null>(null);
 
     const shift = useKeyModifier("Shift");
 
@@ -47,6 +51,7 @@ export default function App(): JSX.Element {
         document: mapDocument,
         updateDocument: setMapDocument,
         hoverCell,
+        hoverPosition,
         modifiers: { shift },
     });
 
@@ -67,9 +72,14 @@ export default function App(): JSX.Element {
                 setRotateGroup(stations);
                 setActiveTool(Tool.ROTATE);
             },
+            onMoveAnchor: (station) => {
+                setAnchorStation(station);
+                setActiveTool(Tool.MOVE_ANCHOR);
+            },
             // Adding bullets returns to the inspector of the station they were added to,
             // moving returns to the inspector of the station or group that started it,
-            // and rotating returns to the inspector of the group it turned.
+            // rotating returns to the inspector of the group it turned, and moving
+            // an anchor returns to the inspector of its station.
             returnTo:
                 activeTool === Tool.ADD_BULLET
                     ? stationsSelection(bulletTarget ? [bulletTarget.station] : [])
@@ -77,7 +87,9 @@ export default function App(): JSX.Element {
                       ? stationsSelection(moveFrom)
                       : activeTool === Tool.ROTATE
                         ? stationsSelection(rotateGroup)
-                        : null,
+                        : activeTool === Tool.MOVE_ANCHOR
+                          ? stationsSelection(anchorStation ? [anchorStation] : [])
+                          : null,
         }),
         [Tool.ADD_BULLET]: useAddBulletTool(toolContext(Tool.ADD_BULLET), {
             target: bulletTarget,
@@ -94,6 +106,10 @@ export default function App(): JSX.Element {
         [Tool.ROTATE]: useRotateTool(toolContext(Tool.ROTATE), {
             group: rotateGroup,
             onGroupChange: setRotateGroup,
+            onExit: () => setActiveTool(Tool.INSPECT),
+        }),
+        [Tool.MOVE_ANCHOR]: useMoveAnchorTool(toolContext(Tool.MOVE_ANCHOR), {
+            station: anchorStation,
             onExit: () => setActiveTool(Tool.INSPECT),
         }),
     };
@@ -179,7 +195,7 @@ export default function App(): JSX.Element {
                 </Sidebar>
                 <main className={clsx("map-workspace", active.pickElements && "picking")}>
                     <InfiniteGrid
-                        onCellHover={setHoverCell}
+                        onHover={setHoverPosition}
                         onCellClick={active.onCellClick}
                         onRightClick={() => setActiveTool(Tool.INSPECT)}
                         cursor={active.cursor}>

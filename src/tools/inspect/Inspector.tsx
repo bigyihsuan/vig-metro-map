@@ -45,6 +45,8 @@ type InspectorProps = {
     onMove: (stations: readonly string[]) => void;
     /** Starts the Rotate tool for the stations with these IDs. */
     onRotate: (stations: readonly string[]) => void;
+    /** Starts the Move Anchor tool for the station with this ID. */
+    onMoveAnchor: (station: string) => void;
 };
 
 /**
@@ -61,6 +63,7 @@ export default function Inspector({
     onAddBullet,
     onMove,
     onRotate,
+    onMoveAnchor,
 }: InspectorProps): JSX.Element | null {
     if (selected.kind === "stations") {
         const stations = document.stations.filter((s) => selected.stations.includes(s.id));
@@ -102,6 +105,7 @@ export default function Inspector({
                 onAddBullet={() => onAddBullet(station.id)}
                 onMove={() => onMove([station.id])}
                 onRotate={() => onRotate([station.id])}
+                onMoveAnchor={() => onMoveAnchor(station.id)}
             />
         );
     }
@@ -138,6 +142,7 @@ type StationInspectorProps = {
     onAddBullet: () => void;
     onMove: () => void;
     onRotate: () => void;
+    onMoveAnchor: () => void;
 };
 
 function StationInspector({
@@ -149,6 +154,7 @@ function StationInspector({
     onAddBullet,
     onMove,
     onRotate,
+    onMoveAnchor,
 }: StationInspectorProps): JSX.Element {
     // Kept apart from the document so the field can be blank for a moment
     // while the document keeps the last valid name.
@@ -200,6 +206,11 @@ function StationInspector({
                 action="rotate-station"
                 onClick={onRotate}>
                 Rotate Station
+            </ActionButton>
+            <ActionButton
+                action="move-anchor"
+                onClick={onMoveAnchor}>
+                Move Anchor
             </ActionButton>
         </Fields>
     );

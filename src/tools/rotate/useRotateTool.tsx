@@ -1,11 +1,6 @@
 import { useState } from "react";
 import StationView from "../../components/Station";
-import {
-    STR_ROTATE_DURING,
-    STR_ROTATE_PIVOT,
-    STR_ROTATE_START,
-    STR_ROTATE_START_SHIFT,
-} from "../../constants/strings";
+import { STR_ROTATE_DURING, STR_ROTATE_PIVOT, STR_ROTATE_START, STR_ROTATE_START_SHIFT } from "../../constants/strings";
 import { elementRefAt } from "../../model/elementRef";
 import type { Point } from "../../model/point";
 import { rotateStations, stepsToward } from "../../model/rotate";
@@ -38,7 +33,7 @@ type RotateOptions = {
  * like leaving the tool, goes back to Inspect with the group selected.
  */
 export default function useRotateTool(
-    { active, document, updateDocument, hoverCell, modifiers }: ToolContext,
+    { active, document, updateDocument, hoverPosition, modifiers }: ToolContext,
     { group, onGroupChange, onExit }: RotateOptions,
 ): ToolController {
     const [pivot, setPivot] = useState<Point | null>(null);
@@ -49,8 +44,8 @@ export default function useRotateTool(
     const ids = new Set(stations.map((s) => s.id));
 
     const preview = () => {
-        if (!pivot || !hoverCell) return document;
-        return rotateStations(document, ids, pivot, stepsToward(document, ids, pivot, hoverCell));
+        if (!pivot || !hoverPosition) return document;
+        return rotateStations(document, ids, pivot, stepsToward(document, ids, pivot, hoverPosition));
     };
 
     const onCellClick = (point: Point, _client: { x: number; y: number }, target: Element) => {
@@ -101,7 +96,7 @@ export default function useRotateTool(
     return {
         onCellClick,
         hint: [STR_ROTATE_DURING],
-        cursor: hoverCell ? (rotated ? "grabbing" : "not-allowed") : undefined,
+        cursor: hoverPosition ? (rotated ? "grabbing" : "not-allowed") : undefined,
         hiddenStations: stations.map((s) => s.id),
         gridLayer: (
             <>
