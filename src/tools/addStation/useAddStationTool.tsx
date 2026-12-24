@@ -66,6 +66,8 @@ export default function useAddStationTool(
                 name={draft?.label.name ?? null}
                 anchor={draft?.anchor ?? null}
                 onChange={(name) => setDraft((d) => d && { ...d, label: { ...d.label, name } })}
+                align={draft?.label.align}
+                onAlignChange={(align) => setDraft((d) => d && { ...d, label: { ...d.label, align } })}
                 onNext={() => {
                     if (draft) onLabelPlaced(draft.label);
                     setDraft(null);

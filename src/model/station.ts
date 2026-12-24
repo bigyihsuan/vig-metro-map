@@ -2,11 +2,28 @@ import { v4 as uuidv4 } from "uuid";
 import type { Bullet, BulletAppearance } from "./bullet";
 import type { Point } from "./point";
 
+/** Which side of a label's text sits at its point, horizontally. */
+type LabelHorizontalAlign = "left" | "center" | "right";
+/** Which line of a label's text sits at its point, vertically. */
+type LabelVerticalAlign = "top" | "middle" | "bottom";
+
+/**
+ * Where a label's text sits against its point. Horizontally, every line
+ * starts at the point (left), is centered on it (center) or ends at it
+ * (right). Vertically, the first line (top), the middle of the block of lines
+ * (middle) or the last line (bottom) is centered on the point.
+ */
+type LabelAlign = { horizontal: LabelHorizontalAlign; vertical: LabelVerticalAlign };
+
+/** The alignment of a label that does not give one: centered both ways. */
+export const DEFAULT_LABEL_ALIGN: LabelAlign = { horizontal: "center", vertical: "middle" };
+
 /**
  * A station's name and where it is drawn. The name may contain line breaks;
- * the point is the horizontal and vertical center of the text.
+ * `align` says how the text sits against the point, `DEFAULT_LABEL_ALIGN`
+ * (centered both ways) if omitted.
  */
-type StationLabel = { name: string; point: Point };
+type StationLabel = { name: string; point: Point; align?: LabelAlign };
 
 type Station = {
     /** Stable unique ID (UUID v4), for referring to the station across edits. */
@@ -174,4 +191,4 @@ function armsFrom(anchor: Point, points: Point[]): Arm[] | null {
     return arms.size <= 2 ? [...arms.values()] : null;
 }
 
-export type { Station, StationLabel, TransferBar };
+export type { LabelAlign, LabelHorizontalAlign, LabelVerticalAlign, Station, StationLabel, TransferBar };

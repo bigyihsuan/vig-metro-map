@@ -1,6 +1,6 @@
 import type { Bullet } from "./bullet";
 import type { MapDocument } from "./document";
-import type { Station } from "./station";
+import type { LabelAlign, Station } from "./station";
 
 /**
  * Points at one clickable element of a map document by its ID, so it stays
@@ -103,4 +103,12 @@ export function renameStation(doc: MapDocument, stationId: string, name: string)
     if (i === -1) return doc;
     const station = doc.stations[i];
     return { ...doc, stations: doc.stations.with(i, { ...station, label: { ...station.label, name } }) };
+}
+
+/** The document with a station's label aligned as given. Unchanged if there is no such station. */
+export function alignStationLabel(doc: MapDocument, stationId: string, align: LabelAlign): MapDocument {
+    const i = doc.stations.findIndex((s) => s.id === stationId);
+    if (i === -1) return doc;
+    const station = doc.stations[i];
+    return { ...doc, stations: doc.stations.with(i, { ...station, label: { ...station.label, align } }) };
 }

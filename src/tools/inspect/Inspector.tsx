@@ -12,9 +12,11 @@ import { useState, type KeyboardEvent, type ReactNode } from "react";
 import type { JSX } from "react/jsx-runtime";
 import BulletFields from "../../components/BulletFields";
 import BulletIcon from "../../components/BulletIcon";
+import LabelAlignField from "../../components/LabelAlignField";
 import type { Bullet } from "../../model/bullet";
 import type { MapDocument } from "../../model/document";
 import {
+    alignStationLabel,
     getBullet,
     getBulletStation,
     getStation,
@@ -23,7 +25,7 @@ import {
     type ElementRef,
 } from "../../model/elementRef";
 import type { Selection } from "../../model/selection";
-import { isValidStationName, type Station } from "../../model/station";
+import { isValidStationName, type LabelAlign, type Station } from "../../model/station";
 import type { ToolContext } from "../tool";
 
 /** Size of the bullet icons in link rows. */
@@ -94,6 +96,7 @@ export default function Inspector({
             <StationInspector
                 station={station}
                 onRename={(name) => updateDocument((doc) => renameStation(doc, station.id, name))}
+                onAlign={(align) => updateDocument((doc) => alignStationLabel(doc, station.id, align))}
                 onSelect={onSelect}
                 onDone={onDone}
                 onAddBullet={() => onAddBullet(station.id)}
@@ -129,6 +132,7 @@ type StationInspectorProps = {
     station: Station;
     /** Called with each valid name as it is typed. */
     onRename: (name: string) => void;
+    onAlign: (align: LabelAlign) => void;
     onSelect: (ref: ElementRef) => void;
     onDone: () => void;
     onAddBullet: () => void;
@@ -139,6 +143,7 @@ type StationInspectorProps = {
 function StationInspector({
     station,
     onRename,
+    onAlign,
     onSelect,
     onDone,
     onAddBullet,
@@ -167,6 +172,10 @@ function StationInspector({
                     setName(next);
                     if (isValidStationName(next)) onRename(next);
                 }}
+            />
+            <LabelAlignField
+                align={station.label.align}
+                onChange={onAlign}
             />
             <LinkSection label="Bullets">
                 {station.bullets.map((bullet) => (

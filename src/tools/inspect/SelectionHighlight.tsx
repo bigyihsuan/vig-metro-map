@@ -57,7 +57,7 @@ export function LabelHighlight({ label }: { label: StationLabel }): JSX.Element 
         measure();
         document.fonts.addEventListener("loadingdone", measure);
         return () => document.fonts.removeEventListener("loadingdone", measure);
-    }, [label.name, label.point.x, label.point.y]);
+    }, [label.name, label.point.x, label.point.y, label.align?.horizontal, label.align?.vertical]);
 
     const inset = GAP_PX + STROKE_PX / 2;
     return (

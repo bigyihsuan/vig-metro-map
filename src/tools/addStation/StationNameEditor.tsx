@@ -4,7 +4,8 @@ import Popover from "@mui/material/Popover";
 import Stack from "@mui/material/Stack";
 import TextField from "@mui/material/TextField";
 import type { JSX } from "react/jsx-runtime";
-import { isValidStationName } from "../../model/station";
+import LabelAlignField from "../../components/LabelAlignField";
+import { isValidStationName, type LabelAlign } from "../../model/station";
 
 type StationNameEditorProps = {
     /** The name being edited; the popover is open while this is non-null. */
@@ -12,17 +13,22 @@ type StationNameEditorProps = {
     /** Viewport position to anchor the popover at. */
     anchor: { x: number; y: number } | null;
     onChange: (name: string) => void;
+    /** How the label is aligned against its cell. */
+    align: LabelAlign | undefined;
+    onAlignChange: (align: LabelAlign) => void;
     /** Called when the user confirms a valid name (Enter or the Next button). */
     onNext: () => void;
     /** Called when the user discards the station (Escape, click away or the Cancel button). */
     onCancel: () => void;
 };
 
-/** Pop-up for a new station's name. */
+/** Pop-up for a new station's name and label alignment. */
 export default function StationNameEditor({
     name,
     anchor,
     onChange,
+    align,
+    onAlignChange,
     onNext,
     onCancel,
 }: StationNameEditorProps): JSX.Element {
@@ -58,6 +64,10 @@ export default function StationNameEditor({
                         value={name}
                         helperText="Shift+Enter for a new line"
                         onChange={(e) => onChange(e.target.value)}
+                    />
+                    <LabelAlignField
+                        align={align}
+                        onChange={onAlignChange}
                     />
                     <Box sx={{ display: "flex", justifyContent: "flex-end", gap: 1 }}>
                         <Button

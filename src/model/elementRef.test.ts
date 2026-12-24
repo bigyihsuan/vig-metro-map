@@ -9,6 +9,7 @@ import {
     getBulletStation,
     getStation,
     addBullet,
+    alignStationLabel,
     renameStation,
     replaceBullet,
     type ElementRef,
@@ -99,5 +100,18 @@ describe("renameStation", () => {
 
     it("leaves the document alone for a missing station", () => {
         expect(renameStation(doc, "missing", "Nowhere")).toBe(doc);
+    });
+});
+
+describe("alignStationLabel", () => {
+    it("changes only the alignment", () => {
+        const align = { horizontal: "left", vertical: "bottom" } as const;
+        const out = alignStationLabel(doc, fulton.id, align);
+        expect(out.stations[0].label).toEqual({ name: "Fulton St", point: { x: 0, y: 1 }, align });
+        expect(out.stations[0].bullets).toBe(fulton.bullets);
+    });
+
+    it("leaves the document alone for a missing station", () => {
+        expect(alignStationLabel(doc, "missing", { horizontal: "right", vertical: "top" })).toBe(doc);
     });
 });

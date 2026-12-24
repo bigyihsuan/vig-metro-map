@@ -2,7 +2,7 @@ import type { Point } from "./point";
 import type { Station } from "./station";
 
 /** Schema version of the map document. Bump when its JSON shape changes. */
-export const MAP_DOCUMENT_VERSION = 5;
+export const MAP_DOCUMENT_VERSION = 6;
 
 /**
  * The editable map: the single source of truth that the SVG is rendered

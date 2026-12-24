@@ -2,7 +2,14 @@ import type { JSX } from "react/jsx-runtime";
 import { Color } from "../colors";
 import { CELL_PX, P_PX, U_PX } from "../constants";
 import { elementRefProps, type ElementRef } from "../model/elementRef";
-import { stationTransferBars, type StationLabel, type Station } from "../model/station";
+import {
+    DEFAULT_LABEL_ALIGN,
+    stationTransferBars,
+    type LabelHorizontalAlign,
+    type LabelVerticalAlign,
+    type Station,
+    type StationLabel,
+} from "../model/station";
 import BulletView, { BULLET_FONT_FAMILY } from "./Bullet";
 
 const LABEL_FONT_SIZE = U_PX;
@@ -22,20 +29,37 @@ type StationLabelViewProps = {
     elementRef?: ElementRef;
 };
 
+const TEXT_ANCHOR: Record<LabelHorizontalAlign, "start" | "middle" | "end"> = {
+    left: "start",
+    center: "middle",
+    right: "end",
+};
+
+/** How many lines above the point the first line's center sits, for a label of `count` lines. */
+function linesAbovePoint(vertical: LabelVerticalAlign, count: number): number {
+    if (vertical === "top") return 0;
+    if (vertical === "bottom") return count - 1;
+    return (count - 1) / 2;
+}
+
 /**
- * Renders a station label in world coordinates. Each line is centered
- * horizontally, and the block of lines is centered vertically, on the label's cell.
+ * Renders a station label in world coordinates, aligned against the label's
+ * cell as its `align` says: each line starts at, is centered on or ends at
+ * the cell, and the first line, the block of lines or the last line is
+ * centered vertically on it.
  */
 export function StationLabelView({ label, ghost = false, elementRef }: StationLabelViewProps): JSX.Element {
     const cx = label.point.x * CELL_PX;
     const cy = label.point.y * CELL_PX;
     const lines = label.name.split("\n");
+    const { horizontal, vertical } = label.align ?? DEFAULT_LABEL_ALIGN;
+    const above = linesAbovePoint(vertical, lines.length);
 
     return (
         <text
             transform={`translate(${cx} ${cy})`}
             opacity={ghost ? GHOST_OPACITY : undefined}
-            textAnchor="middle"
+            textAnchor={TEXT_ANCHOR[horizontal]}
             dominantBaseline="central"
             fill={Color.BLACK}
             fontFamily={BULLET_FONT_FAMILY}
@@ -47,7 +71,7 @@ export function StationLabelView({ label, ghost = false, elementRef }: StationLa
                 <tspan
                     key={i}
                     x={0}
-                    y={(i - (lines.length - 1) / 2) * LABEL_LINE_HEIGHT}>
+                    y={(i - above) * LABEL_LINE_HEIGHT}>
                     {line}
                 </tspan>
             ))}
