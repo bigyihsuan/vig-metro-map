@@ -10,7 +10,7 @@ const MAJOR_LINE_PX = MINOR_LINE_PX * 2;
 /** Every MAJOR_EVERY-th grid line is drawn at double thickness. */
 const MAJOR_EVERY = 5;
 
-const MIN_ZOOM = 0.1;
+const MIN_ZOOM = 0.01;
 const MAX_ZOOM = 10;
 /** Zoom multiplier per pixel of wheel delta. */
 const ZOOM_SENSITIVITY = 0.0015;
@@ -107,7 +107,7 @@ export default function InfiniteGrid({
     const containerRef = useRef<HTMLDivElement>(null);
     const canvasRef = useRef<HTMLCanvasElement>(null);
     const [size, setSize] = useState({ width: 0, height: 0 });
-    const [view, setView] = useState<Viewport>({ panX: 0, panY: 0, zoom: 1 });
+    const [view, setView] = useState<Viewport>({ panX: 0, panY: 0, zoom: 0.5 });
     const dragRef = useRef<{
         pointerId: number;
         startX: number;
@@ -153,7 +153,9 @@ export default function InfiniteGrid({
         const ctx = canvas.getContext("2d");
         if (!ctx) return;
         ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-        drawGrid(ctx, size.width, size.height, view);
+        if (view.zoom >= 0.25) {
+            drawGrid(ctx, size.width, size.height, view);
+        }
     }, [size, view]);
 
     // Wheel zoom, anchored at the cursor. Registered natively so it can be
