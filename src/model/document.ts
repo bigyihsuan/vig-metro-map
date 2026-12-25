@@ -55,3 +55,18 @@ export function placeStation(doc: MapDocument, station: Station): MapDocument | 
     const stations = doc.stations.map((s) => (s.id === station.id ? station : s));
     return splitLines({ ...doc, stations }, new Set([station.id]));
 }
+
+/**
+ * The document without the station with this ID, its bullets, and the lines
+ * that start or end at them. Unchanged if there is no such station.
+ */
+export function deleteStation(doc: MapDocument, id: string): MapDocument {
+    const station = doc.stations.find((s) => s.id === id);
+    if (!station) return doc;
+    const bullets = new Set(station.bullets.map((b) => b.id));
+    return {
+        ...doc,
+        stations: doc.stations.filter((s) => s !== station),
+        lines: doc.lines.filter((line) => !bullets.has(line.from) && !bullets.has(line.to)),
+    };
+}

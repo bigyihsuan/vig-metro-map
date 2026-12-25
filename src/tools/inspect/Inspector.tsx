@@ -12,10 +12,12 @@ import type { JSX } from "react/jsx-runtime";
 import BulletFields from "../../components/BulletFields";
 import BulletIcon from "../../components/BulletIcon";
 import ColorField from "../../components/ColorField";
+import ConfirmDeleteDialog from "../../components/ConfirmDeleteDialog";
 import Fields from "../../components/Fields";
 import LabelAlignField from "../../components/LabelAlignField";
+import { countOf } from "../../constants/strings";
 import type { Bullet } from "../../model/bullet";
-import type { MapDocument } from "../../model/document";
+import { deleteStation, type MapDocument } from "../../model/document";
 import {
     alignStationLabel,
     getBullet,
@@ -109,6 +111,8 @@ export default function Inspector({
                 onMove={() => onMove([station.id])}
                 onRotate={() => onRotate([station.id])}
                 onMoveAnchor={() => onMoveAnchor(station.id)}
+                lineCount={document.lines.length - deleteStation(document, station.id).lines.length}
+                onDelete={() => updateDocument((doc) => deleteStation(doc, station.id))}
             />
         );
     }
@@ -159,6 +163,10 @@ type StationInspectorProps = {
     onMove: () => void;
     onRotate: () => void;
     onMoveAnchor: () => void;
+    /** How many lines are deleted with the station. */
+    lineCount: number;
+    /** Called once the user confirms deleting the station. */
+    onDelete: () => void;
 };
 
 function StationInspector({
@@ -171,64 +179,82 @@ function StationInspector({
     onMove,
     onRotate,
     onMoveAnchor,
+    lineCount,
+    onDelete,
 }: StationInspectorProps): JSX.Element {
     // Kept apart from the document so the field can be blank for a moment
     // while the document keeps the last valid name.
     const [name, setName] = useState(station.label.name);
     const valid = isValidStationName(name);
+    const [deleting, setDeleting] = useState(false);
 
     return (
-        <Fields
-            onDone={onDone}
-            doneDisabled={!valid}>
-            <TextField
-                label="Station name"
-                size="small"
-                autoFocus
-                multiline
-                value={name}
-                error={!valid}
-                helperText={valid ? "Shift+Enter for a new line" : "A station needs a name"}
-                onChange={(e) => {
-                    const next = e.target.value;
-                    setName(next);
-                    if (isValidStationName(next)) onRename(next);
-                }}
-            />
-            <LabelAlignField
-                align={station.label.align}
-                onChange={onAlign}
-            />
-            <LinkSection label="Bullets">
-                {station.bullets.map((bullet) => (
-                    <BulletLink
-                        key={bullet.id}
-                        bullet={bullet}
-                        onSelect={onSelect}
-                    />
-                ))}
-            </LinkSection>
-            <ActionButton
-                action="add-bullet"
-                onClick={onAddBullet}>
-                Add Bullet
-            </ActionButton>
-            <ActionButton
-                action="move-station"
-                onClick={onMove}>
-                Move Station
-            </ActionButton>
-            <ActionButton
-                action="rotate-station"
-                onClick={onRotate}>
-                Rotate Station
-            </ActionButton>
-            <ActionButton
-                action="move-anchor"
-                onClick={onMoveAnchor}>
-                Move Anchor
-            </ActionButton>
-        </Fields>
+        <>
+            <Fields
+                onDone={onDone}
+                doneDisabled={!valid}>
+                <TextField
+                    label="Station name"
+                    size="small"
+                    autoFocus
+                    multiline
+                    value={name}
+                    error={!valid}
+                    helperText={valid ? "Shift+Enter for a new line" : "A station needs a name"}
+                    onChange={(e) => {
+                        const next = e.target.value;
+                        setName(next);
+                        if (isValidStationName(next)) onRename(next);
+                    }}
+                />
+                <LabelAlignField
+                    align={station.label.align}
+                    onChange={onAlign}
+                />
+                <LinkSection label="Bullets">
+                    {station.bullets.map((bullet) => (
+                        <BulletLink
+                            key={bullet.id}
+                            bullet={bullet}
+                            onSelect={onSelect}
+                        />
+                    ))}
+                </LinkSection>
+                <ActionButton
+                    action="add-bullet"
+                    onClick={onAddBullet}>
+                    Add Bullet
+                </ActionButton>
+                <ActionButton
+                    action="move-station"
+                    onClick={onMove}>
+                    Move Station
+                </ActionButton>
+                <ActionButton
+                    action="rotate-station"
+                    onClick={onRotate}>
+                    Rotate Station
+                </ActionButton>
+                <ActionButton
+                    action="move-anchor"
+                    onClick={onMoveAnchor}>
+                    Move Anchor
+                </ActionButton>
+                <ActionButton
+                    action="delete-station"
+                    color="error"
+                    onClick={() => setDeleting(true)}>
+                    Delete Station
+                </ActionButton>
+            </Fields>
+            {/* Outside the fields, so that Enter in the pop-up does not also close the inspector. */}
+            <ConfirmDeleteDialog
+                open={deleting}
+                onDelete={onDelete}
+                onCancel={() => setDeleting(false)}>
+                {`This deletes ${singleLine(station.label.name)}, with its ${countOf(station.bullets.length, "bullet")} and the ${countOf(lineCount, "line")} connected to it.`}
+            </ConfirmDeleteDialog>
+        </>
     );
 }
 
@@ -236,15 +262,18 @@ type ActionButtonProps = {
     /** Marks the button as an action, so Enter on it presses it instead of closing the dialog. */
     action: string;
     onClick: () => void;
+    /** Error marks an action that deletes something. */
+    color?: "primary" | "error";
     children: ReactNode;
 };
 
-/** A button in an inspector that starts another tool. */
-function ActionButton({ action, onClick, children }: ActionButtonProps): JSX.Element {
+/** A button in an inspector that acts on what is inspected, such as by starting another tool. */
+function ActionButton({ action, onClick, color = "primary", children }: ActionButtonProps): JSX.Element {
     return (
         <Button
             size="small"
             variant="outlined"
+            color={color}
             data-action={action}
             onClick={onClick}>
             {children}
@@ -299,11 +328,13 @@ function Link({ icon, text, onClick }: LinkProps): JSX.Element {
     );
 }
 
+/** A station's name on one line; its line breaks are only for the map. */
+const singleLine = (name: string) => name.replace(/\s*\n\s*/g, " ");
+
 function StationLink({ station, onSelect }: { station: Station; onSelect: (ref: ElementRef) => void }): JSX.Element {
     return (
         <Link
-            // Shown on one line; the name's line breaks are only for the map.
-            text={station.label.name.replace(/\s*\n\s*/g, " ")}
+            text={singleLine(station.label.name)}
             onClick={() => onSelect({ kind: "stationLabel", station: station.id })}
         />
     );

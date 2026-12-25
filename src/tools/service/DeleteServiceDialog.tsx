@@ -1,10 +1,6 @@
-import Button from "@mui/material/Button";
-import Dialog from "@mui/material/Dialog";
-import DialogActions from "@mui/material/DialogActions";
-import DialogContent from "@mui/material/DialogContent";
-import DialogContentText from "@mui/material/DialogContentText";
-import DialogTitle from "@mui/material/DialogTitle";
 import type { JSX } from "react/jsx-runtime";
+import ConfirmDeleteDialog from "../../components/ConfirmDeleteDialog";
+import { countOf } from "../../constants/strings";
 import type { Service } from "../../model/service";
 
 type DeleteServiceDialogProps = {
@@ -15,11 +11,9 @@ type DeleteServiceDialogProps = {
     /** How many bullets lose their symbol. */
     bullets: number;
     onDelete: () => void;
-    /** Called when the user keeps the service (Escape, click or right-click away, or the Cancel button). */
+    /** Called when the user keeps the service. */
     onCancel: () => void;
 };
-
-const count = (n: number, noun: string) => `${n} ${noun}${n === 1 ? "" : "s"}`;
 
 /** Asks the user to confirm deleting a service, saying what it changes on the map. */
 export default function DeleteServiceDialog({
@@ -32,37 +26,12 @@ export default function DeleteServiceDialog({
 }: DeleteServiceDialogProps): JSX.Element {
     const name = [service.symbol, service.name && `(${service.name})`].filter(Boolean).join(" ");
     return (
-        <Dialog
+        <ConfirmDeleteDialog
             open={open}
-            onClose={onCancel}
-            aria-labelledby="delete-service-title"
-            aria-describedby="delete-service-text"
-            onContextMenu={(e) => {
-                // Right-clicking closes it, as clicking away does.
-                e.preventDefault();
-                onCancel();
-            }}>
-            <DialogTitle id="delete-service-title">Are you sure?</DialogTitle>
-            <DialogContent>
-                <DialogContentText id="delete-service-text">
-                    {`This deletes ${name ? `the ${name} service` : "this service"} and its ${count(lines, "line")}.`}
-                    {bullets > 0 && ` ${count(bullets, "bullet")} will be left with no symbol.`}
-                    {" This cannot be undone."}
-                </DialogContentText>
-            </DialogContent>
-            <DialogActions>
-                <Button
-                    autoFocus
-                    onClick={onCancel}>
-                    Cancel
-                </Button>
-                <Button
-                    variant="contained"
-                    color="error"
-                    onClick={onDelete}>
-                    Delete
-                </Button>
-            </DialogActions>
-        </Dialog>
+            onDelete={onDelete}
+            onCancel={onCancel}>
+            {`This deletes ${name ? `the ${name} service` : "this service"} and its ${countOf(lines, "line")}.`}
+            {bullets > 0 && ` ${countOf(bullets, "bullet")} will be left with no symbol.`}
+        </ConfirmDeleteDialog>
     );
 }

@@ -49,6 +49,7 @@ type InspectOptions = {
  * link in the dialog to a joined element (a bullet's station, a station's
  * bullets, a group's stations), switches to it. A station's dialog starts the
  * Add Bullet and Move Anchor tools for it; a station's or a group's starts Move and Rotate for it.
+ * A station's dialog also deletes it, once the user confirms it in a pop-up.
  */
 export default function useInspectTool(
     { active, document, updateDocument, modifiers }: ToolContext,

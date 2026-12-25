@@ -22,3 +22,6 @@ export const STR_SERVICE_END =
 export const STR_STATION_START = "Click on a cell to add the station label.";
 export const STR_STATION_LABEL = "Enter station name and text anchor position.";
 export const STR_STATION_BULLET = "Click cells to add bullets.";
+
+/** A number of things, such as "1 line" or "2 lines". */
+export const countOf = (n: number, noun: string): string => `${n} ${noun}${n === 1 ? "" : "s"}`;

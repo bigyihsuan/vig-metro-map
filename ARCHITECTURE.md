@@ -247,6 +247,8 @@ It includes a link to the station that owns the bullet.
 Inspecting a station allows the user to edit its label and its text anchor.
 It includes buttons to add more bullets, move the entire station, rotate the station bullets, and move the anchor (for diagonal stations).
 A list of bullets that the station owns is included.
+It also has a button for deleting the station. A pop-up asks the user to confirm, saying how much is deleted.
+Deleting a station deletes its bullets, and every line that starts or ends at one of them.
 
 ##### Inspecting Lines
 
