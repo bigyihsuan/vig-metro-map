@@ -30,7 +30,6 @@
     - [Map Elements](#map-elements)
       - [Add Bullet](#add-bullet)
       - [Add Station](#add-station)
-      - [Add Line](#add-line)
     - [Services](#services)
 
 
@@ -188,7 +187,7 @@ so that one line's outline does not cut into the other.
 ### Line limitations
 
 Lines may only connect to bullets of the same symbol.
-So if a line starts on an "A" bullet, it will only connect to other A bullets.
+Drawing a line gives its bullets the symbol of its [service](#services), so any bullets may be joined.
 Two bullets are joined by at most one line.
 
 A line stops at every bullet of its symbol that it passes exactly through the center of:
@@ -367,17 +366,6 @@ The Add Station tool adds a station to the document.
 
 The user may exit this flow at any time before the first bullet is added, and it will discard the station.
 
-#### Add Line
-
-The Add Line tool adds a line to the document.
-
-1. The user activates the tool. A toast shows directing the user to click on the starting bullet.
-1. After the user clicks on a bullet, that bullet becomes the starting point. A new toast directs the user to select the second bullet.
-1. When the second bullet is clicked, a preview of the line is shown, and a pop up appears to select the line color.
-1. When the user accepts the line color, the line is placed, and the tool is reset for another placement.
-
-The user may exit the flow at any time to discard placing the line.
-
 ### Services
 
 The services list is a mapping of a bullet symbol to its line color.
@@ -397,12 +385,15 @@ The user may edit properties of the service:
 - Full name
 - Color. All of the service's lines, those between two bullets with its symbol, take the new color.
 
-When the user has a service selected, they may draw lines like the Add Line tool.
-(TODO: replace the Add Line tool with the Services tool.)
-When a user places a line between two bullets, it overwrites the symbol of the two bullets to be the line's symbol.
-It does the same to every bullet the line passes exactly through the center of, whatever its symbol was,
-so the line is divided at each of them, as with the Add Line tool.
-The line takes the service's color, so there is no pop-up, and the tool is reset for another line.
+While a service is selected, the user may draw its lines:
+
+1. A toast shows directing the user to click on the starting bullet.
+1. After the user clicks on a bullet, that bullet becomes the starting point. A new toast directs the user to select the second bullet,
+   and a ghost of the line follows the cursor.
+1. When the second bullet is clicked, the line is placed in the service's color, and the user may draw another.
+
+Placing a line overwrites the symbols of its two bullets, and of every bullet it passes exactly through the center of,
+with the service's symbol, whatever they were before. The line is divided at each of them.
 Parts of the way that already have a line keep it, but it takes the service's color.
 Other lines at a bullet whose symbol was overwritten stay as they are.
 

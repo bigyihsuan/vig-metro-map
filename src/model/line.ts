@@ -31,15 +31,6 @@ export function createLine(from: Bullet, to: Bullet): Line {
 }
 
 /**
- * Whether a new line may join two bullets: they are different bullets with the
- * same symbol, and lines do not already join them all the way along the
- * straight path between them.
- */
-export function canConnect(doc: MapDocument, a: Bullet, b: Bullet): boolean {
-    return addLine(doc, createLine(a, b)) !== doc;
-}
-
-/**
  * The document with a new line added, divided at each bullet of the same symbol
  * on its way (see `splitLines`). Parts of the way that lines already cover keep
  * the lines they have. Unchanged if they cover all of it, or if the line's

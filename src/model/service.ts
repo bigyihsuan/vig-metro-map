@@ -90,7 +90,8 @@ export function editService(doc: MapDocument, symbol: string, next: Service): Ma
 /**
  * The document with a line of a service drawn between the bullets with these
  * IDs. They and every bullet the line passes exactly through the center of take
- * the service's symbol, so `addLine` divides the line at each of them. Parts of the way that already have a line keep it, in the service's color.
+ * the service's symbol, so `addLine` divides the line at each of them.
+ * Parts of the way that already have a line keep it, in the service's color.
  * Unchanged if the service already runs there, or if the bullets are missing or the same.
  */
 export function drawServiceLine(doc: MapDocument, service: Service, fromId: string, toId: string): MapDocument {

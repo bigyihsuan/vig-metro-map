@@ -14,7 +14,6 @@ export const Tool = {
     INSPECT: "inspect",
     ADD_BULLET: "addBullet",
     ADD_STATION: "addStation",
-    ADD_LINE: "addLine",
     SERVICE: "service",
     MOVE: "move",
     ROTATE: "rotate",

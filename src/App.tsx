@@ -15,7 +15,6 @@ import { type MapDocument } from "./model/document";
 import { cellAt, type Position } from "./model/point";
 import { stationsSelection } from "./model/selection";
 import useAddBulletTool, { type AddBulletTarget } from "./tools/addBullet/useAddBulletTool";
-import useAddLineTool from "./tools/addLine/useAddLineTool";
 import useAddStationTool from "./tools/addStation/useAddStationTool";
 import useInspectTool from "./tools/inspect/useInspectTool";
 import useMoveTool from "./tools/move/useMoveTool";
@@ -108,7 +107,6 @@ export default function App(): JSX.Element {
         [Tool.ADD_STATION]: useAddStationTool(toolContext(Tool.ADD_STATION), {
             onLabelPlaced: (label) => addBulletsTo({ station: uuidv4(), label }),
         }),
-        [Tool.ADD_LINE]: useAddLineTool(toolContext(Tool.ADD_LINE)),
         [Tool.SERVICE]: useServiceTool(toolContext(Tool.SERVICE), {
             symbol: serviceSymbol,
             onSymbolChange: setServiceSymbol,
@@ -217,17 +215,6 @@ export default function App(): JSX.Element {
                             fullWidth
                             color="primary">
                             Add Station
-                        </ToggleButton>
-                    </SidebarSection>
-                    <SidebarSection label="Lines">
-                        <ToggleButton
-                            value={Tool.ADD_LINE}
-                            selected={activeTool === Tool.ADD_LINE}
-                            onChange={() => toggleTool(Tool.ADD_LINE)}
-                            size="small"
-                            fullWidth
-                            color="primary">
-                            Add Line
                         </ToggleButton>
                     </SidebarSection>
                     <SidebarSection label="Services">

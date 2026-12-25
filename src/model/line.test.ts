@@ -2,17 +2,7 @@ import { describe, expect, it } from "vitest";
 import { createBulletAppearance } from "./bullet";
 import { createMapDocument, type MapDocument } from "./document";
 import { elementExists } from "./elementRef";
-import {
-    addLine,
-    bulletAt,
-    canConnect,
-    createLine,
-    joinedLines,
-    lineEnds,
-    recolorLine,
-    splitLines,
-    type Line,
-} from "./line";
+import { addLine, bulletAt, createLine, joinedLines, lineEnds, recolorLine, splitLines, type Line } from "./line";
 import { moveElement } from "./move";
 import { createStation } from "./station";
 
@@ -36,9 +26,9 @@ describe("addLine", () => {
     it("refuses other symbols, missing bullets, the same bullet, and bullets already joined", () => {
         expect(addLine(doc, createLine(c, a2))).toBe(doc);
         expect(addLine({ ...doc, stations: [north] }, createLine(a, a2)).lines).toEqual([]);
-        expect(canConnect(doc, a, a)).toBe(false);
-        expect(canConnect(joined, a, a2)).toBe(false);
-        expect(canConnect(joined, a2, a)).toBe(false);
+        expect(addLine(doc, createLine(a, a))).toBe(doc);
+        expect(addLine(joined, createLine(a, a2))).toBe(joined);
+        expect(addLine(joined, createLine(a2, a))).toBe(joined);
     });
 });
 
@@ -83,8 +73,8 @@ describe("dividing lines", () => {
         const all = addLine(first, createLine(b0, b6));
         expect(routes(all)).toEqual(["2,0 - 4,0", "0,0 - 2,0", "4,0 - 6,0"]);
         expect(all.lines[0]).toBe(first.lines[0]);
-        expect(canConnect(all, b0, b6)).toBe(false);
-        expect(canConnect(all, b4, b0)).toBe(false);
+        expect(addLine(all, createLine(b0, b6))).toBe(all);
+        expect(addLine(all, createLine(b4, b0))).toBe(all);
     });
 
     it("lets a line join bullets that each have other lines", () => {
@@ -93,7 +83,7 @@ describe("dividing lines", () => {
         let map = createMapDocument([s0, s6, top, far]);
         map = addLine(map, createLine(b0, top.bullets[0]));
         map = addLine(map, createLine(b6, far.bullets[0]));
-        expect(canConnect(map, b0, b6)).toBe(true);
+        expect(addLine(map, createLine(b0, b6)).lines).toHaveLength(3);
     });
 
     it("divides a line at a bullet added to it", () => {
