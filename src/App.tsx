@@ -16,6 +16,7 @@ import { cellAt, type Position } from "./model/point";
 import { stationsSelection } from "./model/selection";
 import useAddBulletTool, { type AddBulletTarget } from "./tools/addBullet/useAddBulletTool";
 import useAddStationTool from "./tools/addStation/useAddStationTool";
+import useDeleteTool from "./tools/delete/useDeleteTool";
 import useInspectTool from "./tools/inspect/useInspectTool";
 import useMoveTool from "./tools/move/useMoveTool";
 import useMoveAnchorTool from "./tools/moveAnchor/useMoveAnchorTool";
@@ -125,6 +126,7 @@ export default function App(): JSX.Element {
             station: anchorStation,
             onExit: () => setActiveTool(Tool.INSPECT),
         }),
+        [Tool.DELETE]: useDeleteTool(toolContext(Tool.DELETE)),
     };
     const active = tools[activeTool];
     /**
@@ -204,6 +206,15 @@ export default function App(): JSX.Element {
                                 color="primary">
                                 Rotate
                             </ToggleButton>
+                            <ToggleButton
+                                value={Tool.DELETE}
+                                selected={activeTool === Tool.DELETE}
+                                onChange={() => toggleTool(Tool.DELETE)}
+                                size="small"
+                                fullWidth
+                                color="primary">
+                                Delete
+                            </ToggleButton>
                         </ToggleButtonGroup>
                     </SidebarSection>
                     <SidebarSection label="Stations">
@@ -246,10 +257,10 @@ export default function App(): JSX.Element {
                         onCellClick={active.onCellClick}
                         onRightClick={() => setActiveTool(Tool.INSPECT)}
                         cursor={active.cursor}>
-                        {/* Only Inspect works on lines; for other tools, clicks go through them to the map. */}
+                        {/* Only Inspect and Delete work on lines; for other tools, clicks go through them to the map. */}
                         <LinesView
                             document={active.preview ?? mapDocument}
-                            inspectable={activeTool === Tool.INSPECT}
+                            inspectable={activeTool === Tool.INSPECT || activeTool === Tool.DELETE}
                         />
                         {mapDocument.stations
                             .filter((station) => !active.hiddenStations?.includes(station.id))

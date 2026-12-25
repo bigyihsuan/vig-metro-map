@@ -11,7 +11,7 @@
     overflow: hidden;
 }
 
-/* Clickable map elements show they can be picked, by Inspect or Move. */
+/* Clickable map elements show they can be picked, such as by Inspect or Move. */
 .map-workspace.picking [data-element-ref] {
     cursor: pointer;
 }

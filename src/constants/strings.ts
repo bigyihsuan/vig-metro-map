@@ -15,6 +15,9 @@ export const STR_ROTATE_START_SHIFT = "Shift-click to add or remove stations.";
 export const STR_ROTATE_PIVOT = "Click on a cell to set the pivot point.";
 export const STR_ROTATE_DURING = "Click on a cell to place.";
 
+export const STR_DELETE_START = "Click on a bullet, line or station label to delete it.";
+export const STR_DELETE_BLOCKED = "This bullet holds its station's shape together, so it cannot be deleted.";
+
 export const STR_SERVICE_START = "Click on a bullet to start a line of this service.";
 export const STR_SERVICE_END =
     "Click on another bullet to end the line. Bullets it is drawn over take the service's symbol.";
@@ -22,6 +25,9 @@ export const STR_SERVICE_END =
 export const STR_STATION_START = "Click on a cell to add the station label.";
 export const STR_STATION_LABEL = "Enter station name and text anchor position.";
 export const STR_STATION_BULLET = "Click cells to add bullets.";
+
+/** A station's name on one line; its line breaks are only for the map. */
+export const singleLine = (name: string): string => name.replace(/\s*\n\s*/g, " ");
 
 /** A number of things, such as "1 line" or "2 lines". */
 export const countOf = (n: number, noun: string): string => `${n} ${noun}${n === 1 ? "" : "s"}`;

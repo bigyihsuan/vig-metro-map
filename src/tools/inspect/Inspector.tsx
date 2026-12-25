@@ -12,10 +12,10 @@ import type { JSX } from "react/jsx-runtime";
 import BulletFields from "../../components/BulletFields";
 import BulletIcon from "../../components/BulletIcon";
 import ColorField from "../../components/ColorField";
-import ConfirmDeleteDialog from "../../components/ConfirmDeleteDialog";
+import DeleteStationDialog from "../../components/DeleteStationDialog";
 import Fields from "../../components/Fields";
 import LabelAlignField from "../../components/LabelAlignField";
-import { countOf } from "../../constants/strings";
+import { singleLine } from "../../constants/strings";
 import type { Bullet } from "../../model/bullet";
 import { deleteStation, type MapDocument } from "../../model/document";
 import {
@@ -102,6 +102,7 @@ export default function Inspector({
         if (!station) return null;
         return (
             <StationInspector
+                document={document}
                 station={station}
                 onRename={(name) => updateDocument((doc) => renameStation(doc, station.id, name))}
                 onAlign={(align) => updateDocument((doc) => alignStationLabel(doc, station.id, align))}
@@ -111,7 +112,6 @@ export default function Inspector({
                 onMove={() => onMove([station.id])}
                 onRotate={() => onRotate([station.id])}
                 onMoveAnchor={() => onMoveAnchor(station.id)}
-                lineCount={document.lines.length - deleteStation(document, station.id).lines.length}
                 onDelete={() => updateDocument((doc) => deleteStation(doc, station.id))}
             />
         );
@@ -153,6 +153,7 @@ export default function Inspector({
 }
 
 type StationInspectorProps = {
+    document: MapDocument;
     station: Station;
     /** Called with each valid name as it is typed. */
     onRename: (name: string) => void;
@@ -163,13 +164,12 @@ type StationInspectorProps = {
     onMove: () => void;
     onRotate: () => void;
     onMoveAnchor: () => void;
-    /** How many lines are deleted with the station. */
-    lineCount: number;
     /** Called once the user confirms deleting the station. */
     onDelete: () => void;
 };
 
 function StationInspector({
+    document,
     station,
     onRename,
     onAlign,
@@ -179,7 +179,6 @@ function StationInspector({
     onMove,
     onRotate,
     onMoveAnchor,
-    lineCount,
     onDelete,
 }: StationInspectorProps): JSX.Element {
     // Kept apart from the document so the field can be blank for a moment
@@ -248,12 +247,13 @@ function StationInspector({
                 </ActionButton>
             </Fields>
             {/* Outside the fields, so that Enter in the pop-up does not also close the inspector. */}
-            <ConfirmDeleteDialog
+            <DeleteStationDialog
                 open={deleting}
+                document={document}
+                station={station}
                 onDelete={onDelete}
-                onCancel={() => setDeleting(false)}>
-                {`This deletes ${singleLine(station.label.name)}, with its ${countOf(station.bullets.length, "bullet")} and the ${countOf(lineCount, "line")} connected to it.`}
-            </ConfirmDeleteDialog>
+                onCancel={() => setDeleting(false)}
+            />
         </>
     );
 }
@@ -327,9 +327,6 @@ function Link({ icon, text, onClick }: LinkProps): JSX.Element {
         </ListItemButton>
     );
 }
-
-/** A station's name on one line; its line breaks are only for the map. */
-const singleLine = (name: string) => name.replace(/\s*\n\s*/g, " ");
 
 function StationLink({ station, onSelect }: { station: Station; onSelect: (ref: ElementRef) => void }): JSX.Element {
     return (

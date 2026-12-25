@@ -18,6 +18,7 @@ export const Tool = {
     MOVE: "move",
     ROTATE: "rotate",
     MOVE_ANCHOR: "moveAnchor",
+    DELETE: "delete",
 } as const;
 export type Tool = (typeof Tool)[keyof typeof Tool];
 

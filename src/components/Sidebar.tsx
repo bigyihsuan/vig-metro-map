@@ -14,9 +14,9 @@ import Typography from "@mui/material/Typography";
 import { useLayoutEffect, useRef, useState, type KeyboardEvent, type PointerEvent, type ReactNode } from "react";
 import type { JSX } from "react/jsx-runtime";
 
-export const SIDEBAR_DEFAULT_WIDTH = 260;
+export const SIDEBAR_DEFAULT_WIDTH = 320;
 /** Lower bound on the width, so the tools have room; a wider header raises it. */
-const SIDEBAR_MIN_WIDTH = 260;
+const SIDEBAR_MIN_WIDTH = 320;
 export const SIDEBAR_MAX_WIDTH = SIDEBAR_MIN_WIDTH * 2;
 /** Width (px) of the invisible grab area straddling the sidebar's right edge. */
 const HANDLE_PX = 8;

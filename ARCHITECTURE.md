@@ -27,6 +27,7 @@
       - [Move](#move)
       - [Move Anchor](#move-anchor)
       - [Rotate](#rotate)
+      - [Delete](#delete)
     - [Map Elements](#map-elements)
       - [Add Bullet](#add-bullet)
       - [Add Station](#add-station)
@@ -336,6 +337,24 @@ Each station turns as a whole, so it keeps its shape:
   so a straight run of single-bullet stations stays a run of neighbors.
 - Its bullets turn about its anchor by exactly 45 degrees a step, staying in the same slots.
 - Its label does not turn: it keeps its offset from the anchor, moving as far as the anchor does.
+
+#### Delete
+
+The delete tool deletes elements from the map.
+
+1. The user activates the tool.
+2. The user clicks on an element to delete it:
+   - Clicking a line deletes it. Its bullets stay.
+   - Clicking a bullet deletes it, and every line that starts or ends at it.
+     The station's anchor stays where it is, unless the station's new shape has no place for it there;
+     then it goes to one of the station's other bullets.
+   - Clicking a station label gives the same confirmation pop-up as the station's inspector before deleting the station.
+     So does clicking a station's only bullet, as a station cannot be without bullets.
+3. The tool stays active for the next deletion.
+
+A bullet cannot be deleted if the station's other bullets would not make a line or L shape without it,
+such as the corner of a longer L, or if they would overlap another station's bullets.
+The cursor and the directions show this when the bullet is hovered.
 
 ### Map Elements
 
