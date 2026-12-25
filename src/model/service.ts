@@ -78,13 +78,19 @@ export function editService(doc: MapDocument, symbol: string, next: Service): Ma
     if (next.color !== doc.services[i].color) out = recolorLines(out, lines, next.color);
     if (next.symbol === symbol) return out;
 
-    // A blank bullet may just not have its symbol yet, so a service with no
-    // symbol has only the bullets that its lines join.
-    const joined = new Set(lines.flatMap((line) => [line.from, line.to]));
-    const bullets = doc.stations
-        .flatMap((s) => s.bullets)
-        .filter((b) => b.symbol === symbol && (symbol !== "" || joined.has(b.id)));
-    return relabelBullets(out, bullets, next.symbol);
+    return relabelBullets(out, serviceBullets(doc, symbol), next.symbol);
+}
+
+/**
+ * The document without the service with this symbol and its lines. Its bullets
+ * stay, with no symbol. Unchanged if there is no such service.
+ */
+export function deleteService(doc: MapDocument, symbol: string): MapDocument {
+    if (!getService(doc, symbol)) return doc;
+    const deleted = new Set(serviceLines(doc, symbol));
+    const lines = doc.lines.filter((line) => !deleted.has(line));
+    const services = doc.services.filter((s) => s.symbol !== symbol);
+    return relabelBullets({ ...doc, lines, services }, serviceBullets(doc, symbol), "");
 }
 
 /**
@@ -101,6 +107,17 @@ export function drawServiceLine(doc: MapDocument, service: Service, fromId: stri
     const line = { ...createLine(from, to), color: service.color };
     const drawn = addLine(relabelBullets(doc, bulletsOnWay(doc, fromId, toId), service.symbol), line);
     return recolorLines(drawn, linesAlong(drawn, line), service.color);
+}
+
+/**
+ * The bullets of the service with this symbol. A blank bullet may just not have
+ * its symbol yet, so a service with no symbol has only those that its lines join.
+ */
+export function serviceBullets(doc: MapDocument, symbol: string): Bullet[] {
+    const joined = new Set(serviceLines(doc, symbol).flatMap((line) => [line.from, line.to]));
+    return doc.stations
+        .flatMap((s) => s.bullets)
+        .filter((b) => b.symbol === symbol && (symbol !== "" || joined.has(b.id)));
 }
 
 /** The lines of the service with this symbol: those whose bullets both have it. */

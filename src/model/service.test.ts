@@ -7,6 +7,7 @@ import {
     canChangeSymbol,
     createNewService,
     createService,
+    deleteService,
     drawServiceLine,
     editService,
     getService,
@@ -146,5 +147,33 @@ describe("editService", () => {
         expect(canChangeSymbol(map, "A", "A")).toBe(true);
         expect(editService(map, "A", { ...A, symbol: "C" })).toBe(map);
         expect(editService(map, "Z", A)).toBe(map);
+    });
+});
+
+describe("deleteService", () => {
+    it("removes the service and its lines, but not others of its color", () => {
+        const blueC = { ...C, color: BLUE };
+        const map = { ...row("", "", "", ""), services: [A, blueC] };
+        const out = deleteService(draw(draw(map, A, 0, 1), blueC, 2, 3), "A");
+        expect(out.services).toEqual([blueC]);
+        expect(lines(out)).toEqual([[2, 3, BLUE]]);
+    });
+
+    it("keeps its bullets, with no symbol", () => {
+        const map = draw(row("", "", "C", "A"), A, 0, 1);
+        const out = deleteService(map, "A");
+        expect(bullets(out)).toEqual(bullets(map).map((b) => (b.symbol === "A" ? { ...b, symbol: "" } : b)));
+    });
+
+    it("keeps other lines at its bullets", () => {
+        const map = draw(draw(row("", "", ""), C, 0, 1), A, 1, 2);
+        const out = deleteService(map, "A");
+        expect(symbols(out)).toEqual(["C", "", ""]);
+        expect(lines(out)).toEqual([[0, 1, ORANGE]]);
+    });
+
+    it("leaves the document alone when there is no such service", () => {
+        const map = row("Z");
+        expect(deleteService(map, "Z")).toBe(map);
     });
 });

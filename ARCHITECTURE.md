@@ -397,4 +397,9 @@ with the service's symbol, whatever they were before. The line is divided at eac
 Parts of the way that already have a line keep it, but it takes the service's color.
 Other lines at a bullet whose symbol was overwritten stay as they are.
 
+The service's dialog has a button for deleting the service. A pop-up asks the user to confirm, saying how much is deleted.
+Deleting a service deletes its lines, those between two bullets with its symbol, whatever their color.
+It goes by symbol and never by color, as services may share a color.
+The service's bullets stay, with their symbol made empty. Other lines at those bullets stay as they are.
+
 Closing the service's dialog, or exiting the tool in the usual ways, keeps all changes and returns to the Inspect tool.

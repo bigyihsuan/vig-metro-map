@@ -1,3 +1,4 @@
+import Button from "@mui/material/Button";
 import TextField from "@mui/material/TextField";
 import { useState } from "react";
 import type { JSX } from "react/jsx-runtime";
@@ -13,6 +14,8 @@ type ServiceEditorProps = {
     onChange: (service: Service) => void;
     /** Called when the user confirms, with Enter or the Done button. */
     onDone: () => void;
+    /** Called when the user presses the Delete button. */
+    onDelete: () => void;
 };
 
 /**
@@ -20,7 +23,13 @@ type ServiceEditorProps = {
  * changes on leaving its field or the dialog, since a half-typed symbol
  * could match the bullets of another service.
  */
-export default function ServiceEditor({ service, isSymbolFree, onChange, onDone }: ServiceEditorProps): JSX.Element {
+export default function ServiceEditor({
+    service,
+    isSymbolFree,
+    onChange,
+    onDone,
+    onDelete,
+}: ServiceEditorProps): JSX.Element {
     const [symbol, setSymbol] = useState(service.symbol);
     const free = isSymbolFree(symbol);
 
@@ -60,6 +69,14 @@ export default function ServiceEditor({ service, isSymbolFree, onChange, onDone 
                 color={service.color}
                 onChange={(color) => onChange({ ...service, color })}
             />
+            <Button
+                size="small"
+                variant="outlined"
+                color="error"
+                data-action="delete-service"
+                onClick={onDelete}>
+                Delete Service
+            </Button>
         </Fields>
     );
 }
