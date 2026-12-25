@@ -7,7 +7,7 @@ import StationAnchorMarker from "../../components/StationAnchorMarker";
 import { CELL_PX, LINE_WIDTH, P_PX, U_PX } from "../../constants/units";
 import type { MapDocument } from "../../model/document";
 import { getBullet, getBulletStation, getLine, getStation } from "../../model/elementRef";
-import { linePath } from "../../model/line";
+import { linePaths } from "../../model/line";
 import type { LinePath } from "../../model/linePath";
 import type { Position } from "../../model/point";
 import type { Selection } from "../../model/selection";
@@ -145,7 +145,7 @@ export default function SelectionHighlight({
     }
     if (selected.kind === "line") {
         const line = getLine(document, selected);
-        const path = line && linePath(document, line);
+        const path = line && linePaths(document).get(line.id);
         return path && <LineHighlight path={path} />;
     }
     const bullet = getBullet(document, selected);

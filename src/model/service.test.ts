@@ -118,13 +118,13 @@ describe("drawing turns", () => {
     const VERTICAL: LineShape = { kind: "turn", first: "vertical" };
     const at = (x: number, y: number) =>
         createStation({ name: `${x},${y}`, point: { x, y: y + 1 } }, [createBulletAppearance({ x, y }, "")]);
-    // From (0, 0) to (5, 2), a turn that starts horizontally is straight up to (3, 0).
-    const map = createMapDocument([at(0, 0), at(5, 2), at(2, 0), at(0, 1)], [], [A, C]);
+    // From (0, 0) to (5, 2), a turn that starts horizontally is straight up to (4, 0).
+    const map = createMapDocument([at(0, 0), at(5, 2), at(2, 0), at(1, 1)], [], [A, C]);
     const drawTurn = (d: MapDocument, shape: LineShape, from = 0, to = 1, service = A) =>
         drawServiceLine(d, service, bullets(d)[from].id, bullets(d)[to].id, shape);
     const shapes = (d: MapDocument) => d.lines.map((l) => l.shape);
 
-    it("overwrites and divides at the bullets on its straight leg only", () => {
+    it("overwrites and divides at the bullets on its straight legs only", () => {
         const out = drawTurn(map, HORIZONTAL);
         expect(symbols(out)).toEqual(["A", "A", "A", ""]);
         expect(lines(out)).toEqual([

@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { createBulletAppearance } from "./bullet";
 import { createMapDocument } from "./document";
-import { addLine, createLine, linePath } from "./line";
+import { addLine, createLine, linePaths } from "./line";
 import type { Point } from "./point";
 import { rotatePoint, rotateStations, stepsToward } from "./rotate";
 import { bulletPositions, createStation, isValidStationLayout, stationTransferBars } from "./station";
@@ -155,8 +155,8 @@ describe("turning lines", () => {
         expect([4, 1, 3].map((steps) => first(steps))).toEqual(["horizontal", "horizontal", "horizontal"]);
         for (const steps of [2, 4, 6]) {
             const out = rotateStations(doc, both, origin, steps)!;
-            const before = linePath(doc, doc.lines[0])!.arc!;
-            const after = linePath(out, out.lines[0])!.arc!;
+            const before = linePaths(doc).get(doc.lines[0].id)!.arc!;
+            const after = linePaths(out).get(out.lines[0].id)!.arc!;
             expect(after.corner).toEqual(rotatePoint(before.corner, origin, steps));
             expect(after).toMatchObject({ radius: before.radius, clockwise: before.clockwise });
         }

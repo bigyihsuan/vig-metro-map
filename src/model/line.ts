@@ -10,6 +10,7 @@ import {
     STRAIGHT,
     straightLegs,
     traceLine,
+    traceLines,
     type LineEnds,
     type LinePath,
     type LineShape,
@@ -157,7 +158,8 @@ export function bulletsOnWay(doc: MapDocument, fromId: string, toId: string, sha
 
 /**
  * The two bullets, and between them, in order, those of `placed` that are on
- * the straight parts of a line of this shape joining them.
+ * the straight parts of a line of this shape joining them. A turn is taken to
+ * be as tight as it can be, whatever lines are beside it, so that they do not change where it is divided.
  */
 function bulletsBetween(
     placed: readonly PlacedBullet[],
@@ -224,10 +226,18 @@ export function lineEnds(doc: MapDocument, line: Line): LineEnds | null {
     return from && to && { from, to };
 }
 
-/** Where a line runs on the map, or null if one of its bullets is not in the document. */
-export function linePath(doc: MapDocument, line: Line): LinePath | null {
-    const ends = lineEnds(doc, line);
-    return ends && traceLine(ends, line.shape);
+/**
+ * Where the document's lines run on the map, by their IDs, less any with a
+ * bullet that is not in the document. They are traced together, as a turn's
+ * radius depends on the turns beside it (see `traceLines`).
+ */
+export function linePaths(doc: MapDocument): Map<string, LinePath> {
+    const placed = doc.lines.flatMap(({ id, shape }, i) => {
+        const ends = lineEnds(doc, doc.lines[i]);
+        return ends ? [{ id, ends, shape }] : [];
+    });
+    const paths = traceLines(placed);
+    return new Map(placed.map(({ id }, i) => [id, paths[i]]));
 }
 
 /** Where the bullet with this ID is on the map, or null if it is not in the document. */

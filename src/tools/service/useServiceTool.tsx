@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
-import { LineStroke } from "../../components/Line";
+import { LineGhost } from "../../components/Line";
 import { STR_SERVICE_END, STR_SERVICE_FLIP, STR_SERVICE_START } from "../../constants/strings";
-import { bulletAt, bulletPosition, turnStart } from "../../model/line";
+import { bulletAt, bulletPosition, linePaths, turnStart } from "../../model/line";
 import { STRAIGHT, traceLine, type LineShape } from "../../model/linePath";
 import { otherAxis, type Point, type Position } from "../../model/point";
 import {
@@ -84,8 +84,11 @@ export default function useServiceTool(
         const first = turnStart(document, startId, id);
         return { kind: "turn", first: flipped ? otherAxis(first) : first };
     };
-    const canDrawTo = (id: string) =>
-        startId !== null && drawServiceLine(document, service, startId, id, shapeTo(id)) !== document;
+    /** The document with the line drawn to the bullet with this ID, or null if it cannot be. */
+    const drawnTo = (id: string) => {
+        const drawn = startId === null ? document : drawServiceLine(document, service, startId, id, shapeTo(id));
+        return drawn === document ? null : drawn;
+    };
 
     const onCellClick = (_point: Point, _client: { x: number; y: number }, _target: Element, position: Position) => {
         const bullet = bulletAt(document, position);
@@ -94,7 +97,7 @@ export default function useServiceTool(
             setStartId(bullet.id);
             return;
         }
-        if (!canDrawTo(bullet.id)) return;
+        if (!drawnTo(bullet.id)) return;
         const shape = shapeTo(bullet.id);
         updateDocument((doc) => drawServiceLine(doc, service, startId, bullet.id, shape));
         setStartId(null);
@@ -151,22 +154,24 @@ export default function useServiceTool(
         };
     }
 
-    const end = hovered && canDrawTo(hovered.id) ? bulletPosition(document, hovered.id) : null;
-    /** The line's loose end: on the bullet it would go to, else at the pointer. */
-    const to = end ?? hoverPosition;
+    const drawn = hovered && drawnTo(hovered.id);
+    const end = drawn && bulletPosition(document, hovered.id);
+    /** Where the line would go: just as it would be placed on the hovered bullet, else out to the pointer. */
+    const ghost = () => {
+        if (!drawn) return hoverPosition ? [traceLine({ from, to: hoverPosition }, shapeTo(hovered?.id))] : [];
+        const paths = linePaths(drawn);
+        return drawn.lines.filter((line) => !document.lines.includes(line)).flatMap((line) => paths.get(line.id) ?? []);
+    };
     return {
         onCellClick,
         hint: canFlip ? [STR_SERVICE_END, STR_SERVICE_FLIP] : [STR_SERVICE_END],
         cursor: end ? "pointer" : hovered ? "not-allowed" : "crosshair",
         gridLayer: (
             <>
-                {to && (
-                    <LineStroke
-                        path={traceLine({ from, to }, shapeTo(hovered?.id))}
-                        color={service.color}
-                        ghost
-                    />
-                )}
+                <LineGhost
+                    paths={ghost()}
+                    color={service.color}
+                />
                 <BulletHighlight position={from} />
                 {end && <BulletHighlight position={end} />}
             </>

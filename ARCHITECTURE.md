@@ -203,6 +203,7 @@ A line stops at every bullet of its symbol that it passes exactly through the ce
 
 A [turn](#turns) is divided only at bullets on its straight legs, not on its arc.
 The part with the arc stays a turn, and the other parts are straight lines.
+Where it is divided does not depend on the lines beside it: its arc is taken to have the minimum radius.
 
 A line cannot be drawn where lines already join its two bullets all the way along,
 so lines of the same symbol never exactly overlap.
@@ -445,9 +446,14 @@ Turns have a start and end point like other segments in a line.
 The minimum turn is a "radius" 1 curve (start and end points are diagonally adjacent on the grid).
 
 A 90-degree turn starts horizontally or vertically, and ends at a right angle to that.
-It is a quarter circle with the largest radius that fits between its two bullets,
-with a straight leg on the longer side for the rest of the way.
-Lines that run side by side therefore turn around the same center, which keeps them the same distance apart.
+It is a quarter circle as tight as it can be, with straight legs before and after it for the rest of the way:
+
+- A turn has radius 1, the minimum.
+- A turn that goes around another, one cell farther out on both legs, has a radius one larger than it.
+  Lines that run side by side therefore turn around the same center, which keeps them the same distance apart.
+- Where its bullets are too close to its corner for that radius, a turn has the largest radius that fits.
+
+The radius is worked out from the lines on the map, not stored, so it changes as lines beside it are added or removed.
 A turn whose bullets are in the same row or column is drawn straight, until they move apart again.
 
 A new turn starts at a right angle to the row of bullets it leaves, going by the arm its bullet is on in an L-shaped station.

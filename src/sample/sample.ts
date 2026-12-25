@@ -21,7 +21,7 @@ function bulletRow(symbols: string[], start: Point, dx: number, dy: number): Bul
 export const SAMPLE_DOCUMENT: MapDocument = createMapDocument(
     [
         createStation(
-            createStationLabel("59 St-Columbus Circle", { x: -3, y: -10 }, { horizontal: "right", vertical: "middle" }),
+            createStationLabel("59 St", { x: -3, y: -10 }, { horizontal: "right", vertical: "middle" }),
             bulletRow("ACBD".split(""), { x: -2, y: -10 }, 1, 0),
         ),
         createStation(
@@ -29,12 +29,12 @@ export const SAMPLE_DOCUMENT: MapDocument = createMapDocument(
             bulletRow("CE".split(""), { x: -1, y: -4 }, 1, 0),
         ),
         createStation(
-            createStationLabel("42 St", { x: -3, y: 0 }, { horizontal: "right", vertical: "middle" }),
-            bulletRow("ACE".split(""), { x: -2, y: 0 }, 1, 0),
+            createStationLabel("42 St", { x: -3, y: 1 }, { horizontal: "right", vertical: "middle" }),
+            bulletRow("ACE".split(""), { x: -2, y: 1 }, 1, 0),
         ),
         createStation(
-            createStationLabel("7 Av", { x: 5, y: -8 }, { horizontal: "left", vertical: "middle" }),
-            bulletRow("DBE".split(""), { x: 5, y: -7 }, 0, 1),
+            createStationLabel("7 Av", { x: 7, y: -8 }, { horizontal: "left", vertical: "middle" }),
+            bulletRow("DBE".split(""), { x: 7, y: -7 }, 0, 1),
         ),
     ],
     [],

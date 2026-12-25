@@ -8,6 +8,7 @@ import {
     createLine,
     joinedLines,
     lineEnds,
+    linePaths,
     recolorLine,
     splitLines,
     turnStart,
@@ -130,36 +131,65 @@ describe("dividing lines", () => {
 
 describe("dividing turns", () => {
     const turn: LineShape = { kind: "turn", first: "horizontal" };
-    // Right along y = 0 to (3, 0), around (3, 5) at radius 5, and down to (8, 5).
+    // Right along y = 0 to (7, 0), around (7, 1) at radius 1, and down x = 8 to (8, 5).
     const [start, end] = [stop(0, 0), stop(8, 5)];
     const line = createLine(start.bullets[0], end.bullets[0], turn);
     const divide = (...on: ReturnType<typeof stop>[]) => addLine(createMapDocument([start, end, ...on]), line);
 
-    it("divides at bullets on the straight leg, up to where the arc starts, leaving one turn", () => {
-        const out = divide(stop(3, 0), stop(1, 0));
-        expect(routes(out)).toEqual(["0,0 - 1,0", "1,0 - 3,0", "3,0 - 8,5"]);
-        expect(out.lines.map((l) => l.shape)).toEqual([STRAIGHT, STRAIGHT, turn]);
+    it("divides at bullets on both straight legs, up to where the arc starts and ends, leaving one turn", () => {
+        const out = divide(stop(7, 0), stop(8, 3), stop(1, 0), stop(8, 1));
+        expect(routes(out)).toEqual(["0,0 - 1,0", "1,0 - 7,0", "7,0 - 8,1", "8,1 - 8,3", "8,3 - 8,5"]);
+        expect(out.lines.map((l) => l.shape)).toEqual([STRAIGHT, STRAIGHT, turn, STRAIGHT, STRAIGHT]);
     });
 
-    it("divides on the leg after the arc", () => {
-        const down = stop(5, 8);
-        const out = addLine(
-            createMapDocument([start, down, stop(5, 6)]),
-            createLine(start.bullets[0], down.bullets[0], turn),
+    it("divides where it would without lines beside it", () => {
+        // An inner turn makes the line's radius 2, but not the bullet at (7, 0) any less on its way.
+        const [a1, b1] = [stop(0, 1), stop(7, 5)];
+        const map = addLine(
+            createMapDocument([start, end, a1, b1, stop(7, 0)]),
+            createLine(a1.bullets[0], b1.bullets[0], turn),
         );
-        expect(routes(out)).toEqual(["0,0 - 5,6", "5,6 - 5,8"]);
-        expect(out.lines.map((l) => l.shape)).toEqual([turn, STRAIGHT]);
+        expect(routes(addLine(map, line)).slice(1)).toEqual(["0,0 - 7,0", "7,0 - 8,5"]);
     });
 
-    it("does not divide at bullets on the arc, at the corner, or on the straight way across", () => {
-        // (6, 1) is 5 cells from the arc's center, (3, 5).
-        const out = divide(stop(6, 1), stop(8, 0), stop(4, 2.5));
+    it("does not divide at bullets at the corner, or on the straight way across", () => {
+        const out = divide(stop(8, 0), stop(4, 2.5));
         expect(out.lines).toEqual([line]);
     });
 
     it("keeps the turn when a line's bullet moves", () => {
         const moved = moveElement(divide(), { kind: "stations", stations: [end.id] }, { x: 0, y: -2 })!;
         expect(moved.lines).toEqual([line]);
+    });
+});
+
+describe("linePaths", () => {
+    it("traces the document's lines together", () => {
+        const turn: LineShape = { kind: "turn", first: "vertical" };
+        // As the B and D between 59 St and 7 Av, and the E from 50 St.
+        const top = createStation({ name: "59 St", point: { x: 0, y: 0 } }, [
+            createBulletAppearance({ x: 2, y: 0 }, "B"),
+            createBulletAppearance({ x: 3, y: 0 }, "D"),
+        ]);
+        const right = createStation({ name: "7 Av", point: { x: 7, y: 2 } }, [
+            createBulletAppearance({ x: 7, y: 4 }, "B"),
+            createBulletAppearance({ x: 7, y: 3 }, "D"),
+            createBulletAppearance({ x: 7, y: 5 }, "E"),
+        ]);
+        const low = stop(2, 6, "E");
+        const [lineB, lineD, lineE] = [
+            createLine(top.bullets[0], right.bullets[0], turn),
+            createLine(top.bullets[1], right.bullets[1], turn),
+            createLine(low.bullets[0], right.bullets[2], turn),
+        ];
+        const paths = linePaths(createMapDocument([top, right, low], [lineB, lineD, lineE]));
+        expect(paths.get(lineB.id)?.arc).toMatchObject({ radius: 2, start: { x: 2, y: 2 }, end: { x: 4, y: 4 } });
+        expect(paths.get(lineD.id)?.arc).toMatchObject({ radius: 1, start: { x: 3, y: 2 }, end: { x: 4, y: 3 } });
+        expect(paths.get(lineE.id)?.arc?.radius).toBe(1);
+    });
+
+    it("leaves out a line with a missing bullet", () => {
+        expect(linePaths({ ...joined, stations: [north] }).size).toBe(0);
     });
 });
 
