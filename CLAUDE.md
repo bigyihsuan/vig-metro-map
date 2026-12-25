@@ -23,3 +23,8 @@ wsl -d Ubuntu --cd /mnt/d/Programming/GithubRepos/vig-metro-map -- bash -c ". ~/
 ## Linefeeds
 
 Use LF only.
+
+## UI Testing
+
+Do not attempt to test the UI through headless browsers, etc.
+Let the human test and give feedback on the UI.
