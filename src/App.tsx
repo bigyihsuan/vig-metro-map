@@ -26,7 +26,7 @@ import { ThemeProvider } from "@mui/material/styles";
 import { theme } from "./theme";
 import { STR_TOOL_EXIT, STR_TOOL_EXIT_POPUP } from "./constants/strings";
 import { SAMPLE_DOCUMENT } from "./sample";
-import { Button, ToggleButtonGroup, Tooltip } from "@mui/material";
+import { IconButton, ToggleButtonGroup, Tooltip } from "@mui/material";
 import BulletIcon from "./components/BulletIcon";
 import { createBulletAppearance } from "./model/bullet";
 import { U_PX } from "./constants/units";
@@ -222,25 +222,21 @@ export default function App(): JSX.Element {
                             <Tooltip
                                 key={s.symbol}
                                 title={s.name || `${s.symbol || "Blank"} service`}>
-                                <Button
-                                    variant="text"
-                                    onClick={() => openService(s.symbol)}>
+                                <IconButton onClick={() => openService(s.symbol)}>
                                     <BulletIcon
                                         bullet={createBulletAppearance({ x: 0, y: 0 }, s.symbol, { color: s.color })}
                                         size={U_PX / 2}
                                     />
-                                </Button>
+                                </IconButton>
                             </Tooltip>
                         ))}
                         <Tooltip title="Add service">
-                            <Button
-                                variant="text"
-                                onClick={addNewService}>
+                            <IconButton onClick={addNewService}>
                                 <BulletIcon
                                     bullet={createBulletAppearance({ x: 0, y: 0 }, "+")}
                                     size={U_PX / 2}
                                 />
-                            </Button>
+                            </IconButton>
                         </Tooltip>
                     </SidebarSection>
                 </Sidebar>
