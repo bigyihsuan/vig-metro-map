@@ -386,10 +386,20 @@ All services that exist in the document are listed in the sidebar.
 When a service is clicked, its properties are shown in the sidebar.
 The user may edit properties of the service:
 
-- Symbol
+- Symbol. No two services may have the same symbol.
+  It changes once the user leaves the field or presses Enter, so that half-typed symbols do not change the map.
+  The service's bullets take the new symbol. (If the old symbol was empty, only bullets joined by the service's lines do,
+  as other blank bullets may just not have a symbol yet.)
 - Full name
-- Color
+- Color. All of the service's lines, those between two bullets with its symbol, take the new color.
 
 When the user has a service selected, they may draw lines like the Add Line tool.
 (TODO: replace the Add Line tool with the Services tool.)
 When a user places a line between two bullets, it overwrites the symbol of the two bullets to be the line's symbol.
+It does the same to every bullet the line passes exactly through the center of, whatever its symbol was,
+so the line is divided at each of them, as with the Add Line tool.
+The line takes the service's color, so there is no pop-up, and the tool is reset for another line.
+Parts of the way that already have a line keep it, but it takes the service's color.
+Other lines at a bullet whose symbol was overwritten stay as they are.
+
+Closing the service's dialog, or exiting the tool in the usual ways, returns to the Inspect tool.

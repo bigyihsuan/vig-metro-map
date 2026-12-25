@@ -21,6 +21,7 @@ import useInspectTool from "./tools/inspect/useInspectTool";
 import useMoveTool from "./tools/move/useMoveTool";
 import useMoveAnchorTool from "./tools/moveAnchor/useMoveAnchorTool";
 import useRotateTool from "./tools/rotate/useRotateTool";
+import useServiceTool from "./tools/service/useServiceTool";
 import { Tool, type ToolContext, type ToolController } from "./tools/tool";
 import { ThemeProvider } from "@mui/material/styles";
 import { theme } from "./theme";
@@ -48,6 +49,8 @@ export default function App(): JSX.Element {
     const [rotateGroup, setRotateGroup] = useState<readonly string[]>([]);
     /** Station the Move Anchor tool works on: the one whose inspector started it. */
     const [anchorStation, setAnchorStation] = useState<string | null>(null);
+    /** Symbol of the service the Service tool edits and draws: the one clicked in the sidebar. */
+    const [serviceSymbol, setServiceSymbol] = useState<string | null>(null);
 
     const shift = useKeyModifier("Shift");
 
@@ -105,6 +108,11 @@ export default function App(): JSX.Element {
             onLabelPlaced: (label) => addBulletsTo({ station: uuidv4(), label }),
         }),
         [Tool.ADD_LINE]: useAddLineTool(toolContext(Tool.ADD_LINE)),
+        [Tool.SERVICE]: useServiceTool(toolContext(Tool.SERVICE), {
+            symbol: serviceSymbol,
+            onSymbolChange: setServiceSymbol,
+            onExit: () => setActiveTool(Tool.INSPECT),
+        }),
         [Tool.MOVE]: useMoveTool(toolContext(Tool.MOVE), {
             from: moveFrom,
             onExit: () => setActiveTool(Tool.INSPECT),
@@ -213,10 +221,13 @@ export default function App(): JSX.Element {
                         {mapDocument.services.map((s) => (
                             <Tooltip
                                 key={s.symbol}
-                                title={s.name}>
+                                title={s.name || `${s.symbol || "Blank"} service`}>
                                 <Button
-                                    key={s.symbol}
-                                    variant="text">
+                                    variant="text"
+                                    onClick={() => {
+                                        setServiceSymbol(s.symbol);
+                                        setActiveTool(Tool.SERVICE);
+                                    }}>
                                     <BulletIcon
                                         bullet={createBulletAppearance({ x: 0, y: 0 }, s.symbol, { color: s.color })}
                                         size={U_PX / 2}

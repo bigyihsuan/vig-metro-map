@@ -80,6 +80,15 @@ export function splitLines(doc: MapDocument, stations: ReadonlySet<string>): Map
     return lines === doc.lines ? doc : { ...doc, lines };
 }
 
+/**
+ * The lines already joining each two consecutive bullets on a line's way,
+ * whether or not the line itself is in the document.
+ */
+export function linesAlong(doc: MapDocument, line: Line): Line[] {
+    const path = linePath(placedBullets(doc), line) ?? [];
+    return doc.lines.filter((l) => path.slice(1).some((to, i) => joins(l, path[i], to)));
+}
+
 type PlacedBullet = { bullet: Bullet; position: Position };
 
 function placedBullets(doc: MapDocument): PlacedBullet[] {
@@ -100,20 +109,36 @@ function linePath(placed: readonly PlacedBullet[], line: Line): string[] | null 
     const from = placed.find((p) => p.bullet.id === line.from);
     const to = placed.find((p) => p.bullet.id === line.to);
     if (!from || !to || from.bullet.symbol !== to.bullet.symbol) return null;
+    const sameSymbol = placed.filter(({ bullet }) => bullet.symbol === from.bullet.symbol);
+    return bulletsBetween(sameSymbol, from, to).map((bullet) => bullet.id);
+}
 
+/**
+ * The bullets a straight line between two bullets passes exactly through the
+ * center of, whatever their symbols, in order and with its ends. Empty if an end is missing.
+ */
+export function bulletsOnWay(doc: MapDocument, fromId: string, toId: string): Bullet[] {
+    const placed = placedBullets(doc);
+    const from = placed.find((p) => p.bullet.id === fromId);
+    const to = placed.find((p) => p.bullet.id === toId);
+    return from && to ? bulletsBetween(placed, from, to) : [];
+}
+
+/** The two bullets, and between them, in order, those of `placed` that are on the straight line joining them. */
+function bulletsBetween(placed: readonly PlacedBullet[], from: PlacedBullet, to: PlacedBullet): Bullet[] {
     const dx = to.position.x - from.position.x;
     const dy = to.position.y - from.position.y;
     const length = Math.hypot(dx, dy);
     const between = placed
-        .filter(({ bullet }) => bullet.symbol === from.bullet.symbol && bullet !== from.bullet && bullet !== to.bullet)
+        .filter(({ bullet }) => bullet !== from.bullet && bullet !== to.bullet)
         .map(({ bullet, position }) => {
             const x = position.x - from.position.x;
             const y = position.y - from.position.y;
-            return { id: bullet.id, along: (x * dx + y * dy) / length, off: Math.abs(x * dy - y * dx) / length };
+            return { bullet, along: (x * dx + y * dy) / length, off: Math.abs(x * dy - y * dx) / length };
         })
         .filter(({ along, off }) => off < ON_LINE && along > 0 && along < length)
         .sort((a, b) => a.along - b.along);
-    return [line.from, ...between.map((b) => b.id), line.to];
+    return [from.bullet, ...between.map((b) => b.bullet), to.bullet];
 }
 
 /**

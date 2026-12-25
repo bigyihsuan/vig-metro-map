@@ -6,7 +6,7 @@ import type { Point, Position } from "../model/point";
 /**
  * Editor tools, selectable from the sidebar, except Add Bullet, which a
  * station's inspector starts, as it does Move Anchor. An inspector can also start Move and Rotate for
- * its station or group. Editor state, not map content.
+ * its station or group. Service is started by a service in the sidebar's list. Editor state, not map content.
  * Exactly one tool is active. Inspect is the default: deselecting any other
  * tool returns to it.
  */
@@ -15,6 +15,7 @@ export const Tool = {
     ADD_BULLET: "addBullet",
     ADD_STATION: "addStation",
     ADD_LINE: "addLine",
+    SERVICE: "service",
     MOVE: "move",
     ROTATE: "rotate",
     MOVE_ANCHOR: "moveAnchor",

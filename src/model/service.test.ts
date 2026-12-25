@@ -1,0 +1,121 @@
+import { describe, expect, it } from "vitest";
+import { createBulletAppearance } from "./bullet";
+import { createMapDocument, type MapDocument } from "./document";
+import { addLine, createLine } from "./line";
+import { canChangeSymbol, createService, drawServiceLine, editService, getService } from "./service";
+import { createStation } from "./station";
+
+const BLUE = "#007ec5";
+const ORANGE = "#f18402";
+const A = createService("A", BLUE, "Eighth Avenue Express");
+const C = createService("C", ORANGE);
+
+/** A map of single-bullet stations in a row, two cells apart, with these symbols. */
+const row = (...symbols: string[]) =>
+    createMapDocument(
+        symbols.map((symbol, i) =>
+            createStation({ name: `${i}`, point: { x: i * 2, y: 1 } }, [
+                createBulletAppearance({ x: i * 2, y: 0 }, symbol),
+            ]),
+        ),
+        [],
+        [A, C],
+    );
+const bullets = (d: MapDocument) => d.stations.flatMap((s) => s.bullets);
+const symbols = (d: MapDocument) => bullets(d).map((b) => b.symbol);
+/** Each line's ends, as bullet indexes, and its color. */
+const lines = (d: MapDocument) => {
+    const ids = bullets(d).map((b) => b.id);
+    return d.lines.map((l) => [ids.indexOf(l.from), ids.indexOf(l.to), l.color]);
+};
+const draw = (d: MapDocument, service: typeof A, from: number, to: number) =>
+    drawServiceLine(d, service, bullets(d)[from].id, bullets(d)[to].id);
+
+describe("drawServiceLine", () => {
+    it("adds a line in the service's color and overwrites its bullets' symbols, not their colors", () => {
+        const out = draw(row("", "C", ""), A, 0, 1);
+        expect(symbols(out)).toEqual(["A", "A", ""]);
+        expect(lines(out)).toEqual([[0, 1, BLUE]]);
+        expect(bullets(out)[0].color).toBe(bullets(row(""))[0].color);
+    });
+
+    it("overwrites every bullet it is drawn over, and is divided there", () => {
+        const out = draw(row("", "", "C", "A", "", ""), A, 0, 4);
+        expect(symbols(out)).toEqual(["A", "A", "A", "A", "A", ""]);
+        expect(lines(out)).toEqual([
+            [0, 1, BLUE],
+            [1, 2, BLUE],
+            [2, 3, BLUE],
+            [3, 4, BLUE],
+        ]);
+    });
+
+    it("leaves bullets off its way alone", () => {
+        const map = row("", "", "");
+        const off = createStation({ name: "off", point: { x: 2, y: 3 } }, [createBulletAppearance({ x: 2, y: 1 }, "")]);
+        const out = draw({ ...map, stations: [map.stations[0], off, map.stations[2]] }, A, 0, 2);
+        expect(symbols(out)).toEqual(["A", "", "A"]);
+        expect(lines(out)).toEqual([[0, 2, BLUE]]);
+    });
+
+    it("divides a line of the service at a bullet that joins it", () => {
+        const map = row("A", "", "A");
+        const express = addLine(map, { ...createLine(bullets(map)[0], bullets(map)[2]), color: BLUE });
+        expect(lines(express)).toEqual([[0, 2, BLUE]]);
+        expect(lines(draw(express, A, 0, 1))).toEqual([
+            [0, 1, BLUE],
+            [1, 2, BLUE],
+        ]);
+    });
+
+    it("takes over a line of another service", () => {
+        const out = draw(draw(row("", ""), A, 0, 1), C, 0, 1);
+        expect(symbols(out)).toEqual(["C", "C"]);
+        expect(lines(out)).toEqual([[0, 1, ORANGE]]);
+    });
+
+    it("leaves the document alone where the service already runs, or between a bullet and itself or none", () => {
+        const map = draw(row("", ""), A, 0, 1);
+        expect(draw(map, A, 1, 0)).toBe(map);
+        expect(draw(map, C, 0, 0)).toBe(map);
+        expect(drawServiceLine(map, C, bullets(map)[0].id, "missing")).toBe(map);
+    });
+});
+
+describe("editService", () => {
+    const map = draw(draw(row("", "", "", "", "A"), A, 0, 1), C, 2, 3);
+
+    it("changes the name without touching the map", () => {
+        const out = editService(map, "A", { ...A, name: "Express" });
+        expect(getService(out, "A")?.name).toBe("Express");
+        expect(out.lines).toBe(map.lines);
+        expect(out.stations).toBe(map.stations);
+    });
+
+    it("recolors only the service's lines", () => {
+        expect(lines(editService(map, "A", { ...A, color: "#ffffff" }))).toEqual([
+            [0, 1, "#ffffff"],
+            [2, 3, ORANGE],
+        ]);
+    });
+
+    it("gives the service's bullets its new symbol", () => {
+        const out = editService(map, "A", { ...A, symbol: "H" });
+        expect(symbols(out)).toEqual(["H", "H", "C", "C", "H"]);
+        expect(out.services.map((s) => s.symbol)).toEqual(["H", "C"]);
+    });
+
+    it("renames only joined bullets of a service with no symbol", () => {
+        const blank = { ...row("", "", ""), services: [createService("", BLUE)] };
+        const [b0, b1] = bullets(blank);
+        const joined = addLine(blank, createLine(b0, b1));
+        expect(symbols(editService(joined, "", createService("SI", BLUE)))).toEqual(["SI", "SI", ""]);
+    });
+
+    it("refuses another service's symbol, and a missing service", () => {
+        expect(canChangeSymbol(map, "A", "C")).toBe(false);
+        expect(canChangeSymbol(map, "A", "A")).toBe(true);
+        expect(editService(map, "A", { ...A, symbol: "C" })).toBe(map);
+        expect(editService(map, "Z", A)).toBe(map);
+    });
+});

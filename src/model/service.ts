@@ -1,5 +1,11 @@
+import { isValidSymbol, type Bullet } from "./bullet";
+import type { MapDocument } from "./document";
+import { getBullet, replaceBullet } from "./elementRef";
+import { addLine, bulletsOnWay, createLine, linesAlong, splitLines, type Line } from "./line";
+
 /**
- * A mapping of a symbol to its line color.
+ * A mapping of a symbol to its line color. The symbol identifies the service,
+ * so no two services in a document share one.
  */
 type Service = {
     /**
@@ -20,4 +26,72 @@ export type { Service };
 
 export function createService(symbol: string, color: string, name: string = ""): Service {
     return { symbol, color, name };
+}
+
+/** The service with this symbol, or undefined if there is none. */
+export function getService(doc: MapDocument, symbol: string): Service | undefined {
+    return doc.services.find((s) => s.symbol === symbol);
+}
+
+/** Whether the service with symbol `symbol` may have its symbol changed to `next`: no other service has it. */
+export function canChangeSymbol(doc: MapDocument, symbol: string, next: string): boolean {
+    return isValidSymbol(next) && (next === symbol || !getService(doc, next));
+}
+
+/**
+ * The document with the service whose symbol is `symbol` replaced by `next`,
+ * and the map changed to match: a new color goes to the service's lines, and a
+ * new symbol to its bullets, which then divide any lines of that symbol they are on.
+ * Unchanged if there is no such service, or if another one has the new symbol.
+ */
+export function editService(doc: MapDocument, symbol: string, next: Service): MapDocument {
+    const i = doc.services.findIndex((s) => s.symbol === symbol);
+    if (i === -1 || !canChangeSymbol(doc, symbol, next.symbol)) return doc;
+
+    const lines = serviceLines(doc, symbol);
+    let out: MapDocument = { ...doc, services: doc.services.with(i, next) };
+    if (next.color !== doc.services[i].color) out = recolorLines(out, lines, next.color);
+    if (next.symbol === symbol) return out;
+
+    // A blank bullet may just not have its symbol yet, so a service with no
+    // symbol has only the bullets that its lines join.
+    const joined = new Set(lines.flatMap((line) => [line.from, line.to]));
+    const bullets = doc.stations
+        .flatMap((s) => s.bullets)
+        .filter((b) => b.symbol === symbol && (symbol !== "" || joined.has(b.id)));
+    return relabelBullets(out, bullets, next.symbol);
+}
+
+/**
+ * The document with a line of a service drawn between the bullets with these
+ * IDs. They and every bullet the line passes exactly through the center of take
+ * the service's symbol, so `addLine` divides the line at each of them. Parts of the way that already have a line keep it, in the service's color.
+ * Unchanged if the service already runs there, or if the bullets are missing or the same.
+ */
+export function drawServiceLine(doc: MapDocument, service: Service, fromId: string, toId: string): MapDocument {
+    const from = getBullet(doc, { kind: "bullet", id: fromId });
+    const to = getBullet(doc, { kind: "bullet", id: toId });
+    if (!from || !to || from === to) return doc;
+    const line = { ...createLine(from, to), color: service.color };
+    const drawn = addLine(relabelBullets(doc, bulletsOnWay(doc, fromId, toId), service.symbol), line);
+    return recolorLines(drawn, linesAlong(drawn, line), service.color);
+}
+
+/** The lines of the service with this symbol: those whose bullets both have it. */
+function serviceLines(doc: MapDocument, symbol: string): Line[] {
+    const ids = new Set(doc.stations.flatMap((s) => s.bullets.filter((b) => b.symbol === symbol).map((b) => b.id)));
+    return doc.lines.filter((line) => ids.has(line.from) && ids.has(line.to));
+}
+
+/** The document with these bullets given a symbol, dividing the lines they are then on. */
+function relabelBullets(doc: MapDocument, bullets: readonly Bullet[], symbol: string): MapDocument {
+    const changed = bullets.filter((b) => b.symbol !== symbol);
+    const relabeled = changed.reduce((d, bullet) => replaceBullet(d, { ...bullet, symbol }), doc);
+    return splitLines(relabeled, new Set(changed.map((b) => b.station)));
+}
+
+function recolorLines(doc: MapDocument, lines: readonly Line[], color: string): MapDocument {
+    const ids = new Set(lines.filter((line) => line.color !== color).map((line) => line.id));
+    if (ids.size === 0) return doc;
+    return { ...doc, lines: doc.lines.map((line) => (ids.has(line.id) ? { ...line, color } : line)) };
 }
