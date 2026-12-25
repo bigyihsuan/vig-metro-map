@@ -25,6 +25,10 @@ export const DEFAULT_LABEL_ALIGN: LabelAlign = { horizontal: "center", vertical:
  */
 type StationLabel = { name: string; point: Point; align?: LabelAlign };
 
+export function createStationLabel(name: string, point: Point, align?: LabelAlign): StationLabel {
+    return { name, point, align };
+}
+
 type Station = {
     /** Stable unique ID (UUID v4), for referring to the station across edits. */
     id: string;

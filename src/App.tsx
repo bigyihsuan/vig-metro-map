@@ -26,7 +26,7 @@ import { Tool, type ToolContext, type ToolController } from "./tools/tool";
 import { ThemeProvider } from "@mui/material/styles";
 import { theme } from "./theme";
 import { STR_TOOL_EXIT, STR_TOOL_EXIT_POPUP } from "./constants/strings";
-import { SAMPLE_DOCUMENT } from "./sample";
+import { SAMPLE_DOCUMENT } from "./sample/sample";
 import { IconButton, ToggleButtonGroup, Tooltip } from "@mui/material";
 import BulletIcon from "./components/BulletIcon";
 import { createBulletAppearance } from "./model/bullet";

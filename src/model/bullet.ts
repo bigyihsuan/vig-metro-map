@@ -47,7 +47,11 @@ export type { Bullet, BulletAppearance };
 type BulletOptions = { shape?: BulletShape; color?: string };
 
 /** A bullet that is only drawn, never added to the document, so it gets no ID. */
-export function createBulletAppearance(point: Point, symbol: string, options: BulletOptions = {}): BulletAppearance {
+export function createBulletAppearance(
+    point: Point,
+    symbol: string = "",
+    options: BulletOptions = {},
+): BulletAppearance {
     if (!isValidSymbol(symbol)) {
         throw new Error(`Bullet symbol must be at most two characters, got "${symbol}"`);
     }
@@ -79,7 +83,7 @@ export function isValidSymbol(symbol: string): boolean {
 }
 
 /** Light bullets that would vanish against the white map get a black outline. */
-const BLACK_OUTLINED: ReadonlySet<string> = new Set([Color.WHITE, Color.GRAY, Color.LIGHT_GRAY]);
+const BLACK_OUTLINED: ReadonlySet<string> = new Set([Color.WHITE, Color.LIGHT_GRAY]);
 
 /** Outline color; the bullet's own color unless it is a light color. */
 export function bulletOutlineColor(color: string): string {
