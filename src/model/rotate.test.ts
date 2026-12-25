@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { createBulletAppearance } from "./bullet";
 import { createMapDocument } from "./document";
+import { addLine, createLine, linePath } from "./line";
 import type { Point } from "./point";
 import { rotatePoint, rotateStations, stepsToward } from "./rotate";
 import { bulletPositions, createStation, isValidStationLayout, stationTransferBars } from "./station";
@@ -134,6 +135,46 @@ describe("turning a station anchored away from its corner", () => {
             expect(short).toBeCloseTo(1);
             expect(rotateStations(out, ids, { x: 3, y: 2 }, -steps)?.stations[0]).toEqual(l);
         }
+    });
+});
+
+describe("turning lines", () => {
+    const [p, q] = [single(1, 0, "A"), single(6, 2, "A")];
+    const doc = addLine(
+        createMapDocument([p, q]),
+        createLine(p.bullets[0], q.bullets[0], { kind: "turn", first: "horizontal" }),
+    );
+    const both = new Set([p.id, q.id]);
+    const first = (steps: number, ids = both) => {
+        const { shape } = rotateStations(doc, ids, origin, steps)!.lines[0];
+        return shape.kind === "turn" ? shape.first : null;
+    };
+
+    it("turns a line between two turned stations with them, by right angles", () => {
+        expect([2, 6, -2].map((steps) => first(steps))).toEqual(["vertical", "vertical", "vertical"]);
+        expect([4, 1, 3].map((steps) => first(steps))).toEqual(["horizontal", "horizontal", "horizontal"]);
+        for (const steps of [2, 4, 6]) {
+            const out = rotateStations(doc, both, origin, steps)!;
+            const before = linePath(doc, doc.lines[0])!.arc!;
+            const after = linePath(out, out.lines[0])!.arc!;
+            expect(after.corner).toEqual(rotatePoint(before.corner, origin, steps));
+            expect(after).toMatchObject({ radius: before.radius, clockwise: before.clockwise });
+        }
+    });
+
+    it("leaves a line to a station that stays", () => {
+        expect(first(2, new Set([p.id]))).toBe("horizontal");
+    });
+
+    it("divides a turned line on its new way", () => {
+        // On the leg that the turned line starts along: down from (0, 1) to (0, 4).
+        const under = single(0, 3, "A");
+        const map = { ...doc, stations: [...doc.stations, under] };
+        const out = rotateStations(map, both, origin, 2)!;
+        expect(out.lines.map((l) => [l.from, l.to])).toEqual([
+            [p.bullets[0].id, under.bullets[0].id],
+            [under.bullets[0].id, q.bullets[0].id],
+        ]);
     });
 });
 

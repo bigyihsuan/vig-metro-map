@@ -21,6 +21,7 @@ export const STR_DELETE_BLOCKED = "This bullet holds its station's shape togethe
 export const STR_SERVICE_START = "Click on a bullet to start a line of this service.";
 export const STR_SERVICE_END =
     "Click on another bullet to end the line. Bullets it is drawn over take the service's symbol.";
+export const STR_SERVICE_FLIP = "Press F to flip the turn.";
 
 export const STR_STATION_START = "Click on a cell to add the station label.";
 export const STR_STATION_LABEL = "Enter station name and text anchor position.";

@@ -2,11 +2,23 @@ import { v4 as uuidv4 } from "uuid";
 import type { Bullet } from "./bullet";
 import type { MapDocument } from "./document";
 import { getBullet, getBulletStation } from "./elementRef";
-import { distance, type Position } from "./point";
-import { bulletPositions, slotPosition } from "./station";
+import {
+    inRowOrColumn,
+    reverseShape,
+    ROUNDING,
+    sameShape,
+    STRAIGHT,
+    straightLegs,
+    traceLine,
+    type LineEnds,
+    type LinePath,
+    type LineShape,
+} from "./linePath";
+import { distance, otherAxis, type Axis, type Position } from "./point";
+import { bulletPositions, slotAxis, slotPosition } from "./station";
 
 /**
- * A straight line between two bullets. Its ends are the bullets' IDs, not
+ * A line between two bullets, straight or with a turn. Its ends are the bullets' IDs, not
  * positions, so it follows them when they move. Plain data.
  */
 type Line = {
@@ -18,16 +30,15 @@ type Line = {
     from: string;
     /** ID of the bullet the line ends at. */
     to: string;
+    /** How the line gets from one to the other. */
+    shape: LineShape;
 };
 
-/** Where a line's ends are on the map. */
-type LineEnds = { from: Position; to: Position };
-
-export type { Line, LineEnds };
+export type { Line };
 
 /** A line between two bullets, to begin with in the color of the one it starts at. */
-export function createLine(from: Bullet, to: Bullet): Line {
-    return { id: uuidv4(), color: from.color, from: from.id, to: to.id };
+export function createLine(from: Bullet, to: Bullet, shape: LineShape = STRAIGHT): Line {
+    return { id: uuidv4(), color: from.color, from: from.id, to: to.id, shape };
 }
 
 /**
@@ -39,10 +50,10 @@ export function createLine(from: Bullet, to: Bullet): Line {
 export function addLine(doc: MapDocument, line: Line): MapDocument {
     if (line.from === line.to) return doc;
     const placed = placedBullets(doc);
-    const path = linePath(placed, line);
+    const path = lineStops(placed, line);
     if (!path) return doc;
     // Divide the lines already there first, so any that this one would overlap show up as its parts.
-    const stations = new Set(placed.filter((p) => path.includes(p.bullet.id)).map((p) => p.bullet.station));
+    const stations = new Set(path.map((p) => p.bullet.station));
     const divided = splitLines(doc, stations);
     const parts = missingParts(line, path, divided.lines);
     return parts.length > 0 ? { ...divided, lines: [...divided.lines, ...parts] } : doc;
@@ -51,8 +62,9 @@ export function addLine(doc: MapDocument, line: Line): MapDocument {
 /**
  * The document with lines divided at the bullets on them: a line that passes
  * exactly through the center of a bullet with its symbol becomes a line to that
- * bullet and one from it. A part that would lie on another line between
- * the same two bullets is left out.
+ * bullet and one from it. A turn is divided only at bullets on its straight
+ * legs, not on its arc, as the parts of an arc are not turns. A part between
+ * two bullets that another line already joins is left out.
  *
  * Only looks at what the stations with these IDs could have changed by being
  * placed: lines that end at their bullets, and lines their bullets are on.
@@ -62,8 +74,8 @@ export function splitLines(doc: MapDocument, stations: ReadonlySet<string>): Map
     const touched = new Set(placed.filter((p) => stations.has(p.bullet.station)).map((p) => p.bullet.id));
     let lines = doc.lines;
     for (const line of doc.lines) {
-        const path = linePath(placed, line);
-        if (!path || path.length === 2 || !path.some((id) => touched.has(id))) continue;
+        const path = lineStops(placed, line);
+        if (!path || path.length === 2 || !path.some((p) => touched.has(p.bullet.id))) continue;
         const i = lines.indexOf(line);
         const others = lines.toSpliced(i, 1);
         lines = others.toSpliced(i, 0, ...missingParts(line, path, others));
@@ -72,12 +84,42 @@ export function splitLines(doc: MapDocument, stations: ReadonlySet<string>): Map
 }
 
 /**
- * The lines already joining each two consecutive bullets on a line's way,
- * whether or not the line itself is in the document.
+ * The document with the lines already joining each two consecutive bullets on
+ * a line's way given the line's color, and the shape of its part between them.
+ * The line itself need not be in the document. Unchanged if they have them already.
  */
-export function linesAlong(doc: MapDocument, line: Line): Line[] {
-    const path = linePath(placedBullets(doc), line) ?? [];
-    return doc.lines.filter((l) => path.slice(1).some((to, i) => joins(l, path[i], to)));
+export function restyleAlong(doc: MapDocument, line: Line): MapDocument {
+    const parts = lineParts(line, lineStops(placedBullets(doc), line) ?? []);
+    let changed = false;
+    const lines = doc.lines.map((l) => {
+        const part = parts.find((p) => joins(l, p.from, p.to));
+        if (!part) return l;
+        const shape = part.from === l.from ? part.shape : reverseShape(part.shape);
+        if (l.color === line.color && sameShape(l.shape, shape)) return l;
+        changed = true;
+        return { ...l, color: line.color, shape };
+    });
+    return changed ? { ...doc, lines } : doc;
+}
+
+/**
+ * Which way a turn from one bullet to another had best start: across the row
+ * of bullets it leaves, or if there is no such row, so that it ends
+ * across the one it arrives at. Horizontal if neither decides it. The second
+ * bullet may be left out while it is not known.
+ */
+export function turnStart(doc: MapDocument, fromId: string, toId?: string): Axis {
+    const leaves = bulletAxis(doc, fromId);
+    if (leaves) return otherAxis(leaves);
+    // A turn that ends across a row starts along it.
+    return (toId === undefined ? null : bulletAxis(doc, toId)) ?? "horizontal";
+}
+
+/** Which way the station of the bullet with this ID runs at the bullet (see `slotAxis`). */
+function bulletAxis(doc: MapDocument, id: string): Axis | null {
+    const bullet = getBullet(doc, { kind: "bullet", id });
+    const station = bullet && getBulletStation(doc, bullet);
+    return station ? slotAxis(station, bullet.point) : null;
 }
 
 type PlacedBullet = { bullet: Bullet; position: Position };
@@ -89,57 +131,77 @@ function placedBullets(doc: MapDocument): PlacedBullet[] {
     });
 }
 
-/** How far off a line, in cells, a bullet's center may be and still be on it. Only forgives rounding. */
-const ON_LINE = 1e-6;
-
 /**
- * The IDs of the bullets a line goes through, in order: its ends, and those of
- * the same symbol between them. Null if an end is missing or the ends' symbols differ.
+ * The bullets a line stops at, in order: its ends, and those of the same symbol
+ * on its straight parts. Null if an end is missing or the ends' symbols differ.
  */
-function linePath(placed: readonly PlacedBullet[], line: Line): string[] | null {
+function lineStops(placed: readonly PlacedBullet[], line: Line): PlacedBullet[] | null {
     const from = placed.find((p) => p.bullet.id === line.from);
     const to = placed.find((p) => p.bullet.id === line.to);
     if (!from || !to || from.bullet.symbol !== to.bullet.symbol) return null;
     const sameSymbol = placed.filter(({ bullet }) => bullet.symbol === from.bullet.symbol);
-    return bulletsBetween(sameSymbol, from, to).map((bullet) => bullet.id);
+    return bulletsBetween(sameSymbol, from, to, line.shape);
 }
 
 /**
- * The bullets a straight line between two bullets passes exactly through the
- * center of, whatever their symbols, in order and with its ends. Empty if an end is missing.
+ * The bullets that the straight parts of a line of this shape between two
+ * bullets pass exactly through the center of, whatever their symbols, in
+ * order and with its ends. Empty if an end is missing.
  */
-export function bulletsOnWay(doc: MapDocument, fromId: string, toId: string): Bullet[] {
+export function bulletsOnWay(doc: MapDocument, fromId: string, toId: string, shape: LineShape): Bullet[] {
     const placed = placedBullets(doc);
     const from = placed.find((p) => p.bullet.id === fromId);
     const to = placed.find((p) => p.bullet.id === toId);
-    return from && to ? bulletsBetween(placed, from, to) : [];
-}
-
-/** The two bullets, and between them, in order, those of `placed` that are on the straight line joining them. */
-function bulletsBetween(placed: readonly PlacedBullet[], from: PlacedBullet, to: PlacedBullet): Bullet[] {
-    const dx = to.position.x - from.position.x;
-    const dy = to.position.y - from.position.y;
-    const length = Math.hypot(dx, dy);
-    const between = placed
-        .filter(({ bullet }) => bullet !== from.bullet && bullet !== to.bullet)
-        .map(({ bullet, position }) => {
-            const x = position.x - from.position.x;
-            const y = position.y - from.position.y;
-            return { bullet, along: (x * dx + y * dy) / length, off: Math.abs(x * dy - y * dx) / length };
-        })
-        .filter(({ along, off }) => off < ON_LINE && along > 0 && along < length)
-        .sort((a, b) => a.along - b.along);
-    return [from.bullet, ...between.map((b) => b.bullet), to.bullet];
+    return from && to ? bulletsBetween(placed, from, to, shape).map((p) => p.bullet) : [];
 }
 
 /**
- * The parts of a line between each two consecutive bullets of its path, less
- * those that `existing` lines already join. The first keeps the line's ID.
+ * The two bullets, and between them, in order, those of `placed` that are on
+ * the straight parts of a line of this shape joining them.
  */
-function missingParts(line: Line, path: readonly string[], existing: readonly Line[]): Line[] {
-    return path
-        .slice(1)
-        .map((to, i) => ({ ...line, from: path[i], to }))
+function bulletsBetween(
+    placed: readonly PlacedBullet[],
+    from: PlacedBullet,
+    to: PlacedBullet,
+    shape: LineShape,
+): PlacedBullet[] {
+    const others = placed.filter(({ bullet }) => bullet !== from.bullet && bullet !== to.bullet);
+    const legs = straightLegs(traceLine({ from: from.position, to: to.position }, shape));
+    return [from, ...legs.flatMap((leg) => bulletsOnLeg(others, leg)), to];
+}
+
+/** Those of `placed` on a straight leg, ends included, in order along it. */
+function bulletsOnLeg(placed: readonly PlacedBullet[], { from, to }: LineEnds): PlacedBullet[] {
+    const dx = to.x - from.x;
+    const dy = to.y - from.y;
+    const length = Math.hypot(dx, dy);
+    return placed
+        .map((p) => {
+            const x = p.position.x - from.x;
+            const y = p.position.y - from.y;
+            return { p, along: (x * dx + y * dy) / length, off: Math.abs(x * dy - y * dx) / length };
+        })
+        .filter(({ along, off }) => off < ROUNDING && along > -ROUNDING && along < length + ROUNDING)
+        .sort((a, b) => a.along - b.along)
+        .map(({ p }) => p);
+}
+
+/**
+ * The parts of a line between each two consecutive bullets of its path, all with
+ * the line's ID. Of a turn's parts, the one with the arc is a turn and the others are straight.
+ */
+function lineParts(line: Line, path: readonly PlacedBullet[]): Line[] {
+    return path.slice(1).map((to, i) => ({
+        ...line,
+        from: path[i].bullet.id,
+        to: to.bullet.id,
+        shape: inRowOrColumn(path[i].position, to.position) ? STRAIGHT : line.shape,
+    }));
+}
+
+/** The parts of a line, less those that `existing` lines already join. The first keeps the line's ID. */
+function missingParts(line: Line, path: readonly PlacedBullet[], existing: readonly Line[]): Line[] {
+    return lineParts(line, path)
         .filter(({ from, to }) => !existing.some((l) => joins(l, from, to)))
         .map((part, i) => (i === 0 ? part : { ...part, id: uuidv4() }));
 }
@@ -155,11 +217,17 @@ export function recolorLine(doc: MapDocument, id: string, color: string): MapDoc
     return i === -1 ? doc : { ...doc, lines: doc.lines.with(i, { ...doc.lines[i], color }) };
 }
 
-/** Where a line is on the map, or null if one of its bullets is not in the document. */
+/** Where a line's ends are on the map, or null if one of its bullets is not in the document. */
 export function lineEnds(doc: MapDocument, line: Line): LineEnds | null {
     const from = bulletPosition(doc, line.from);
     const to = bulletPosition(doc, line.to);
     return from && to && { from, to };
+}
+
+/** Where a line runs on the map, or null if one of its bullets is not in the document. */
+export function linePath(doc: MapDocument, line: Line): LinePath | null {
+    const ends = lineEnds(doc, line);
+    return ends && traceLine(ends, line.shape);
 }
 
 /** Where the bullet with this ID is on the map, or null if it is not in the document. */

@@ -4,7 +4,7 @@ import type { Service } from "./service";
 import { bulletPositions, isValidStation, slotPosition, type Station } from "./station";
 
 /** Schema version of the map document. Bump when its JSON shape changes. */
-export const MAP_DOCUMENT_VERSION = 8;
+export const MAP_DOCUMENT_VERSION = 9;
 
 /**
  * The editable map: the single source of truth that the SVG is rendered

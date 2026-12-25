@@ -1,8 +1,9 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { LineStroke } from "../../components/Line";
-import { STR_SERVICE_END, STR_SERVICE_START } from "../../constants/strings";
-import { bulletAt, bulletPosition } from "../../model/line";
-import type { Point, Position } from "../../model/point";
+import { STR_SERVICE_END, STR_SERVICE_FLIP, STR_SERVICE_START } from "../../constants/strings";
+import { bulletAt, bulletPosition, turnStart } from "../../model/line";
+import { STRAIGHT, traceLine, type LineShape } from "../../model/linePath";
+import { otherAxis, type Point, type Position } from "../../model/point";
 import {
     canChangeSymbol,
     deleteService,
@@ -26,12 +27,22 @@ type ServiceOptions = {
     onExit: () => void;
 };
 
+/** Key that flips the turn being drawn. */
+const FLIP_KEY = "f";
+
+/** Whether a key pressed with this element focused types into it. */
+function isTextField(target: EventTarget | null): boolean {
+    return target instanceof HTMLElement && target.closest("input, textarea, [contenteditable]") !== null;
+}
+
 /**
  * Service tool, for the service clicked in the sidebar: shows a dialog over the
  * sidebar for its properties, and draws its lines on the map meanwhile.
  * Clicking a bullet starts a line there, drawn translucent out to the pointer;
  * clicking a second one adds the line in the service's color, gives them and
  * every bullet on its way the service's symbol, dividing it there, and starts over for the next line.
+ * The dialog has a choice of straight lines or 90-degree turns. A turn starts across
+ * its station's row of bullets (see `turnStart`), until the flip key turns it the other way.
  * The dialog's Delete button deletes the service, once the user confirms it in a pop-up.
  */
 export default function useServiceTool(
@@ -44,12 +55,37 @@ export default function useServiceTool(
     /** Whether the pop-up that confirms deleting the service is open. */
     const [deleting, setDeleting] = useState(false);
 
+    /** Kind of line to draw. Kept from one line, and one service, to the next. */
+    const [lineKind, setLineKind] = useState<LineShape["kind"]>("straight");
+    /** Whether the turn in progress starts the other way than it would by itself. */
+    const [flipped, setFlipped] = useState(false);
+
     if (!active && startId) setStartId(null);
+    if (!startId && flipped) setFlipped(false);
     if (!active && deleting) setDeleting(false);
+
+    const canFlip = active && startId !== null && lineKind === "turn" && !deleting;
+    useEffect(() => {
+        if (!canFlip) return;
+        const onKeyDown = (e: KeyboardEvent) => {
+            if (e.key.toLowerCase() !== FLIP_KEY || e.repeat || e.ctrlKey || e.metaKey || e.altKey) return;
+            if (!isTextField(e.target)) setFlipped((f) => !f);
+        };
+        window.addEventListener("keydown", onKeyDown);
+        return () => window.removeEventListener("keydown", onKeyDown);
+    }, [canFlip]);
+
     const service = symbol === null ? undefined : getService(document, symbol);
     if (!active || !service) return {};
 
-    const canDrawTo = (id: string) => startId !== null && drawServiceLine(document, service, startId, id) !== document;
+    /** The shape of a line from the starting bullet to the one with this ID, if it is known yet. */
+    const shapeTo = (id?: string): LineShape => {
+        if (startId === null || lineKind === "straight") return STRAIGHT;
+        const first = turnStart(document, startId, id);
+        return { kind: "turn", first: flipped ? otherAxis(first) : first };
+    };
+    const canDrawTo = (id: string) =>
+        startId !== null && drawServiceLine(document, service, startId, id, shapeTo(id)) !== document;
 
     const onCellClick = (_point: Point, _client: { x: number; y: number }, _target: Element, position: Position) => {
         const bullet = bulletAt(document, position);
@@ -59,7 +95,8 @@ export default function useServiceTool(
             return;
         }
         if (!canDrawTo(bullet.id)) return;
-        updateDocument((doc) => drawServiceLine(doc, service, startId, bullet.id));
+        const shape = shapeTo(bullet.id);
+        updateDocument((doc) => drawServiceLine(doc, service, startId, bullet.id, shape));
         setStartId(null);
     };
 
@@ -76,6 +113,8 @@ export default function useServiceTool(
                 service={service}
                 isSymbolFree={(next) => canChangeSymbol(document, service.symbol, next)}
                 onChange={onChange}
+                lineKind={lineKind}
+                onLineKindChange={setLineKind}
                 onDone={onExit}
                 onDelete={() => setDeleting(true)}
             />
@@ -117,13 +156,13 @@ export default function useServiceTool(
     const to = end ?? hoverPosition;
     return {
         onCellClick,
-        hint: [STR_SERVICE_END],
+        hint: canFlip ? [STR_SERVICE_END, STR_SERVICE_FLIP] : [STR_SERVICE_END],
         cursor: end ? "pointer" : hovered ? "not-allowed" : "crosshair",
         gridLayer: (
             <>
                 {to && (
                     <LineStroke
-                        ends={{ from, to }}
+                        path={traceLine({ from, to }, shapeTo(hovered?.id))}
                         color={service.color}
                         ghost
                     />

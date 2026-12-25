@@ -1,4 +1,5 @@
 import type { MapDocument } from "./document";
+import { reverseShape } from "./linePath";
 import { transformStations } from "./move";
 import { distance, type Point, type Position } from "./point";
 import { bulletPositions, isDiagonalStation, type Station } from "./station";
@@ -56,8 +57,9 @@ function ringCell(t: number, r: number): Point {
  * Each station turns as a whole, so it keeps its shape: its anchor goes around
  * the pivot (see `rotatePoint`), and its bullets turn about the anchor, exactly
  * 45 degrees a step at the same distance. Labels do not turn: each keeps its
- * offset from its station's anchor, moving as far as the anchor does. A whole
- * number of turns changes nothing.
+ * offset from its station's anchor, moving as far as the anchor does. Lines
+ * between the stations turn with them, if by a right angle (see `turnLines`).
+ * A whole number of turns changes nothing.
  */
 export function rotateStations(
     doc: MapDocument,
@@ -66,7 +68,26 @@ export function rotateStations(
     steps: number,
 ): MapDocument | null {
     if (mod(steps, STEPS_PER_TURN) === 0) return doc;
-    return transformStations(doc, ids, (station) => turnStation(station, pivot, steps));
+    // The lines first, so that they are divided at the bullets on their new way.
+    return transformStations(turnLines(doc, ids, steps), ids, (station) => turnStation(station, pivot, steps));
+}
+
+/**
+ * The document with the lines that both start and end in the group turned with
+ * it: after a quarter turn either way, one that started horizontally starts
+ * vertically, and the other way around. After a half turn they start as they
+ * did. After an odd number of eighths they do too, as they cannot start diagonally.
+ */
+function turnLines(doc: MapDocument, ids: ReadonlySet<string>, steps: number): MapDocument {
+    if (mod(steps, STEPS_PER_TURN / 2) !== STEPS_PER_TURN / 4) return doc;
+    const bullets = new Set(doc.stations.filter((s) => ids.has(s.id)).flatMap((s) => s.bullets.map((b) => b.id)));
+    const lines = doc.lines.map((line) =>
+        line.shape.kind === "turn" && bullets.has(line.from) && bullets.has(line.to)
+            ? // Starting on the other axis is also what reversing a shape does.
+              { ...line, shape: reverseShape(line.shape) }
+            : line,
+    );
+    return { ...doc, lines };
 }
 
 /** A station turned about a pivot, without regard to what is in the way. */

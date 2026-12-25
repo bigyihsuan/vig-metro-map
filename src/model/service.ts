@@ -2,7 +2,8 @@ import { Color } from "../constants/colors";
 import { isValidSymbol, type Bullet } from "./bullet";
 import type { MapDocument } from "./document";
 import { getBullet, replaceBullet } from "./elementRef";
-import { addLine, bulletsOnWay, createLine, linesAlong, splitLines, type Line } from "./line";
+import { addLine, bulletsOnWay, createLine, restyleAlong, splitLines, type Line } from "./line";
+import { STRAIGHT, type LineShape } from "./linePath";
 
 /**
  * A mapping of a symbol to its line color. The symbol identifies the service,
@@ -95,18 +96,24 @@ export function deleteService(doc: MapDocument, symbol: string): MapDocument {
 
 /**
  * The document with a line of a service drawn between the bullets with these
- * IDs. They and every bullet the line passes exactly through the center of take
+ * IDs. They and every bullet its straight parts pass exactly through the center of take
  * the service's symbol, so `addLine` divides the line at each of them.
- * Parts of the way that already have a line keep it, in the service's color.
- * Unchanged if the service already runs there, or if the bullets are missing or the same.
+ * Parts of the way whose bullets a line already joins keep it, in the service's color and the new shape.
+ * Unchanged if the service already runs that way, or if the bullets are missing or the same.
  */
-export function drawServiceLine(doc: MapDocument, service: Service, fromId: string, toId: string): MapDocument {
+export function drawServiceLine(
+    doc: MapDocument,
+    service: Service,
+    fromId: string,
+    toId: string,
+    shape: LineShape = STRAIGHT,
+): MapDocument {
     const from = getBullet(doc, { kind: "bullet", id: fromId });
     const to = getBullet(doc, { kind: "bullet", id: toId });
     if (!from || !to || from === to) return doc;
-    const line = { ...createLine(from, to), color: service.color };
-    const drawn = addLine(relabelBullets(doc, bulletsOnWay(doc, fromId, toId), service.symbol), line);
-    return recolorLines(drawn, linesAlong(drawn, line), service.color);
+    const line = { ...createLine(from, to, shape), color: service.color };
+    const drawn = addLine(relabelBullets(doc, bulletsOnWay(doc, fromId, toId, shape), service.symbol), line);
+    return restyleAlong(drawn, line);
 }
 
 /**

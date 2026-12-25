@@ -1,16 +1,18 @@
 import type { JSX } from "react/jsx-runtime";
 import { Color } from "../constants/colors";
-import { CELL_PX, LINE_WIDTH, P_PX } from "../constants/units";
+import { LINE_WIDTH, P_PX } from "../constants/units";
 import type { MapDocument } from "../model/document";
 import { elementRefProps, type ElementRef } from "../model/elementRef";
-import { joinedLines, lineEnds, type LineEnds } from "../model/line";
+import { joinedLines, linePath } from "../model/line";
+import type { LinePath } from "../model/linePath";
+import { linePathData } from "./linePathData";
 
 /** Width of the white outline on each side of a line. */
 const OUTLINE_PX = P_PX / 2;
 const GHOST_OPACITY = 0.4;
 
 type LineStrokeProps = {
-    ends: LineEnds;
+    path: LinePath;
     color: string;
     width?: number;
     /** Draw translucent, as a placement preview. */
@@ -21,18 +23,17 @@ type LineStrokeProps = {
 
 /** One stroke of a line in world coordinates, with round ends centered on its bullets. */
 export function LineStroke({
-    ends: { from, to },
+    path,
     color,
     width = LINE_WIDTH,
     ghost = false,
     elementRef,
 }: LineStrokeProps): JSX.Element {
     return (
-        <line
-            x1={from.x * CELL_PX}
-            y1={from.y * CELL_PX}
-            x2={to.x * CELL_PX}
-            y2={to.y * CELL_PX}
+        <path
+            d={linePathData(path)}
+            // Without this, the inside of a turn is filled, and clickable.
+            fill="none"
             stroke={color}
             strokeWidth={width}
             strokeLinecap="round"
@@ -58,23 +59,23 @@ export default function LinesView({ document, inspectable = false }: LinesViewPr
         <>
             {joinedLines(document.lines).map((group) => {
                 const drawn = group.flatMap((line) => {
-                    const ends = lineEnds(document, line);
-                    return ends ? [{ line, ends }] : [];
+                    const path = linePath(document, line);
+                    return path ? [{ line, path }] : [];
                 });
                 return (
                     <g key={group[0].id}>
-                        {drawn.map(({ line, ends }) => (
+                        {drawn.map(({ line, path }) => (
                             <LineStroke
                                 key={`${line.id}-outline`}
-                                ends={ends}
+                                path={path}
                                 color={Color.WHITE}
                                 width={LINE_WIDTH + OUTLINE_PX * 2}
                             />
                         ))}
-                        {drawn.map(({ line, ends }) => (
+                        {drawn.map(({ line, path }) => (
                             <LineStroke
                                 key={line.id}
-                                ends={ends}
+                                path={path}
                                 color={line.color}
                                 elementRef={inspectable ? { kind: "line", id: line.id } : undefined}
                             />

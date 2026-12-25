@@ -21,7 +21,15 @@ type Point = {
  */
 type Position = { x: number; y: number };
 
-export type { Point, Position };
+/** Along a row of the grid, or along a column. */
+type Axis = "horizontal" | "vertical";
+
+export type { Axis, Point, Position };
+
+/** The axis at a right angle to this one. */
+export function otherAxis(axis: Axis): Axis {
+    return axis === "horizontal" ? "vertical" : "horizontal";
+}
 
 /** The cell a position falls in. */
 export function cellAt(p: Position): Point {

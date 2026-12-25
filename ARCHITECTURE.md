@@ -32,7 +32,7 @@
       - [Add Bullet](#add-bullet)
       - [Add Station](#add-station)
     - [Services](#services)
-
+      - [Turns](#turns)
 
 ## Units
 
@@ -44,7 +44,8 @@ The padding unit is defined as `p = u/8 = 6px`.
 The editable map is a versioned, plain-data document.
 Its JSON representation contains metadata, stations and their bullets, line paths, transfers, and background tiles.
 Elements have stable IDs where they are referenced by other elements; map positions use integer grid coordinates.
-A line is stored as its color and the IDs of the two bullets it joins, so it follows them when they move.
+A line is stored as its color, its shape (straight, or a turn and which way it starts), and the IDs of the two bullets it joins,
+so it follows them when they move.
 Where a bullet is off the grid, its position is worked out from its station's anchor, not stored.
 
 The document is the source of truth: React SVG is rendered from it,
@@ -95,7 +96,7 @@ The shape of a bullet is either a circle or a diamond.
 
 The color of a bullet determines both the color of the bullet, and its outline.
 
-The symbol of a bullet is a single character, and is *always* required,
+The symbol of a bullet is a single character, and is _always_ required,
 however it may be empty to display nothing (e.g. Staten Island Railroad).
 The color of the symbol is dependent on the color of the bullet.
 
@@ -200,6 +201,9 @@ A line stops at every bullet of its symbol that it passes exactly through the ce
 - When a bullet on a line is given the line's symbol in its inspector, the line is divided at the bullet
   once the bullet is no longer inspected, so that half-typed symbols do not divide lines.
 
+A [turn](#turns) is divided only at bullets on its straight legs, not on its arc.
+The part with the arc stays a turn, and the other parts are straight lines.
+
 A line cannot be drawn where lines already join its two bullets all the way along,
 so lines of the same symbol never exactly overlap.
 
@@ -232,7 +236,7 @@ Presing Escape, clicking the tool button again, or clicking the cancel button, w
 Inspect is the default tool. When no tools are selected, the Inspect tool is selected.
 The Inspect tool allows the user to view and edit properties of clickable elements.
 All non-tile elements on the map are clickable (bullets, station labels, and lines).
-When clicked, a dialog appears over the sidebar that shows various properties (*except* for position) of the inspected element.
+When clicked, a dialog appears over the sidebar that shows various properties (_except_ for position) of the inspected element.
 (If the sidebar is closed, the dialog forces the sidebar open. When the dialog is closed, it closes the sidebar with it.)
 The dialog allows for changing the shown properties, shows changes to the element live.
 The inspected element is outlined on the map.
@@ -270,28 +274,28 @@ The Move tool moves bullets, station labels, and whole stations.
 
 1. The user activates the tool.
 2. The user clicks on an element to pick it up. It becomes a ghost preview that follows the cursor, snapped to the cell under it.
-   - Clicking a bullet picks up that bullet.
-   - Clicking a station label picks up that label.
-   - Shift-clicking a bullet or a label picks up the whole station: its bullets and its label.
-   - The station inspector also has a Move Station button that picks up the whole station,
-     by its anchor. Placing the station, or exiting the tool, then returns to the station's inspector.
-     A group's inspector has a Move Group button that picks up every station of the group in the same way,
-     by the group's top-left-most anchor.
-   What is picked up keeps its offset from the cell it was grabbed by,
-   except for a bullet of a station with others, which snaps to the station's slot nearest the cursor.
-   Every element being moved is outlined, as the inspected element is.
+    - Clicking a bullet picks up that bullet.
+    - Clicking a station label picks up that label.
+    - Shift-clicking a bullet or a label picks up the whole station: its bullets and its label.
+    - The station inspector also has a Move Station button that picks up the whole station,
+      by its anchor. Placing the station, or exiting the tool, then returns to the station's inspector.
+      A group's inspector has a Move Group button that picks up every station of the group in the same way,
+      by the group's top-left-most anchor.
+      What is picked up keeps its offset from the cell it was grabbed by,
+      except for a bullet of a station with others, which snaps to the station's slot nearest the cursor.
+      Every element being moved is outlined, as the inspected element is.
 3. While the ghost is out, the station's transfers are drawn as they would be with the ghost in place.
 4. The user clicks on the map to place it:
-   - A bullet may be placed in an empty slot where its station stays a line or L shape.
-     Placed on another bullet of the same station, the two bullets swap positions.
-     The anchor stays where it is, unless the bullet was on it and the new shape has no place for it there;
-     then it goes with the bullet.
-   - A station's only bullet may be placed anywhere empty, and takes the anchor along.
-   - A label may be placed on any cell. Labels do not block cells, so it may overlap other elements.
-   - A station, or a group of stations, may be placed where none of its bullets overlaps
-     a bullet outside the station or group.
-   - Anywhere else, the cursor shows that it cannot be placed, and the ghost stays where the element was.
-   Placing an element where it already is changes nothing.
+    - A bullet may be placed in an empty slot where its station stays a line or L shape.
+      Placed on another bullet of the same station, the two bullets swap positions.
+      The anchor stays where it is, unless the bullet was on it and the new shape has no place for it there;
+      then it goes with the bullet.
+    - A station's only bullet may be placed anywhere empty, and takes the anchor along.
+    - A label may be placed on any cell. Labels do not block cells, so it may overlap other elements.
+    - A station, or a group of stations, may be placed where none of its bullets overlaps
+      a bullet outside the station or group.
+    - Anywhere else, the cursor shows that it cannot be placed, and the ghost stays where the element was.
+      Placing an element where it already is changes nothing.
 5. The element's position changes, and the tool stays active for the next move,
    unless it was started from an inspector.
 
@@ -315,10 +319,10 @@ so the whole station shifts, by less than a cell, to put the slot on the nearest
 The Rotate tool turns a group of whole stations about a pivot cell, in steps of 45 degrees.
 
 1. The user activates the tool, from the sidebar or from a station's or group's inspector.
-   - Started from an inspector, the tool turns its station or group.
-   - Started from the sidebar, the user picks the stations first: clicking a bullet or a label picks its station,
-     and shift-clicking adds stations to the group or takes them out, as in the Inspect tool.
-   Every station to turn is outlined.
+    - Started from an inspector, the tool turns its station or group.
+    - Started from the sidebar, the user picks the stations first: clicking a bullet or a label picks its station,
+      and shift-clicking adds stations to the group or takes them out, as in the Inspect tool.
+      Every station to turn is outlined.
 2. With at least one station picked, the user clicks a cell to set the pivot. It may be any cell, and is marked with a crosshair.
 3. The group's bullet farthest from the pivot is its hand. The group turns so that the hand points
    as near as it can to the cursor's direction from the pivot, in steps of 45 degrees.
@@ -338,18 +342,22 @@ Each station turns as a whole, so it keeps its shape:
 - Its bullets turn about its anchor by exactly 45 degrees a step, staying in the same slots.
 - Its label does not turn: it keeps its offset from the anchor, moving as far as the anchor does.
 
+A [turn](#turns) between two stations of the group turns with them when they turn by 90, 180 or 270 degrees.
+At other angles it would have to start diagonally, so it goes on starting horizontally or vertically as it did.
+So does a turn with only one end in the group.
+
 #### Delete
 
 The delete tool deletes elements from the map.
 
 1. The user activates the tool.
 2. The user clicks on an element to delete it:
-   - Clicking a line deletes it. Its bullets stay.
-   - Clicking a bullet deletes it, and every line that starts or ends at it.
-     The station's anchor stays where it is, unless the station's new shape has no place for it there;
-     then it goes to one of the station's other bullets.
-   - Clicking a station label gives the same confirmation pop-up as the station's inspector before deleting the station.
-     So does clicking a station's only bullet, as a station cannot be without bullets.
+    - Clicking a line deletes it. Its bullets stay.
+    - Clicking a bullet deletes it, and every line that starts or ends at it.
+      The station's anchor stays where it is, unless the station's new shape has no place for it there;
+      then it goes to one of the station's other bullets.
+    - Clicking a station label gives the same confirmation pop-up as the station's inspector before deleting the station.
+      So does clicking a station's only bullet, as a station cannot be without bullets.
 3. The tool stays active for the next deletion.
 
 A bullet cannot be deleted if the station's other bullets would not make a line or L shape without it,
@@ -406,16 +414,18 @@ The user may edit properties of the service:
 - Full name
 - Color. All of the service's lines, those between two bullets with its symbol, take the new color.
 
-While a service is selected, the user may draw its lines:
+While a service is selected, the user may draw its lines.
+The dialog has a choice of the kind of line to draw: straight, or a 90-degree [turn](#turns).
 
 1. A toast shows directing the user to click on the starting bullet.
 1. After the user clicks on a bullet, that bullet becomes the starting point. A new toast directs the user to select the second bullet,
-   and a ghost of the line follows the cursor.
+   and a ghost of the line follows the cursor. While drawing a turn, pressing F flips it to start the other way.
 1. When the second bullet is clicked, the line is placed in the service's color, and the user may draw another.
 
-Placing a line overwrites the symbols of its two bullets, and of every bullet it passes exactly through the center of,
+Placing a line overwrites the symbols of its two bullets, and of every bullet its straight parts pass exactly through the center of,
 with the service's symbol, whatever they were before. The line is divided at each of them.
-Parts of the way that already have a line keep it, but it takes the service's color.
+Parts of the way whose bullets a line already joins keep that line, but it takes the service's color and the new shape.
+Drawing over a line is therefore how to change it from straight to a turn, or back, or flip it.
 Other lines at a bullet whose symbol was overwritten stay as they are.
 
 The service's dialog has a button for deleting the service. A pop-up asks the user to confirm, saying how much is deleted.
@@ -424,3 +434,23 @@ It goes by symbol and never by color, as services may share a color.
 The service's bullets stay, with their symbol made empty. Other lines at those bullets stay as they are.
 
 Closing the service's dialog, or exiting the tool in the usual ways, keeps all changes and returns to the Inspect tool.
+
+#### Turns
+
+Turns may be either a 90-degrees or a 45-degrees.
+They have a constant width throughout the turn.
+Parallel turns have a constant distance between centers.
+Turns have a start and end point like other segments in a line.
+
+The minimum turn is a "radius" 1 curve (start and end points are diagonally adjacent on the grid).
+
+A 90-degree turn starts horizontally or vertically, and ends at a right angle to that.
+It is a quarter circle with the largest radius that fits between its two bullets,
+with a straight leg on the longer side for the rest of the way.
+Lines that run side by side therefore turn around the same center, which keeps them the same distance apart.
+A turn whose bullets are in the same row or column is drawn straight, until they move apart again.
+
+A new turn starts at a right angle to the row of bullets it leaves, going by the arm its bullet is on in an L-shaped station.
+Where there is no such row (a single bullet on its anchor, the corner of an L, or a diagonal station),
+it starts so that it ends at a right angle to the row it arrives at, or else horizontally.
+The user can flip it while drawing.

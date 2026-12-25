@@ -5,13 +5,18 @@ import type { JSX } from "react/jsx-runtime";
 import ColorField from "../../components/ColorField";
 import Fields from "../../components/Fields";
 import { isValidSymbol } from "../../model/bullet";
+import type { LineShape } from "../../model/linePath";
 import type { Service } from "../../model/service";
+import LineKindField from "./LineKindField";
 
 type ServiceEditorProps = {
     service: Service;
     /** Whether the service may have this symbol. */
     isSymbolFree: (symbol: string) => boolean;
     onChange: (service: Service) => void;
+    /** Kind of line being drawn. Not a property of the service. */
+    lineKind: LineShape["kind"];
+    onLineKindChange: (kind: LineShape["kind"]) => void;
     /** Called when the user confirms, with Enter or the Done button. */
     onDone: () => void;
     /** Called when the user presses the Delete button. */
@@ -21,12 +26,14 @@ type ServiceEditorProps = {
 /**
  * A service's editable properties. The name and color change live; the symbol
  * changes on leaving its field or the dialog, since a half-typed symbol
- * could match the bullets of another service.
+ * could match the bullets of another service. Also chooses the kind of line to draw for it.
  */
 export default function ServiceEditor({
     service,
     isSymbolFree,
     onChange,
+    lineKind,
+    onLineKindChange,
     onDone,
     onDelete,
 }: ServiceEditorProps): JSX.Element {
@@ -68,6 +75,10 @@ export default function ServiceEditor({
             <ColorField
                 color={service.color}
                 onChange={(color) => onChange({ ...service, color })}
+            />
+            <LineKindField
+                kind={lineKind}
+                onChange={onLineKindChange}
             />
             <Button
                 size="small"

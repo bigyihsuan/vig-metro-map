@@ -2,7 +2,18 @@ import { describe, expect, it } from "vitest";
 import { createBulletAppearance } from "./bullet";
 import { createMapDocument, type MapDocument } from "./document";
 import { elementExists } from "./elementRef";
-import { addLine, bulletAt, createLine, joinedLines, lineEnds, recolorLine, splitLines, type Line } from "./line";
+import {
+    addLine,
+    bulletAt,
+    createLine,
+    joinedLines,
+    lineEnds,
+    recolorLine,
+    splitLines,
+    turnStart,
+    type Line,
+} from "./line";
+import { STRAIGHT, type LineShape } from "./linePath";
 import { moveElement } from "./move";
 import { createStation } from "./station";
 
@@ -117,6 +128,87 @@ describe("dividing lines", () => {
     });
 });
 
+describe("dividing turns", () => {
+    const turn: LineShape = { kind: "turn", first: "horizontal" };
+    // Right along y = 0 to (3, 0), around (3, 5) at radius 5, and down to (8, 5).
+    const [start, end] = [stop(0, 0), stop(8, 5)];
+    const line = createLine(start.bullets[0], end.bullets[0], turn);
+    const divide = (...on: ReturnType<typeof stop>[]) => addLine(createMapDocument([start, end, ...on]), line);
+
+    it("divides at bullets on the straight leg, up to where the arc starts, leaving one turn", () => {
+        const out = divide(stop(3, 0), stop(1, 0));
+        expect(routes(out)).toEqual(["0,0 - 1,0", "1,0 - 3,0", "3,0 - 8,5"]);
+        expect(out.lines.map((l) => l.shape)).toEqual([STRAIGHT, STRAIGHT, turn]);
+    });
+
+    it("divides on the leg after the arc", () => {
+        const down = stop(5, 8);
+        const out = addLine(
+            createMapDocument([start, down, stop(5, 6)]),
+            createLine(start.bullets[0], down.bullets[0], turn),
+        );
+        expect(routes(out)).toEqual(["0,0 - 5,6", "5,6 - 5,8"]);
+        expect(out.lines.map((l) => l.shape)).toEqual([turn, STRAIGHT]);
+    });
+
+    it("does not divide at bullets on the arc, at the corner, or on the straight way across", () => {
+        // (6, 1) is 5 cells from the arc's center, (3, 5).
+        const out = divide(stop(6, 1), stop(8, 0), stop(4, 2.5));
+        expect(out.lines).toEqual([line]);
+    });
+
+    it("keeps the turn when a line's bullet moves", () => {
+        const moved = moveElement(divide(), { kind: "stations", stations: [end.id] }, { x: 0, y: -2 })!;
+        expect(moved.lines).toEqual([line]);
+    });
+});
+
+describe("turnStart", () => {
+    const at = (name: string, ...points: [number, number][]) =>
+        createStation(
+            { name, point: { x: 0, y: 0 } },
+            points.map(([x, y]) => createBulletAppearance({ x, y }, "A")),
+        );
+    const column = at("column", [0, 1], [0, 2]);
+    const rowOf = at("row", [5, 9], [6, 9]);
+    const lone = at("lone", [20, 20]);
+    const l = at("L", [30, 0], [31, 0], [30, 1]);
+    const diagonal = at("diagonal", [40, 0], [41, 1]);
+    const map = createMapDocument([column, rowOf, lone, l, diagonal]);
+    const start = (from: typeof lone, to?: typeof lone, i = 0) => turnStart(map, from.bullets[i].id, to?.bullets[0].id);
+
+    it("starts across the row of bullets it leaves, whatever it arrives at", () => {
+        expect(start(column)).toBe("horizontal");
+        expect(start(rowOf)).toBe("vertical");
+        expect(start(column, column)).toBe("horizontal");
+        expect(start(rowOf, rowOf)).toBe("vertical");
+    });
+
+    it("goes by the bullet's own arm of an L", () => {
+        expect(start(l, undefined, 1)).toBe("vertical");
+        expect(start(l, undefined, 2)).toBe("horizontal");
+    });
+
+    it("ends across the row it arrives at when it leaves none", () => {
+        for (const from of [lone, l, diagonal]) {
+            // Ending vertically, across a row, is starting horizontally.
+            expect(start(from, rowOf)).toBe("horizontal");
+            expect(start(from, column)).toBe("vertical");
+            expect(start(from)).toBe("horizontal");
+        }
+    });
+
+    it("counts a lone bullet's anchor as part of its row", () => {
+        const local = createStation(
+            { name: "local", point: { x: 0, y: 0 } },
+            [createBulletAppearance({ x: 2, y: 0 }, "6")],
+            undefined,
+            { x: 0, y: 0 },
+        );
+        expect(turnStart(createMapDocument([local]), local.bullets[0].id)).toBe("vertical");
+    });
+});
+
 describe("lineEnds", () => {
     it("follows the bullets as they move", () => {
         const [line] = joined.lines;
@@ -158,7 +250,13 @@ describe("bulletAt", () => {
 
 describe("joinedLines", () => {
     it("groups lines that meet, even through a later line", () => {
-        const line = (from: string, to: string): Line => ({ id: from + to, color: "#000000", from, to });
+        const line = (from: string, to: string): Line => ({
+            id: from + to,
+            color: "#000000",
+            from,
+            to,
+            shape: STRAIGHT,
+        });
         const [ab, xy, cd, bc] = [line("a", "b"), line("x", "y"), line("c", "d"), line("b", "c")];
         expect(joinedLines([ab, xy, cd, bc])).toEqual([[ab, cd, bc], [xy]]);
     });

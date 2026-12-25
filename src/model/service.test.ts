@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { createBulletAppearance } from "./bullet";
 import { createMapDocument, type MapDocument } from "./document";
 import { addLine, createLine } from "./line";
+import { STRAIGHT, type LineShape } from "./linePath";
 import {
     addService,
     canChangeSymbol,
@@ -109,6 +110,43 @@ describe("drawServiceLine", () => {
         expect(draw(map, A, 1, 0)).toBe(map);
         expect(draw(map, C, 0, 0)).toBe(map);
         expect(drawServiceLine(map, C, bullets(map)[0].id, "missing")).toBe(map);
+    });
+});
+
+describe("drawing turns", () => {
+    const HORIZONTAL: LineShape = { kind: "turn", first: "horizontal" };
+    const VERTICAL: LineShape = { kind: "turn", first: "vertical" };
+    const at = (x: number, y: number) =>
+        createStation({ name: `${x},${y}`, point: { x, y: y + 1 } }, [createBulletAppearance({ x, y }, "")]);
+    // From (0, 0) to (5, 2), a turn that starts horizontally is straight up to (3, 0).
+    const map = createMapDocument([at(0, 0), at(5, 2), at(2, 0), at(0, 1)], [], [A, C]);
+    const drawTurn = (d: MapDocument, shape: LineShape, from = 0, to = 1, service = A) =>
+        drawServiceLine(d, service, bullets(d)[from].id, bullets(d)[to].id, shape);
+    const shapes = (d: MapDocument) => d.lines.map((l) => l.shape);
+
+    it("overwrites and divides at the bullets on its straight leg only", () => {
+        const out = drawTurn(map, HORIZONTAL);
+        expect(symbols(out)).toEqual(["A", "A", "A", ""]);
+        expect(lines(out)).toEqual([
+            [0, 2, BLUE],
+            [2, 1, BLUE],
+        ]);
+        expect(shapes(out)).toEqual([STRAIGHT, HORIZONTAL]);
+    });
+
+    it("reshapes a line that already joins the bullets, keeping it", () => {
+        const straight = drawTurn(map, STRAIGHT);
+        const turned = drawTurn(straight, VERTICAL);
+        expect(turned.lines).toEqual([{ ...straight.lines[0], shape: VERTICAL }]);
+        expect(drawTurn(turned, STRAIGHT).lines).toEqual(straight.lines);
+        expect(drawTurn(turned, VERTICAL, 0, 1, C).lines).toEqual([{ ...turned.lines[0], color: ORANGE }]);
+    });
+
+    it("leaves the document alone where the service already runs that way, from either end", () => {
+        const turned = drawTurn(map, VERTICAL);
+        expect(drawTurn(turned, VERTICAL)).toBe(turned);
+        // Back along the same way, it starts where it ended: horizontally.
+        expect(drawTurn(turned, HORIZONTAL, 1, 0)).toBe(turned);
     });
 });
 

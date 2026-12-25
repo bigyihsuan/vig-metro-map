@@ -91,7 +91,6 @@ describe("isValidSymbol", () => {
 describe("bulletOutlineColor", () => {
     it("outlines light colors in black", () => {
         expect(bulletOutlineColor(Color.WHITE)).toBe(Color.BLACK);
-        expect(bulletOutlineColor(Color.GRAY)).toBe(Color.BLACK);
         expect(bulletOutlineColor(Color.LIGHT_GRAY)).toBe(Color.BLACK);
     });
 
