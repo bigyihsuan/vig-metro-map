@@ -26,7 +26,10 @@ import { ThemeProvider } from "@mui/material/styles";
 import { theme } from "./theme";
 import { STR_TOOL_EXIT, STR_TOOL_EXIT_POPUP } from "./constants/strings";
 import { SAMPLE_DOCUMENT } from "./sample";
-import { ToggleButtonGroup } from "@mui/material";
+import { Button, ToggleButtonGroup } from "@mui/material";
+import BulletIcon from "./components/BulletIcon";
+import { createBulletAppearance } from "./model/bullet";
+import { U_PX } from "./constants/units";
 
 /** Kept outside the component so the sidebar does not re-measure it on every render. */
 const APP_TITLE = <AppTitle />;
@@ -205,6 +208,16 @@ export default function App(): JSX.Element {
                             color="primary">
                             Add Line
                         </ToggleButton>
+                    </SidebarSection>
+                    <SidebarSection label="Services">
+                        {mapDocument.services.map((s) => (
+                            <Button key={s.symbol}>
+                                <BulletIcon
+                                    bullet={createBulletAppearance({ x: 0, y: 0 }, s.symbol, { color: s.color })}
+                                    size={U_PX / 2}
+                                />
+                            </Button>
+                        ))}
                     </SidebarSection>
                 </Sidebar>
                 <main className={clsx("map-workspace", active.pickElements && "picking")}>

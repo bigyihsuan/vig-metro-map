@@ -1,5 +1,6 @@
 import { splitLines, type Line } from "./line";
 import { distance, type Position } from "./point";
+import type { Service } from "./service";
 import { bulletPositions, type Station } from "./station";
 
 /** Schema version of the map document. Bump when its JSON shape changes. */
@@ -21,12 +22,14 @@ type MapDocument = {
     stations: Station[];
     /** Lines between bullets, drawn in this order, beneath the stations. */
     lines: Line[];
+    /** Services, which links together bullet symbol to its line color. */
+    services: Service[];
 };
 
 export type { MapDocument };
 
-export function createMapDocument(stations: Station[] = [], lines: Line[] = []): MapDocument {
-    return { version: MAP_DOCUMENT_VERSION, stations, lines };
+export function createMapDocument(stations: Station[] = [], lines: Line[] = [], services: Service[] = []): MapDocument {
+    return { version: MAP_DOCUMENT_VERSION, stations, lines, services };
 }
 
 /** Bullets closer than this, in cells, overlap. Just under 1, to forgive rounding. */
