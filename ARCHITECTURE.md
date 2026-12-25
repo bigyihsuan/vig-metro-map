@@ -104,7 +104,7 @@ The color of the symbol is dependent on the color of the bullet.
 | ------------ | ---------- | ------- | ------------ |
 | Black        | Black      | None(?) | White        |
 | White        | White      | Black   | Black        |
-| Gray         | Gray       | Black   | Black        |
+| Light Gray   | Light Gray | Black   | Black        |
 
 ## Stations
 
