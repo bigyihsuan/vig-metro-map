@@ -17,7 +17,7 @@ type ServiceEditorProps = {
 
 /**
  * A service's editable properties. The name and color change live; the symbol
- * changes on leaving its field or pressing Enter, since a half-typed symbol
+ * changes on leaving its field or the dialog, since a half-typed symbol
  * could match the bullets of another service.
  */
 export default function ServiceEditor({ service, isSymbolFree, onChange, onDone }: ServiceEditorProps): JSX.Element {
@@ -35,6 +35,9 @@ export default function ServiceEditor({ service, isSymbolFree, onChange, onDone 
             <TextField
                 label="Symbol"
                 size="small"
+                autoFocus
+                // Selected, so typing replaces it, such as a new service's placeholder.
+                onFocus={(e) => e.target.select()}
                 value={symbol}
                 error={!free}
                 helperText={free ? "0-2 characters" : "Another service has this symbol"}
@@ -43,8 +46,8 @@ export default function ServiceEditor({ service, isSymbolFree, onChange, onDone 
                 }}
                 onBlur={commitSymbol}
                 onKeyDown={(e) => {
-                    // Goes on to close the dialog.
-                    if (e.key === "Enter") commitSymbol();
+                    // Both go on to close the dialog, which does not blur the field first.
+                    if (e.key === "Enter" || e.key === "Escape") commitSymbol();
                 }}
             />
             <TextField

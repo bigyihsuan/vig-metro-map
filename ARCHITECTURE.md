@@ -383,11 +383,15 @@ The user may exit the flow at any time to discard placing the line.
 The services list is a mapping of a bullet symbol to its line color.
 All services that exist in the document are listed in the sidebar.
 
+The "+" bullet at the end of the list adds a new service to the document and opens it as if it was clicked.
+A new service is black and has no name. Its symbol is the first of 1-9 and A-Z that no service or bullet has,
+to be replaced by the user.
+
 When a service is clicked, its properties are shown in the sidebar.
 The user may edit properties of the service:
 
 - Symbol. No two services may have the same symbol.
-  It changes once the user leaves the field or presses Enter, so that half-typed symbols do not change the map.
+  It changes once the user leaves the field or the dialog, so that half-typed symbols do not change the map.
   The service's bullets take the new symbol. (If the old symbol was empty, only bullets joined by the service's lines do,
   as other blank bullets may just not have a symbol yet.)
 - Full name
@@ -402,4 +406,4 @@ The line takes the service's color, so there is no pop-up, and the tool is reset
 Parts of the way that already have a line keep it, but it takes the service's color.
 Other lines at a bullet whose symbol was overwritten stay as they are.
 
-Closing the service's dialog, or exiting the tool in the usual ways, returns to the Inspect tool.
+Closing the service's dialog, or exiting the tool in the usual ways, keeps all changes and returns to the Inspect tool.

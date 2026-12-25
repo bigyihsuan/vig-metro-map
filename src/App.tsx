@@ -31,6 +31,7 @@ import { Button, ToggleButtonGroup, Tooltip } from "@mui/material";
 import BulletIcon from "./components/BulletIcon";
 import { createBulletAppearance } from "./model/bullet";
 import { U_PX } from "./constants/units";
+import { addService, createNewService } from "./model/service";
 
 /** Kept outside the component so the sidebar does not re-measure it on every render. */
 const APP_TITLE = <AppTitle />;
@@ -156,6 +157,18 @@ export default function App(): JSX.Element {
         setActiveTool((t) => (t === tool ? Tool.INSPECT : tool));
     };
 
+    /** Opens a service's dialog over the sidebar, to edit it and draw its lines. */
+    const openService = (symbol: string) => {
+        setServiceSymbol(symbol);
+        setActiveTool(Tool.SERVICE);
+    };
+
+    const addNewService = () => {
+        const service = createNewService(mapDocument);
+        setMapDocument((doc) => addService(doc, service));
+        openService(service.symbol);
+    };
+
     return (
         <ThemeProvider theme={theme}>
             <div className="app-shell">
@@ -224,10 +237,7 @@ export default function App(): JSX.Element {
                                 title={s.name || `${s.symbol || "Blank"} service`}>
                                 <Button
                                     variant="text"
-                                    onClick={() => {
-                                        setServiceSymbol(s.symbol);
-                                        setActiveTool(Tool.SERVICE);
-                                    }}>
+                                    onClick={() => openService(s.symbol)}>
                                     <BulletIcon
                                         bullet={createBulletAppearance({ x: 0, y: 0 }, s.symbol, { color: s.color })}
                                         size={U_PX / 2}
@@ -235,6 +245,16 @@ export default function App(): JSX.Element {
                                 </Button>
                             </Tooltip>
                         ))}
+                        <Tooltip title="Add service">
+                            <Button
+                                variant="text"
+                                onClick={addNewService}>
+                                <BulletIcon
+                                    bullet={createBulletAppearance({ x: 0, y: 0 }, "+")}
+                                    size={U_PX / 2}
+                                />
+                            </Button>
+                        </Tooltip>
                     </SidebarSection>
                 </Sidebar>
                 <main className={clsx("map-workspace", active.pickElements && "picking")}>

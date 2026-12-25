@@ -2,7 +2,15 @@ import { describe, expect, it } from "vitest";
 import { createBulletAppearance } from "./bullet";
 import { createMapDocument, type MapDocument } from "./document";
 import { addLine, createLine } from "./line";
-import { canChangeSymbol, createService, drawServiceLine, editService, getService } from "./service";
+import {
+    addService,
+    canChangeSymbol,
+    createNewService,
+    createService,
+    drawServiceLine,
+    editService,
+    getService,
+} from "./service";
 import { createStation } from "./station";
 
 const BLUE = "#007ec5";
@@ -30,6 +38,27 @@ const lines = (d: MapDocument) => {
 };
 const draw = (d: MapDocument, service: typeof A, from: number, to: number) =>
     drawServiceLine(d, service, bullets(d)[from].id, bullets(d)[to].id);
+
+describe("adding a service", () => {
+    it("starts with a symbol that no service or bullet has", () => {
+        const map = row("1", "3", "");
+        const first = createNewService(map);
+        expect(first).toEqual({ symbol: "2", color: "#000000", name: "" });
+        const added = addService(map, first);
+        expect(added.services).toEqual([A, C, first]);
+        expect(createNewService(added).symbol).toBe("4");
+    });
+
+    it("goes on to two characters when single ones run out", () => {
+        const all = [..."123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ"];
+        expect(createNewService(row(...all)).symbol).toBe("11");
+    });
+
+    it("refuses a symbol that is taken", () => {
+        const map = row("");
+        expect(addService(map, createService("A", ORANGE))).toBe(map);
+    });
+});
 
 describe("drawServiceLine", () => {
     it("adds a line in the service's color and overwrites its bullets' symbols, not their colors", () => {

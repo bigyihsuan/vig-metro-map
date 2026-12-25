@@ -1,3 +1,4 @@
+import { Color } from "../constants/colors";
 import { isValidSymbol, type Bullet } from "./bullet";
 import type { MapDocument } from "./document";
 import { getBullet, replaceBullet } from "./elementRef";
@@ -31,6 +32,30 @@ export function createService(symbol: string, color: string, name: string = ""):
 /** The service with this symbol, or undefined if there is none. */
 export function getService(doc: MapDocument, symbol: string): Service | undefined {
     return doc.services.find((s) => s.symbol === symbol);
+}
+
+/** Symbols offered to new services, in order: one character, then two. */
+const SYMBOL_CHARACTERS = [..."123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ"];
+const NEW_SYMBOLS: readonly string[] = [
+    ...SYMBOL_CHARACTERS,
+    ...SYMBOL_CHARACTERS.flatMap((a) => SYMBOL_CHARACTERS.map((b) => a + b)),
+];
+
+/**
+ * A new black service, not yet in the document. Its symbol is one that no
+ * service or bullet has, so that giving it another symbol only changes bullets
+ * it was drawn on.
+ */
+export function createNewService(doc: MapDocument): Service {
+    const used = new Set([...doc.services, ...doc.stations.flatMap((s) => s.bullets)].map(({ symbol }) => symbol));
+    const symbol = NEW_SYMBOLS.find((s) => !used.has(s));
+    if (symbol === undefined) throw new Error("No symbol is left for a new service");
+    return createService(symbol, Color.BLACK);
+}
+
+/** The document with a service added after the others. Unchanged if another one has its symbol. */
+export function addService(doc: MapDocument, service: Service): MapDocument {
+    return getService(doc, service.symbol) ? doc : { ...doc, services: [...doc.services, service] };
 }
 
 /** Whether the service with symbol `symbol` may have its symbol changed to `next`: no other service has it. */
