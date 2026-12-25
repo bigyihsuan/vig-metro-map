@@ -9,10 +9,13 @@ import LabelAnchor from "../addStation/LabelAnchor";
 import { BulletHighlight, LabelHighlight } from "../inspect/SelectionHighlight";
 import type { ToolContext, ToolController } from "../tool";
 
-/** What is picked up, and the cell it was grabbed by. */
+/** What is picked up, and the cell it is held by. */
 type Picked = {
     subject: MoveSubject;
-    /** The cell under the pointer when it was picked up, which `moveElementTo` measures from. */
+    /**
+     * The cell that stays under the pointer, which `moveElementTo` measures
+     * from: a label's anchor, or else the cell clicked to pick it up.
+     */
     grab: Point;
 };
 
@@ -32,7 +35,8 @@ type MoveOptions = {
  * either picks up its whole station. What is picked up follows the pointer (see
  * `moveElementTo`), drawn translucent and outlined,
  * with the stations' transfer bars as they would be. A moving label shows the
- * same dotted anchor as when placing a station. Clicking where it may go
+ * same dotted anchor as when placing a station, and moved on its own is held by
+ * it. Clicking where it may go
  * puts it down there; elsewhere the cursor shows that it
  * cannot. The tool stays active for the next move, unless an inspector
  * started it carrying a station or group. Leaving the tool puts back whatever is picked up.
@@ -66,7 +70,12 @@ export default function useMoveTool(
             const ref = elementRefAt(target);
             const [owner] = ref ? moveSubjectStations(document, ref) : [];
             if (!ref || !owner) return;
-            setPicked({ subject: modifiers.shift ? { kind: "stations", stations: [owner.id] } : ref, grab: point });
+            if (modifiers.shift) {
+                setPicked({ subject: { kind: "stations", stations: [owner.id] }, grab: point });
+            } else {
+                // A label is held by its anchor, wherever on its text it was clicked.
+                setPicked({ subject: ref, grab: ref.kind === "stationLabel" ? owner.label.point : point });
+            }
             return;
         }
         if (!moveElementTo(document, picked.subject, picked.grab, position)) return;
