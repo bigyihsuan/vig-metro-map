@@ -31,6 +31,7 @@
       - [Add Bullet](#add-bullet)
       - [Add Station](#add-station)
       - [Add Line](#add-line)
+    - [Services](#services)
 
 
 ## Units
@@ -376,3 +377,19 @@ The Add Line tool adds a line to the document.
 1. When the user accepts the line color, the line is placed, and the tool is reset for another placement.
 
 The user may exit the flow at any time to discard placing the line.
+
+### Services
+
+The services list is a mapping of a bullet symbol to its line color.
+All services that exist in the document are listed in the sidebar.
+
+When a service is clicked, its properties are shown in the sidebar.
+The user may edit properties of the service:
+
+- Symbol
+- Full name
+- Color
+
+When the user has a service selected, they may draw lines like the Add Line tool.
+(TODO: replace the Add Line tool with the Services tool.)
+When a user places a line between two bullets, it overwrites the symbol of the two bullets to be the line's symbol.
