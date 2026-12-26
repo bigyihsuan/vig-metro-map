@@ -2,16 +2,17 @@ import { v4 as uuidv4 } from "uuid";
 import type { Bullet, BulletAppearance } from "./bullet";
 import { distance, type Axis, type Point, type Position } from "./point";
 
-/** Which side of a label's text sits at its point, horizontally. */
+/** Which side of a label's text lines up with its cell, horizontally. */
 type LabelHorizontalAlign = "left" | "center" | "right";
 /** Which line of a label's text sits at its point, vertically. */
 type LabelVerticalAlign = "top" | "middle" | "bottom";
 
 /**
- * Where a label's text sits against its point. Horizontally, every line
- * starts at the point (left), is centered on it (center) or ends at it
- * (right). Vertically, the first line (top), the middle of the block of lines
- * (middle) or the last line (bottom) is centered on the point.
+ * Where a label's text sits against the cell centered on its point.
+ * Horizontally, every line starts at the cell's left edge (left), is centered
+ * on the point (center) or ends at the cell's right edge (right). Vertically,
+ * the first line (top), the middle of the block of lines (middle) or the last
+ * line (bottom) is centered on the point.
  */
 type LabelAlign = { horizontal: LabelHorizontalAlign; vertical: LabelVerticalAlign };
 

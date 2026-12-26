@@ -36,6 +36,13 @@ const TEXT_ANCHOR: Record<LabelHorizontalAlign, "start" | "middle" | "end"> = {
     right: "end",
 };
 
+/** Where the lines are anchored horizontally, from the center of the label's cell. */
+const ANCHOR_OFFSET_PX: Record<LabelHorizontalAlign, number> = {
+    left: -CELL_PX / 2,
+    center: 0,
+    right: CELL_PX / 2,
+};
+
 /** How many lines above the point the first line's center sits, for a label of `count` lines. */
 function linesAbovePoint(vertical: LabelVerticalAlign, count: number): number {
     if (vertical === "top") return 0;
@@ -45,9 +52,9 @@ function linesAbovePoint(vertical: LabelVerticalAlign, count: number): number {
 
 /**
  * Renders a station label in world coordinates, aligned against the label's
- * cell as its `align` says: each line starts at, is centered on or ends at
- * the cell, and the first line, the block of lines or the last line is
- * centered vertically on it.
+ * cell as its `align` says: each line starts at the cell's left edge, is
+ * centered on the cell or ends at its right edge, and the first line, the
+ * block of lines or the last line is centered vertically on it.
  */
 export function StationLabelView({ label, ghost = false, elementRef }: StationLabelViewProps): JSX.Element {
     const cx = label.point.x * CELL_PX;
@@ -71,7 +78,7 @@ export function StationLabelView({ label, ghost = false, elementRef }: StationLa
             {lines.map((line, i) => (
                 <tspan
                     key={i}
-                    x={0}
+                    x={ANCHOR_OFFSET_PX[horizontal]}
                     y={(i - above) * LABEL_LINE_HEIGHT}>
                     {line}
                 </tspan>
