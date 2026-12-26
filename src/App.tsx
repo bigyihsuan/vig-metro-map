@@ -245,7 +245,7 @@ export default function App(): JSX.Element {
                         {mapDocument.services.map((s) => (
                             <Tooltip
                                 key={s.symbol}
-                                title={s.name || `${s.symbol || "Blank"} service`}>
+                                title={s.name || s.symbol || "Blank service"}>
                                 <IconButton onClick={() => openService(s.symbol)}>
                                     <BulletIcon
                                         bullet={createBulletAppearance({ x: 0, y: 0 }, s.symbol, { color: s.color })}
