@@ -1,0 +1,77 @@
+import { describe, expect, it } from "vitest";
+import { SAMPLE_DOCUMENT } from "../sample/sample";
+import { createBulletAppearance } from "./bullet";
+import { createMapDocument, MAP_DOCUMENT_VERSION } from "./document";
+import { DocumentParseError, parseDocument, serializeDocument } from "./documentJson";
+import { createLine } from "./line";
+import { createService } from "./service";
+import { createStation, createStationLabel } from "./station";
+
+const a = createStation(
+    createStationLabel("One\nTwo", { x: -2, y: 0 }, { horizontal: "right", vertical: "top" }),
+    [createBulletAppearance({ x: 0, y: 0 }, "A"), createBulletAppearance({ x: 1, y: 1 }, "", { shape: "diamond" })],
+    undefined,
+    { x: 2, y: 2 },
+);
+const b = createStation(createStationLabel("Three", { x: 9, y: 5 }), [
+    createBulletAppearance({ x: 8, y: 5 }, "A", { color: "#007ec5" }),
+]);
+const map = createMapDocument(
+    [a, b],
+    [
+        createLine(a.bullets[0], b.bullets[0], { kind: "turn", first: "vertical" }),
+        createLine(a.bullets[1], b.bullets[0]),
+    ],
+    [createService("A", "#007ec5", "8 Av"), { symbol: "C", color: "#007EC5" }],
+);
+
+/** The map's JSON with the value at a path replaced, or removed if it is undefined. */
+function withValue(path: (string | number)[], value: unknown): string {
+    type Json = { [key: string | number]: Json };
+    const json = JSON.parse(serializeDocument(map)) as Json;
+    const parent: Record<string | number, unknown> = path.slice(0, -1).reduce((at, key) => at[key], json);
+    parent[path[path.length - 1]] = value;
+    return JSON.stringify(json);
+}
+
+describe("parseDocument", () => {
+    it("gives back the document that was serialized", () => {
+        expect(parseDocument(serializeDocument(map))).toEqual(map);
+        expect(parseDocument(serializeDocument(createMapDocument()))).toEqual(createMapDocument());
+        expect(parseDocument(serializeDocument(SAMPLE_DOCUMENT))).toEqual(SAMPLE_DOCUMENT);
+    });
+
+    it("drops properties that are not part of a document", () => {
+        expect(parseDocument(withValue(["stations", 0, "extra"], 1))).toEqual(map);
+    });
+
+    it("rejects text that is not a JSON object", () => {
+        for (const text of ["", "{", "null", "[]", "9"]) {
+            expect(() => parseDocument(text)).toThrow(DocumentParseError);
+        }
+    });
+
+    it("rejects other versions before looking at the rest", () => {
+        expect(() => parseDocument(`{"version": ${MAP_DOCUMENT_VERSION - 1}}`)).toThrow("has version");
+        expect(() => parseDocument("{}")).toThrow("has no version number");
+    });
+
+    it.each<[(string | number)[], unknown, string]>([
+        [["lines"], undefined, "lines must be a list"],
+        [["stations", 1, "bullets"], [], "stations[1].bullets must have at least one bullet"],
+        [["stations", 0, "anchor", "x"], 0.5, "stations[0].anchor.x must be a whole number"],
+        [["stations", 0, "label", "name"], " ", "stations[0].label.name must not be blank"],
+        [["stations", 0, "label", "align", "vertical"], "left", "stations[0].label.align.vertical must be one of"],
+        [["stations", 0, "bullets", 1, "station"], b.id, "stations[0].bullets[1].station must be"],
+        [["stations", 0, "bullets", 0, "symbol"], "ABC", "stations[0].bullets[0].symbol must be"],
+        [["stations", 0, "bullets", 0, "color"], "blue", "stations[0].bullets[0].color must be a color"],
+        [["stations", 0, "bullets", 1, "id"], a.bullets[0].id, "Two bullets have the same id"],
+        [["lines", 0, "shape", "kind"], "curl", "lines[0].shape.kind must be one of"],
+        [["lines", 0, "shape", "first"], undefined, "lines[0].shape.first must be one of"],
+        [["lines", 1, "to"], "missing", "lines[1].to must be the ID of a bullet"],
+        [["lines", 1, "to"], a.bullets[1].id, "lines[1] must join two different bullets"],
+        [["services", 1, "symbol"], "A", "Two services have the same symbol"],
+    ])("rejects %j being %j", (path, value, message) => {
+        expect(() => parseDocument(withValue(path, value))).toThrow(message);
+    });
+});

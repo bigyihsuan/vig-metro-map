@@ -51,7 +51,10 @@ Where a bullet is off the grid, its position is worked out from its station's an
 The document is the source of truth: React SVG is rendered from it,
 and the standalone SVG exporter uses the same document rather than serializing the current viewport.
 Viewport pan and zoom are editor state, not map content.
-The app autosaves the document in local storage and supports JSON import/export;
+The app imports and exports the document as a JSON file. Importing checks the whole file first,
+and rejects it if it is malformed, is of another schema version, or has lines to missing bullets.
+Samples are such files too, in `src/sample/`.
+Autosaving to local storage is planned, as are the image exports:
 PNG export rasterizes the generated SVG, while PDF output uses the browser print dialog.
 
 ## Infinite Grid

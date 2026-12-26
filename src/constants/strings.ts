@@ -27,6 +27,11 @@ export const STR_STATION_START = "Click on a cell to add the station label.";
 export const STR_STATION_LABEL = "Enter station name and text anchor position.";
 export const STR_STATION_BULLET = "Click cells to add bullets.";
 
+export const EXPORT_FILE_NAME = "metro-map.json";
+export const STR_IMPORT_REPLACE =
+    "The map has changes that have not been exported. Importing this file discards them. This cannot be undone.";
+export const STR_IMPORT_UNREADABLE = "The file could not be read.";
+
 /** A station's name on one line; its line breaks are only for the map. */
 export const singleLine = (name: string): string => name.replace(/\s*\n\s*/g, " ");
 

@@ -6,6 +6,7 @@ import { v4 as uuidv4 } from "uuid";
 import type { JSX } from "react/jsx-runtime";
 import "./App.css";
 import AppTitle from "./components/AppTitle";
+import FileSection from "./components/FileSection";
 import InfiniteGrid from "./components/InfiniteGrid";
 import LinesView from "./components/Line";
 import Sidebar, { SidebarSection } from "./components/Sidebar";
@@ -149,6 +150,14 @@ export default function App(): JSX.Element {
         return () => window.removeEventListener("keydown", onKeyDown);
     }, [activeTool]);
 
+    /** Shows another document in place of the current one, leaving any tool that was at work on that. */
+    const openDocument = (doc: MapDocument) => {
+        setMoveFrom([]);
+        setRotateGroup([]);
+        setActiveTool(Tool.INSPECT);
+        setMapDocument(doc);
+    };
+
     /** Clicking the active tool's button again deselects it, back to Inspect. */
     const toggleTool = (tool: Tool) => {
         // Started from the sidebar, a tool belongs to no inspector.
@@ -175,6 +184,10 @@ export default function App(): JSX.Element {
                 <Sidebar
                     title={APP_TITLE}
                     panel={active.sidebarPanel}>
+                    <FileSection
+                        document={mapDocument}
+                        onImport={openDocument}
+                    />
                     <SidebarSection label="Manipulators">
                         <ToggleButtonGroup
                             exclusive

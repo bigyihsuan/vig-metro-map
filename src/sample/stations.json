@@ -1,0 +1,245 @@
+{
+    "version": 9,
+    "stations": [
+        {
+            "id": "2379ac7e-2e86-4bcd-908d-a73be9111826",
+            "label": {
+                "name": "59 St",
+                "point": {
+                    "x": -3,
+                    "y": -10
+                },
+                "align": {
+                    "horizontal": "right",
+                    "vertical": "middle"
+                }
+            },
+            "anchor": {
+                "x": -2,
+                "y": -10
+            },
+            "bullets": [
+                {
+                    "point": {
+                        "x": -2,
+                        "y": -10
+                    },
+                    "shape": "circle",
+                    "symbol": "A",
+                    "color": "#000000",
+                    "id": "f3fc4bbb-611e-4da1-9bc5-5de40fcc41da",
+                    "station": "2379ac7e-2e86-4bcd-908d-a73be9111826"
+                },
+                {
+                    "point": {
+                        "x": -1,
+                        "y": -10
+                    },
+                    "shape": "circle",
+                    "symbol": "C",
+                    "color": "#000000",
+                    "id": "aa8c94ac-29b5-46cc-8b79-039c2e80e44e",
+                    "station": "2379ac7e-2e86-4bcd-908d-a73be9111826"
+                },
+                {
+                    "point": {
+                        "x": 0,
+                        "y": -10
+                    },
+                    "shape": "circle",
+                    "symbol": "B",
+                    "color": "#000000",
+                    "id": "d2b82dc3-f3be-4a61-9832-7b2818b648c8",
+                    "station": "2379ac7e-2e86-4bcd-908d-a73be9111826"
+                },
+                {
+                    "point": {
+                        "x": 1,
+                        "y": -10
+                    },
+                    "shape": "circle",
+                    "symbol": "D",
+                    "color": "#000000",
+                    "id": "c47459d1-23bb-4f72-b1be-62b8c72b850b",
+                    "station": "2379ac7e-2e86-4bcd-908d-a73be9111826"
+                }
+            ]
+        },
+        {
+            "id": "b60851bb-76bb-4b12-9184-8deaaed4f51b",
+            "label": {
+                "name": "50 St",
+                "point": {
+                    "x": -3,
+                    "y": -4
+                },
+                "align": {
+                    "horizontal": "right",
+                    "vertical": "middle"
+                }
+            },
+            "anchor": {
+                "x": -1,
+                "y": -4
+            },
+            "bullets": [
+                {
+                    "point": {
+                        "x": -1,
+                        "y": -4
+                    },
+                    "shape": "circle",
+                    "symbol": "C",
+                    "color": "#000000",
+                    "id": "322bc330-94ab-42ed-bce1-e52f9a4536dd",
+                    "station": "b60851bb-76bb-4b12-9184-8deaaed4f51b"
+                },
+                {
+                    "point": {
+                        "x": 0,
+                        "y": -4
+                    },
+                    "shape": "circle",
+                    "symbol": "E",
+                    "color": "#000000",
+                    "id": "09298dcf-63b7-493e-b77b-303bf6d4040a",
+                    "station": "b60851bb-76bb-4b12-9184-8deaaed4f51b"
+                }
+            ]
+        },
+        {
+            "id": "c23cc627-fdf7-42e5-8e06-d136da540b7f",
+            "label": {
+                "name": "42 St",
+                "point": {
+                    "x": -3,
+                    "y": 1
+                },
+                "align": {
+                    "horizontal": "right",
+                    "vertical": "middle"
+                }
+            },
+            "anchor": {
+                "x": -2,
+                "y": 1
+            },
+            "bullets": [
+                {
+                    "point": {
+                        "x": -2,
+                        "y": 1
+                    },
+                    "shape": "circle",
+                    "symbol": "A",
+                    "color": "#000000",
+                    "id": "418b01e8-5889-4aad-a946-559326756f97",
+                    "station": "c23cc627-fdf7-42e5-8e06-d136da540b7f"
+                },
+                {
+                    "point": {
+                        "x": -1,
+                        "y": 1
+                    },
+                    "shape": "circle",
+                    "symbol": "C",
+                    "color": "#000000",
+                    "id": "b0be3896-57c2-4671-a216-d0026ca0ce20",
+                    "station": "c23cc627-fdf7-42e5-8e06-d136da540b7f"
+                },
+                {
+                    "point": {
+                        "x": 0,
+                        "y": 1
+                    },
+                    "shape": "circle",
+                    "symbol": "E",
+                    "color": "#000000",
+                    "id": "f75c4f2f-9ff3-41ea-a1c5-63686821801e",
+                    "station": "c23cc627-fdf7-42e5-8e06-d136da540b7f"
+                }
+            ]
+        },
+        {
+            "id": "e6a0e4d5-b58e-49f1-807b-148b3d576a01",
+            "label": {
+                "name": "7 Av",
+                "point": {
+                    "x": 7,
+                    "y": -8
+                },
+                "align": {
+                    "horizontal": "left",
+                    "vertical": "middle"
+                }
+            },
+            "anchor": {
+                "x": 7,
+                "y": -7
+            },
+            "bullets": [
+                {
+                    "point": {
+                        "x": 7,
+                        "y": -7
+                    },
+                    "shape": "circle",
+                    "symbol": "D",
+                    "color": "#000000",
+                    "id": "fc8d55d5-554f-4e5e-b9f7-bab264eb3167",
+                    "station": "e6a0e4d5-b58e-49f1-807b-148b3d576a01"
+                },
+                {
+                    "point": {
+                        "x": 7,
+                        "y": -6
+                    },
+                    "shape": "circle",
+                    "symbol": "B",
+                    "color": "#000000",
+                    "id": "921472ea-8473-4996-ae6a-cd801f1c0128",
+                    "station": "e6a0e4d5-b58e-49f1-807b-148b3d576a01"
+                },
+                {
+                    "point": {
+                        "x": 7,
+                        "y": -5
+                    },
+                    "shape": "circle",
+                    "symbol": "E",
+                    "color": "#000000",
+                    "id": "ec3587d2-7294-4fc6-8049-8a802b662bee",
+                    "station": "e6a0e4d5-b58e-49f1-807b-148b3d576a01"
+                }
+            ]
+        }
+    ],
+    "lines": [],
+    "services": [
+        {
+            "symbol": "A",
+            "color": "#007ec5",
+            "name": "A"
+        },
+        {
+            "symbol": "C",
+            "color": "#007ec5",
+            "name": "C"
+        },
+        {
+            "symbol": "E",
+            "color": "#007ec5",
+            "name": "E"
+        },
+        {
+            "symbol": "B",
+            "color": "#f18402",
+            "name": "B"
+        },
+        {
+            "symbol": "D",
+            "color": "#f18402",
+            "name": "D"
+        }
+    ]
+}
