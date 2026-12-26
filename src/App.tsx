@@ -1,5 +1,5 @@
 import ToggleButton from "@mui/material/ToggleButton";
-import { useKeyModifier } from "@reactuses/core";
+import { useKeyModifier, useToggle } from "@reactuses/core";
 import clsx from "clsx";
 import { Fragment, useEffect, useState } from "react";
 import { v4 as uuidv4 } from "uuid";
@@ -28,7 +28,7 @@ import { ThemeProvider } from "@mui/material/styles";
 import { theme } from "./theme";
 import { STR_TOOL_EXIT, STR_TOOL_EXIT_POPUP } from "./constants/strings";
 import { SAMPLE_DOCUMENT } from "./sample/sample";
-import { IconButton, ToggleButtonGroup, Tooltip } from "@mui/material";
+import { FormControlLabel, IconButton, Switch, ToggleButtonGroup, Tooltip } from "@mui/material";
 import BulletIcon from "./components/BulletIcon";
 import { createBulletAppearance } from "./model/bullet";
 import { U_PX } from "./constants/units";
@@ -53,6 +53,8 @@ export default function App(): JSX.Element {
     const [anchorStation, setAnchorStation] = useState<string | null>(null);
     /** Symbol of the service the Service tool edits and draws: the one clicked in the sidebar. */
     const [serviceSymbol, setServiceSymbol] = useState<string | null>(null);
+
+    const [showGrid, toggleShowGrid] = useToggle(true);
 
     const shift = useKeyModifier("Shift");
 
@@ -229,6 +231,16 @@ export default function App(): JSX.Element {
                                 Delete
                             </ToggleButton>
                         </ToggleButtonGroup>
+                        <FormControlLabel
+                            control={
+                                <Switch
+                                    checked={showGrid}
+                                    onChange={toggleShowGrid}
+                                    slotProps={{ input: { "aria-label": "controlled" } }}
+                                />
+                            }
+                            label="Show grid"
+                        />
                     </SidebarSection>
                     <SidebarSection label="Stations">
                         <ToggleButton
@@ -269,7 +281,8 @@ export default function App(): JSX.Element {
                         onHover={setHoverPosition}
                         onCellClick={active.onCellClick}
                         onRightClick={() => setActiveTool(Tool.INSPECT)}
-                        cursor={active.cursor}>
+                        cursor={active.cursor}
+                        showGrid={showGrid}>
                         {/* Only Inspect and Delete work on lines; for other tools, clicks go through them to the map. */}
                         <LinesView
                             document={active.preview ?? mapDocument}

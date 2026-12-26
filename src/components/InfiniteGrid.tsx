@@ -96,6 +96,7 @@ type InfiniteGridProps = {
     onRightClick?: () => void;
     /** CSS cursor over the canvas. */
     cursor?: string;
+    showGrid: boolean;
 };
 
 export default function InfiniteGrid({
@@ -104,6 +105,7 @@ export default function InfiniteGrid({
     onCellClick,
     onRightClick,
     cursor,
+    showGrid,
 }: InfiniteGridProps): JSX.Element {
     const containerRef = useRef<HTMLDivElement>(null);
     const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -154,10 +156,10 @@ export default function InfiniteGrid({
         const ctx = canvas.getContext("2d");
         if (!ctx) return;
         ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-        if (view.zoom >= 0.25) {
+        if (showGrid && view.zoom >= 0.25) {
             drawGrid(ctx, size.width, size.height, view);
         }
-    }, [size, view]);
+    }, [showGrid, size, view]);
 
     // Wheel zoom, anchored at the cursor. Registered natively so it can be
     // non-passive and call preventDefault (React's onWheel is passive).
