@@ -2,7 +2,7 @@
     "version": 9,
     "stations": [
         {
-            "id": "2379ac7e-2e86-4bcd-908d-a73be9111826",
+            "id": "85d35bd5-3b92-4f73-903f-439c84d844d2",
             "label": {
                 "name": "59 St",
                 "point": {
@@ -27,8 +27,8 @@
                     "shape": "circle",
                     "symbol": "A",
                     "color": "#000000",
-                    "id": "f3fc4bbb-611e-4da1-9bc5-5de40fcc41da",
-                    "station": "2379ac7e-2e86-4bcd-908d-a73be9111826"
+                    "id": "eb342dbc-f4ee-4965-9eae-6da47b7d5eb3",
+                    "station": "85d35bd5-3b92-4f73-903f-439c84d844d2"
                 },
                 {
                     "point": {
@@ -38,8 +38,8 @@
                     "shape": "circle",
                     "symbol": "C",
                     "color": "#000000",
-                    "id": "aa8c94ac-29b5-46cc-8b79-039c2e80e44e",
-                    "station": "2379ac7e-2e86-4bcd-908d-a73be9111826"
+                    "id": "39285ee0-500f-4acd-a071-45a87e47bca7",
+                    "station": "85d35bd5-3b92-4f73-903f-439c84d844d2"
                 },
                 {
                     "point": {
@@ -49,8 +49,8 @@
                     "shape": "circle",
                     "symbol": "B",
                     "color": "#000000",
-                    "id": "d2b82dc3-f3be-4a61-9832-7b2818b648c8",
-                    "station": "2379ac7e-2e86-4bcd-908d-a73be9111826"
+                    "id": "02bd0e06-5795-49fa-ba8f-188d5a67be69",
+                    "station": "85d35bd5-3b92-4f73-903f-439c84d844d2"
                 },
                 {
                     "point": {
@@ -60,13 +60,13 @@
                     "shape": "circle",
                     "symbol": "D",
                     "color": "#000000",
-                    "id": "c47459d1-23bb-4f72-b1be-62b8c72b850b",
-                    "station": "2379ac7e-2e86-4bcd-908d-a73be9111826"
+                    "id": "25eda4af-f1ec-422a-b131-3ddf0a0eef92",
+                    "station": "85d35bd5-3b92-4f73-903f-439c84d844d2"
                 }
             ]
         },
         {
-            "id": "b60851bb-76bb-4b12-9184-8deaaed4f51b",
+            "id": "ed1fe3e0-e9bf-4461-b13a-7883845f5a05",
             "label": {
                 "name": "50 St",
                 "point": {
@@ -91,8 +91,8 @@
                     "shape": "circle",
                     "symbol": "C",
                     "color": "#000000",
-                    "id": "322bc330-94ab-42ed-bce1-e52f9a4536dd",
-                    "station": "b60851bb-76bb-4b12-9184-8deaaed4f51b"
+                    "id": "76c9b08f-4df7-4188-859f-3e2f3ec2dca0",
+                    "station": "ed1fe3e0-e9bf-4461-b13a-7883845f5a05"
                 },
                 {
                     "point": {
@@ -102,13 +102,13 @@
                     "shape": "circle",
                     "symbol": "E",
                     "color": "#000000",
-                    "id": "09298dcf-63b7-493e-b77b-303bf6d4040a",
-                    "station": "b60851bb-76bb-4b12-9184-8deaaed4f51b"
+                    "id": "fa45d8a8-b435-4716-b619-a430d3e47779",
+                    "station": "ed1fe3e0-e9bf-4461-b13a-7883845f5a05"
                 }
             ]
         },
         {
-            "id": "c23cc627-fdf7-42e5-8e06-d136da540b7f",
+            "id": "83d6ed88-175a-4108-98a6-f70590ae6b10",
             "label": {
                 "name": "42 St",
                 "point": {
@@ -133,8 +133,8 @@
                     "shape": "circle",
                     "symbol": "A",
                     "color": "#000000",
-                    "id": "418b01e8-5889-4aad-a946-559326756f97",
-                    "station": "c23cc627-fdf7-42e5-8e06-d136da540b7f"
+                    "id": "f4845ec6-dd29-4248-be9c-ae225fdc62d5",
+                    "station": "83d6ed88-175a-4108-98a6-f70590ae6b10"
                 },
                 {
                     "point": {
@@ -144,8 +144,8 @@
                     "shape": "circle",
                     "symbol": "C",
                     "color": "#000000",
-                    "id": "b0be3896-57c2-4671-a216-d0026ca0ce20",
-                    "station": "c23cc627-fdf7-42e5-8e06-d136da540b7f"
+                    "id": "f18ed358-afb6-4211-a4b7-18e1cf4eb05f",
+                    "station": "83d6ed88-175a-4108-98a6-f70590ae6b10"
                 },
                 {
                     "point": {
@@ -155,13 +155,13 @@
                     "shape": "circle",
                     "symbol": "E",
                     "color": "#000000",
-                    "id": "f75c4f2f-9ff3-41ea-a1c5-63686821801e",
-                    "station": "c23cc627-fdf7-42e5-8e06-d136da540b7f"
+                    "id": "979b7ba0-a9a7-4069-8448-c63c02162690",
+                    "station": "83d6ed88-175a-4108-98a6-f70590ae6b10"
                 }
             ]
         },
         {
-            "id": "e6a0e4d5-b58e-49f1-807b-148b3d576a01",
+            "id": "65310669-0369-4203-8860-dd478001630c",
             "label": {
                 "name": "7 Av",
                 "point": {
@@ -186,8 +186,8 @@
                     "shape": "circle",
                     "symbol": "D",
                     "color": "#000000",
-                    "id": "fc8d55d5-554f-4e5e-b9f7-bab264eb3167",
-                    "station": "e6a0e4d5-b58e-49f1-807b-148b3d576a01"
+                    "id": "bcf5fdf9-5eb2-4866-8c5b-455a28b251ae",
+                    "station": "65310669-0369-4203-8860-dd478001630c"
                 },
                 {
                     "point": {
@@ -197,8 +197,8 @@
                     "shape": "circle",
                     "symbol": "B",
                     "color": "#000000",
-                    "id": "921472ea-8473-4996-ae6a-cd801f1c0128",
-                    "station": "e6a0e4d5-b58e-49f1-807b-148b3d576a01"
+                    "id": "e2749eb6-c440-466c-be19-30f9cc56dcf6",
+                    "station": "65310669-0369-4203-8860-dd478001630c"
                 },
                 {
                     "point": {
@@ -208,13 +208,80 @@
                     "shape": "circle",
                     "symbol": "E",
                     "color": "#000000",
-                    "id": "ec3587d2-7294-4fc6-8049-8a802b662bee",
-                    "station": "e6a0e4d5-b58e-49f1-807b-148b3d576a01"
+                    "id": "378d609f-1cbb-4241-b689-c030df6037b4",
+                    "station": "65310669-0369-4203-8860-dd478001630c"
                 }
             ]
         }
     ],
-    "lines": [],
+    "lines": [
+        {
+            "id": "b4628339-e837-4d1c-aa46-d6165dde9c63",
+            "color": "#007ec5",
+            "from": "eb342dbc-f4ee-4965-9eae-6da47b7d5eb3",
+            "to": "f4845ec6-dd29-4248-be9c-ae225fdc62d5",
+            "shape": {
+                "kind": "straight"
+            }
+        },
+        {
+            "id": "9b8cc48b-555c-454d-92fd-fdb695ac4781",
+            "color": "#007ec5",
+            "from": "39285ee0-500f-4acd-a071-45a87e47bca7",
+            "to": "76c9b08f-4df7-4188-859f-3e2f3ec2dca0",
+            "shape": {
+                "kind": "straight"
+            }
+        },
+        {
+            "id": "1d341f56-fc95-45c5-ad72-4a3e000592a6",
+            "color": "#007ec5",
+            "from": "76c9b08f-4df7-4188-859f-3e2f3ec2dca0",
+            "to": "f18ed358-afb6-4211-a4b7-18e1cf4eb05f",
+            "shape": {
+                "kind": "straight"
+            }
+        },
+        {
+            "id": "cbef7a5c-adcd-433a-a78f-e66c0ce6b29c",
+            "color": "#007ec5",
+            "from": "979b7ba0-a9a7-4069-8448-c63c02162690",
+            "to": "fa45d8a8-b435-4716-b619-a430d3e47779",
+            "shape": {
+                "kind": "straight"
+            }
+        },
+        {
+            "id": "c33c6bff-fbf4-4c7b-ac20-0c8f534e86e1",
+            "color": "#007ec5",
+            "from": "fa45d8a8-b435-4716-b619-a430d3e47779",
+            "to": "378d609f-1cbb-4241-b689-c030df6037b4",
+            "shape": {
+                "kind": "turn",
+                "first": "vertical"
+            }
+        },
+        {
+            "id": "24e61ac1-4058-4abe-8966-531f2274cead",
+            "color": "#f18402",
+            "from": "02bd0e06-5795-49fa-ba8f-188d5a67be69",
+            "to": "e2749eb6-c440-466c-be19-30f9cc56dcf6",
+            "shape": {
+                "kind": "turn",
+                "first": "vertical"
+            }
+        },
+        {
+            "id": "8c55a346-f6de-4828-9026-87d856c3ff34",
+            "color": "#f18402",
+            "from": "25eda4af-f1ec-422a-b131-3ddf0a0eef92",
+            "to": "bcf5fdf9-5eb2-4866-8c5b-455a28b251ae",
+            "shape": {
+                "kind": "turn",
+                "first": "vertical"
+            }
+        }
+    ],
     "services": [
         {
             "symbol": "A",

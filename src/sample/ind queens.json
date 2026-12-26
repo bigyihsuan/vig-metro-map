@@ -1,0 +1,934 @@
+{
+    "version": 9,
+    "stations": [
+        {
+            "id": "d7dc5d95-72d4-4c00-844e-1d68bac5f596",
+            "label": {
+                "name": "59 St",
+                "point": {
+                    "x": -5,
+                    "y": 17
+                },
+                "align": {
+                    "horizontal": "center",
+                    "vertical": "bottom"
+                }
+            },
+            "anchor": {
+                "x": -5,
+                "y": 14
+            },
+            "bullets": [
+                {
+                    "id": "dfea02ae-0771-4fed-80af-d70c67b5b6a1",
+                    "station": "d7dc5d95-72d4-4c00-844e-1d68bac5f596",
+                    "point": {
+                        "x": -5,
+                        "y": 14
+                    },
+                    "shape": "circle",
+                    "symbol": "R",
+                    "color": "#000000"
+                },
+                {
+                    "id": "93533fca-fd3d-4fbb-bb53-aab76bc3d47f",
+                    "station": "d7dc5d95-72d4-4c00-844e-1d68bac5f596",
+                    "point": {
+                        "x": -5,
+                        "y": 15
+                    },
+                    "shape": "circle",
+                    "symbol": "W",
+                    "color": "#000000"
+                },
+                {
+                    "id": "e74026e9-fcea-49ac-ade4-982f78f6e5c5",
+                    "station": "d7dc5d95-72d4-4c00-844e-1d68bac5f596",
+                    "point": {
+                        "x": -5,
+                        "y": 16
+                    },
+                    "shape": "circle",
+                    "symbol": "N",
+                    "color": "#000000"
+                }
+            ]
+        },
+        {
+            "id": "7399da99-0deb-4f6f-843e-45e657698fe6",
+            "label": {
+                "name": "53 St",
+                "point": {
+                    "x": -5,
+                    "y": 19
+                }
+            },
+            "anchor": {
+                "x": -5,
+                "y": 20
+            },
+            "bullets": [
+                {
+                    "id": "52ade8b6-217e-45d4-bd46-641cde842b42",
+                    "station": "7399da99-0deb-4f6f-843e-45e657698fe6",
+                    "point": {
+                        "x": -5,
+                        "y": 20
+                    },
+                    "shape": "circle",
+                    "symbol": "F",
+                    "color": "#000000"
+                },
+                {
+                    "id": "d7b66326-5a44-4332-a550-96700f59efca",
+                    "station": "7399da99-0deb-4f6f-843e-45e657698fe6",
+                    "point": {
+                        "x": -5,
+                        "y": 21
+                    },
+                    "shape": "circle",
+                    "symbol": "E",
+                    "color": "#000000"
+                }
+            ]
+        },
+        {
+            "id": "e8796ec6-488e-4a27-b5d2-98a971dad457",
+            "label": {
+                "name": "Queensboro Plaza",
+                "point": {
+                    "x": 8,
+                    "y": 13
+                },
+                "align": {
+                    "horizontal": "right",
+                    "vertical": "bottom"
+                }
+            },
+            "anchor": {
+                "x": 8,
+                "y": 15
+            },
+            "bullets": [
+                {
+                    "id": "8685d863-fbb2-4694-a44e-d2999c50b253",
+                    "station": "e8796ec6-488e-4a27-b5d2-98a971dad457",
+                    "point": {
+                        "x": 8,
+                        "y": 15
+                    },
+                    "shape": "circle",
+                    "symbol": "W",
+                    "color": "#000000"
+                },
+                {
+                    "id": "7785a24d-6a3d-4da0-9f08-f80b4a22613b",
+                    "station": "e8796ec6-488e-4a27-b5d2-98a971dad457",
+                    "point": {
+                        "x": 8,
+                        "y": 16
+                    },
+                    "shape": "circle",
+                    "symbol": "N",
+                    "color": "#000000"
+                },
+                {
+                    "id": "c51e8c00-24a7-4254-b043-b1d9c90a0e35",
+                    "station": "e8796ec6-488e-4a27-b5d2-98a971dad457",
+                    "point": {
+                        "x": 8,
+                        "y": 18
+                    },
+                    "shape": "circle",
+                    "symbol": "7",
+                    "color": "#000000"
+                }
+            ]
+        },
+        {
+            "id": "aefc928a-8ae4-4ed9-aeb8-f7a39757e2e8",
+            "label": {
+                "name": "39 Av",
+                "point": {
+                    "x": 8,
+                    "y": 8
+                },
+                "align": {
+                    "horizontal": "right",
+                    "vertical": "middle"
+                }
+            },
+            "anchor": {
+                "x": 9,
+                "y": 8
+            },
+            "bullets": [
+                {
+                    "id": "af8021a9-9afd-4da8-be7e-73a2c57480d6",
+                    "station": "aefc928a-8ae4-4ed9-aeb8-f7a39757e2e8",
+                    "point": {
+                        "x": 9,
+                        "y": 8
+                    },
+                    "shape": "circle",
+                    "symbol": "W",
+                    "color": "#000000"
+                },
+                {
+                    "id": "ad00f240-0abd-4e54-a45e-4a629606188b",
+                    "station": "aefc928a-8ae4-4ed9-aeb8-f7a39757e2e8",
+                    "point": {
+                        "x": 10,
+                        "y": 8
+                    },
+                    "shape": "circle",
+                    "symbol": "N",
+                    "color": "#000000"
+                }
+            ]
+        },
+        {
+            "id": "d1ef25ad-e4e9-4fea-9ffe-c36ddd83f359",
+            "label": {
+                "name": "Queens Plaza",
+                "point": {
+                    "x": 16,
+                    "y": 16
+                },
+                "align": {
+                    "horizontal": "left",
+                    "vertical": "top"
+                }
+            },
+            "anchor": {
+                "x": 13,
+                "y": 14
+            },
+            "bullets": [
+                {
+                    "id": "e0af25f5-5940-42b1-af11-6b53214996f1",
+                    "station": "d1ef25ad-e4e9-4fea-9ffe-c36ddd83f359",
+                    "point": {
+                        "x": 13,
+                        "y": 14
+                    },
+                    "shape": "circle",
+                    "symbol": "R",
+                    "color": "#000000"
+                },
+                {
+                    "id": "4d1b5b6b-7db1-487d-908d-b37aceeebf73",
+                    "station": "d1ef25ad-e4e9-4fea-9ffe-c36ddd83f359",
+                    "point": {
+                        "x": 14,
+                        "y": 15
+                    },
+                    "shape": "circle",
+                    "symbol": "F",
+                    "color": "#000000"
+                },
+                {
+                    "id": "23b04742-7dc8-4006-8b80-5ebddb634ff1",
+                    "station": "d1ef25ad-e4e9-4fea-9ffe-c36ddd83f359",
+                    "point": {
+                        "x": 15,
+                        "y": 16
+                    },
+                    "shape": "circle",
+                    "symbol": "E",
+                    "color": "#000000"
+                }
+            ]
+        },
+        {
+            "id": "945b2912-8d62-4fc8-85a4-6eda84226ca7",
+            "label": {
+                "name": "Court Square",
+                "point": {
+                    "x": 5,
+                    "y": 23
+                },
+                "align": {
+                    "horizontal": "left",
+                    "vertical": "top"
+                }
+            },
+            "anchor": {
+                "x": 4,
+                "y": 23
+            },
+            "bullets": [
+                {
+                    "id": "a48ed706-80bb-48cd-95d0-c6435bdf05da",
+                    "station": "945b2912-8d62-4fc8-85a4-6eda84226ca7",
+                    "point": {
+                        "x": 4,
+                        "y": 23
+                    },
+                    "shape": "circle",
+                    "symbol": "7",
+                    "color": "#000000"
+                },
+                {
+                    "id": "e295cb2f-504b-459f-b43c-ac601c941b56",
+                    "station": "945b2912-8d62-4fc8-85a4-6eda84226ca7",
+                    "point": {
+                        "x": 3,
+                        "y": 23
+                    },
+                    "shape": "circle",
+                    "symbol": "G",
+                    "color": "#000000"
+                },
+                {
+                    "id": "09c4a7ef-d71b-43d6-bda9-aa8a56bcea19",
+                    "station": "945b2912-8d62-4fc8-85a4-6eda84226ca7",
+                    "point": {
+                        "x": 3,
+                        "y": 21
+                    },
+                    "shape": "circle",
+                    "symbol": "E",
+                    "color": "#000000"
+                },
+                {
+                    "id": "d6061a70-677c-4761-8de9-56b3f120883f",
+                    "station": "945b2912-8d62-4fc8-85a4-6eda84226ca7",
+                    "point": {
+                        "x": 3,
+                        "y": 20
+                    },
+                    "shape": "circle",
+                    "symbol": "F",
+                    "color": "#000000"
+                }
+            ]
+        },
+        {
+            "id": "28b6bc09-22fe-4680-b642-64cb30831799",
+            "label": {
+                "name": "21 St",
+                "point": {
+                    "x": -1,
+                    "y": 24
+                },
+                "align": {
+                    "horizontal": "right",
+                    "vertical": "middle"
+                }
+            },
+            "anchor": {
+                "x": 0,
+                "y": 24
+            },
+            "bullets": [
+                {
+                    "id": "12157e81-fba5-43b6-b1b5-43af4dbf9ace",
+                    "station": "28b6bc09-22fe-4680-b642-64cb30831799",
+                    "point": {
+                        "x": 0,
+                        "y": 24
+                    },
+                    "shape": "circle",
+                    "symbol": "G",
+                    "color": "#000000"
+                }
+            ]
+        },
+        {
+            "id": "247463f9-ea06-4b59-bc20-91b1d477ca2c",
+            "label": {
+                "name": "Hunters Point Av",
+                "point": {
+                    "x": 2,
+                    "y": 30
+                },
+                "align": {
+                    "horizontal": "center",
+                    "vertical": "top"
+                }
+            },
+            "anchor": {
+                "x": 2,
+                "y": 29
+            },
+            "bullets": [
+                {
+                    "id": "13a2e2e2-2638-4067-af0f-6277a5f41824",
+                    "station": "247463f9-ea06-4b59-bc20-91b1d477ca2c",
+                    "point": {
+                        "x": 2,
+                        "y": 29
+                    },
+                    "shape": "circle",
+                    "symbol": "7",
+                    "color": "#000000"
+                }
+            ]
+        },
+        {
+            "id": "aea77cc9-a9e8-4982-b31d-214c04597d8a",
+            "label": {
+                "name": "33 St",
+                "point": {
+                    "x": 17,
+                    "y": 19
+                }
+            },
+            "anchor": {
+                "x": 17,
+                "y": 18
+            },
+            "bullets": [
+                {
+                    "id": "88ee70f2-b970-499e-b4c4-adccdb9138db",
+                    "station": "aea77cc9-a9e8-4982-b31d-214c04597d8a",
+                    "point": {
+                        "x": 17,
+                        "y": 18
+                    },
+                    "shape": "circle",
+                    "symbol": "7",
+                    "color": "#000000"
+                }
+            ]
+        },
+        {
+            "id": "6fc5f69e-a0c6-4a56-9035-5c9d7a76c973",
+            "label": {
+                "name": "21 St",
+                "point": {
+                    "x": 2,
+                    "y": 8
+                },
+                "align": {
+                    "horizontal": "center",
+                    "vertical": "bottom"
+                }
+            },
+            "anchor": {
+                "x": 2,
+                "y": 9
+            },
+            "bullets": [
+                {
+                    "id": "965e0d90-c30d-4fef-ab4c-659ddb0e8fc6",
+                    "station": "6fc5f69e-a0c6-4a56-9035-5c9d7a76c973",
+                    "point": {
+                        "x": 2,
+                        "y": 9
+                    },
+                    "shape": "circle",
+                    "symbol": "M",
+                    "color": "#000000"
+                }
+            ]
+        },
+        {
+            "id": "32c476d8-29c1-4319-88a7-e9e550ed252d",
+            "label": {
+                "name": "36 St",
+                "point": {
+                    "x": 14,
+                    "y": 8
+                },
+                "align": {
+                    "horizontal": "left",
+                    "vertical": "middle"
+                }
+            },
+            "anchor": {
+                "x": 12,
+                "y": 8
+            },
+            "bullets": [
+                {
+                    "id": "20a97317-aa07-409a-b9ef-6cfe5568173b",
+                    "station": "32c476d8-29c1-4319-88a7-e9e550ed252d",
+                    "point": {
+                        "x": 12,
+                        "y": 8
+                    },
+                    "shape": "circle",
+                    "symbol": "M",
+                    "color": "#000000"
+                },
+                {
+                    "id": "2b4c482d-3d17-496b-bdf8-27388f42a5f6",
+                    "station": "32c476d8-29c1-4319-88a7-e9e550ed252d",
+                    "point": {
+                        "x": 13,
+                        "y": 8
+                    },
+                    "shape": "circle",
+                    "symbol": "R",
+                    "color": "#000000"
+                }
+            ]
+        },
+        {
+            "id": "e648a82f-150b-4147-8df5-83d2df6e5161",
+            "label": {
+                "name": "Steinway\nSt",
+                "point": {
+                    "x": 14,
+                    "y": 5
+                },
+                "align": {
+                    "horizontal": "left",
+                    "vertical": "top"
+                }
+            },
+            "anchor": {
+                "x": 12,
+                "y": 5
+            },
+            "bullets": [
+                {
+                    "id": "4bf429e5-895c-42df-b60e-9f9d00fecf37",
+                    "station": "e648a82f-150b-4147-8df5-83d2df6e5161",
+                    "point": {
+                        "x": 12,
+                        "y": 5
+                    },
+                    "shape": "circle",
+                    "symbol": "M",
+                    "color": "#000000"
+                },
+                {
+                    "id": "8d658211-e10d-42e2-b60a-77818afe174f",
+                    "station": "e648a82f-150b-4147-8df5-83d2df6e5161",
+                    "point": {
+                        "x": 13,
+                        "y": 5
+                    },
+                    "shape": "circle",
+                    "symbol": "R",
+                    "color": "#000000"
+                }
+            ]
+        },
+        {
+            "id": "7e89f138-4ce9-4e8c-97bc-0df2a8ddaaf3",
+            "label": {
+                "name": "46 St",
+                "point": {
+                    "x": 20,
+                    "y": 2
+                }
+            },
+            "anchor": {
+                "x": 20,
+                "y": 3
+            },
+            "bullets": [
+                {
+                    "id": "9e6e0185-fc72-45b0-9c77-1b8abaeee0ee",
+                    "station": "7e89f138-4ce9-4e8c-97bc-0df2a8ddaaf3",
+                    "point": {
+                        "x": 20,
+                        "y": 3
+                    },
+                    "shape": "circle",
+                    "symbol": "R",
+                    "color": "#000000"
+                },
+                {
+                    "id": "1cfb278c-8c57-447c-8e96-cc5b0b84bf25",
+                    "station": "7e89f138-4ce9-4e8c-97bc-0df2a8ddaaf3",
+                    "point": {
+                        "x": 20,
+                        "y": 4
+                    },
+                    "shape": "circle",
+                    "symbol": "M",
+                    "color": "#000000"
+                }
+            ]
+        },
+        {
+            "id": "a407ebe2-9e59-4e9c-9dca-ce20de816427",
+            "label": {
+                "name": "Jackson\nHeights",
+                "point": {
+                    "x": 33,
+                    "y": 9
+                }
+            },
+            "anchor": {
+                "x": 29,
+                "y": 3
+            },
+            "bullets": [
+                {
+                    "id": "5605517d-3173-4b18-ba43-b6a640649e46",
+                    "station": "a407ebe2-9e59-4e9c-9dca-ce20de816427",
+                    "point": {
+                        "x": 29,
+                        "y": 3
+                    },
+                    "shape": "circle",
+                    "symbol": "R",
+                    "color": "#000000"
+                },
+                {
+                    "id": "acdb64a2-eab7-46e6-ae7c-bf369a1f1d0e",
+                    "station": "a407ebe2-9e59-4e9c-9dca-ce20de816427",
+                    "point": {
+                        "x": 29,
+                        "y": 4
+                    },
+                    "shape": "circle",
+                    "symbol": "M",
+                    "color": "#000000"
+                },
+                {
+                    "id": "7433b2ac-3762-46eb-a3d8-2f3d1fc9c386",
+                    "station": "a407ebe2-9e59-4e9c-9dca-ce20de816427",
+                    "point": {
+                        "x": 29,
+                        "y": 5
+                    },
+                    "shape": "circle",
+                    "symbol": "F",
+                    "color": "#000000"
+                },
+                {
+                    "id": "99ece26e-fb66-4ce4-a284-a4e074915c5e",
+                    "station": "a407ebe2-9e59-4e9c-9dca-ce20de816427",
+                    "point": {
+                        "x": 29,
+                        "y": 6
+                    },
+                    "shape": "circle",
+                    "symbol": "E",
+                    "color": "#000000"
+                }
+            ]
+        },
+        {
+            "id": "0e857eac-afb6-4962-ab13-bd1adb304d94",
+            "label": {
+                "name": "74 St",
+                "point": {
+                    "x": 30,
+                    "y": 0
+                },
+                "align": {
+                    "horizontal": "right",
+                    "vertical": "bottom"
+                }
+            },
+            "anchor": {
+                "x": 29,
+                "y": 1
+            },
+            "bullets": [
+                {
+                    "id": "e5e7f76c-b705-42f2-8de8-81d07fbcaa15",
+                    "station": "0e857eac-afb6-4962-ab13-bd1adb304d94",
+                    "point": {
+                        "x": 29,
+                        "y": 1
+                    },
+                    "shape": "circle",
+                    "symbol": "7",
+                    "color": "#000000"
+                }
+            ]
+        }
+    ],
+    "lines": [
+        {
+            "id": "9104c04e-2633-4cb2-9d5f-deeafe0186f8",
+            "color": "#ffd200",
+            "from": "dfea02ae-0771-4fed-80af-d70c67b5b6a1",
+            "to": "e0af25f5-5940-42b1-af11-6b53214996f1",
+            "shape": {
+                "kind": "straight"
+            }
+        },
+        {
+            "id": "4fe1407a-aaac-439c-9bb5-9a43a5ce501d",
+            "color": "#ffd200",
+            "from": "93533fca-fd3d-4fbb-bb53-aab76bc3d47f",
+            "to": "8685d863-fbb2-4694-a44e-d2999c50b253",
+            "shape": {
+                "kind": "straight"
+            }
+        },
+        {
+            "id": "59fca8a2-38a7-41a9-8a45-890ef8af3935",
+            "color": "#ffd200",
+            "from": "8685d863-fbb2-4694-a44e-d2999c50b253",
+            "to": "af8021a9-9afd-4da8-be7e-73a2c57480d6",
+            "shape": {
+                "kind": "turn",
+                "first": "horizontal"
+            }
+        },
+        {
+            "id": "9fd30444-8da2-4554-ba27-e4af8fee2024",
+            "color": "#ffd200",
+            "from": "e74026e9-fcea-49ac-ade4-982f78f6e5c5",
+            "to": "7785a24d-6a3d-4da0-9f08-f80b4a22613b",
+            "shape": {
+                "kind": "straight"
+            }
+        },
+        {
+            "id": "8dd2d036-0f7c-41e3-9d02-19b1aaf768cf",
+            "color": "#ffd200",
+            "from": "7785a24d-6a3d-4da0-9f08-f80b4a22613b",
+            "to": "ad00f240-0abd-4e54-a45e-4a629606188b",
+            "shape": {
+                "kind": "turn",
+                "first": "horizontal"
+            }
+        },
+        {
+            "id": "34f894bb-6a52-4543-8d3c-470a83b56611",
+            "color": "#72b030",
+            "from": "12157e81-fba5-43b6-b1b5-43af4dbf9ace",
+            "to": "e295cb2f-504b-459f-b43c-ac601c941b56",
+            "shape": {
+                "kind": "turn",
+                "first": "vertical"
+            }
+        },
+        {
+            "id": "948f65aa-c0d2-46e4-9c3c-f88c3607ba64",
+            "color": "#af378a",
+            "from": "13a2e2e2-2638-4067-af0f-6277a5f41824",
+            "to": "a48ed706-80bb-48cd-95d0-c6435bdf05da",
+            "shape": {
+                "kind": "turn",
+                "first": "horizontal"
+            }
+        },
+        {
+            "id": "a96f38f8-4a7a-4e57-902b-7db5bc16dee4",
+            "color": "#af378a",
+            "from": "a48ed706-80bb-48cd-95d0-c6435bdf05da",
+            "to": "c51e8c00-24a7-4254-b043-b1d9c90a0e35",
+            "shape": {
+                "kind": "turn",
+                "first": "vertical"
+            }
+        },
+        {
+            "id": "2b2e43bd-ac5b-4458-b2ab-d7416b2896e5",
+            "color": "#af378a",
+            "from": "c51e8c00-24a7-4254-b043-b1d9c90a0e35",
+            "to": "88ee70f2-b970-499e-b4c4-adccdb9138db",
+            "shape": {
+                "kind": "straight"
+            }
+        },
+        {
+            "id": "864e667c-d04a-4fa8-8821-f7f0bd88f2d5",
+            "color": "#007ec5",
+            "from": "d7b66326-5a44-4332-a550-96700f59efca",
+            "to": "09c4a7ef-d71b-43d6-bda9-aa8a56bcea19",
+            "shape": {
+                "kind": "straight"
+            }
+        },
+        {
+            "id": "cd8ef177-87aa-43f0-bd90-a999940dbb72",
+            "color": "#007ec5",
+            "from": "09c4a7ef-d71b-43d6-bda9-aa8a56bcea19",
+            "to": "23b04742-7dc8-4006-8b80-5ebddb634ff1",
+            "shape": {
+                "kind": "turn",
+                "first": "horizontal"
+            }
+        },
+        {
+            "id": "be1362ca-5178-49b3-821e-b94ad9dcbe38",
+            "color": "#f18402",
+            "from": "52ade8b6-217e-45d4-bd46-641cde842b42",
+            "to": "d6061a70-677c-4761-8de9-56b3f120883f",
+            "shape": {
+                "kind": "straight"
+            }
+        },
+        {
+            "id": "4a858090-4ac3-4b82-8e43-5a286fea9f1e",
+            "color": "#f18402",
+            "from": "d6061a70-677c-4761-8de9-56b3f120883f",
+            "to": "4d1b5b6b-7db1-487d-908d-b37aceeebf73",
+            "shape": {
+                "kind": "turn",
+                "first": "horizontal"
+            }
+        },
+        {
+            "id": "8f65c421-ce9d-44c3-b144-9c7f3e9e685d",
+            "color": "#f18402",
+            "from": "965e0d90-c30d-4fef-ab4c-659ddb0e8fc6",
+            "to": "20a97317-aa07-409a-b9ef-6cfe5568173b",
+            "shape": {
+                "kind": "turn",
+                "first": "horizontal"
+            }
+        },
+        {
+            "id": "470f8bcd-9022-4948-82f2-bc5bdc0cf2f0",
+            "color": "#ffd200",
+            "from": "e0af25f5-5940-42b1-af11-6b53214996f1",
+            "to": "2b4c482d-3d17-496b-bdf8-27388f42a5f6",
+            "shape": {
+                "kind": "straight"
+            }
+        },
+        {
+            "id": "6f2863eb-241a-441c-a054-78a91449e4e3",
+            "color": "#ffd200",
+            "from": "2b4c482d-3d17-496b-bdf8-27388f42a5f6",
+            "to": "8d658211-e10d-42e2-b60a-77818afe174f",
+            "shape": {
+                "kind": "straight"
+            }
+        },
+        {
+            "id": "c04d1407-0a10-4cef-b9a5-4158d5af8100",
+            "color": "#f18402",
+            "from": "20a97317-aa07-409a-b9ef-6cfe5568173b",
+            "to": "4bf429e5-895c-42df-b60e-9f9d00fecf37",
+            "shape": {
+                "kind": "straight"
+            }
+        },
+        {
+            "id": "1799f9d9-0807-434f-9981-1db0d70e3940",
+            "color": "#f18402",
+            "from": "4bf429e5-895c-42df-b60e-9f9d00fecf37",
+            "to": "1cfb278c-8c57-447c-8e96-cc5b0b84bf25",
+            "shape": {
+                "kind": "turn",
+                "first": "vertical"
+            }
+        },
+        {
+            "id": "5b6b97ab-13cd-4a7a-807b-9eeebab126bf",
+            "color": "#ffd200",
+            "from": "8d658211-e10d-42e2-b60a-77818afe174f",
+            "to": "9e6e0185-fc72-45b0-9c77-1b8abaeee0ee",
+            "shape": {
+                "kind": "turn",
+                "first": "vertical"
+            }
+        },
+        {
+            "id": "ab8f475b-b0e3-4022-891f-d4fdb54bb9c8",
+            "color": "#ffd200",
+            "from": "9e6e0185-fc72-45b0-9c77-1b8abaeee0ee",
+            "to": "5605517d-3173-4b18-ba43-b6a640649e46",
+            "shape": {
+                "kind": "straight"
+            }
+        },
+        {
+            "id": "29700ffa-7a86-4373-a23d-522325359a02",
+            "color": "#f18402",
+            "from": "1cfb278c-8c57-447c-8e96-cc5b0b84bf25",
+            "to": "acdb64a2-eab7-46e6-ae7c-bf369a1f1d0e",
+            "shape": {
+                "kind": "straight"
+            }
+        },
+        {
+            "id": "3ca053ca-5249-4fa3-938c-83890f617e02",
+            "color": "#f18402",
+            "from": "4d1b5b6b-7db1-487d-908d-b37aceeebf73",
+            "to": "7433b2ac-3762-46eb-a3d8-2f3d1fc9c386",
+            "shape": {
+                "kind": "turn",
+                "first": "vertical"
+            }
+        },
+        {
+            "id": "d53736a6-e4de-4e90-b0be-81dae7a6ccb3",
+            "color": "#007ec5",
+            "from": "23b04742-7dc8-4006-8b80-5ebddb634ff1",
+            "to": "99ece26e-fb66-4ce4-a284-a4e074915c5e",
+            "shape": {
+                "kind": "turn",
+                "first": "vertical"
+            }
+        },
+        {
+            "id": "4192381c-439a-406e-a8da-827201982c2d",
+            "color": "#af378a",
+            "from": "88ee70f2-b970-499e-b4c4-adccdb9138db",
+            "to": "e5e7f76c-b705-42f2-8de8-81d07fbcaa15",
+            "shape": {
+                "kind": "turn",
+                "first": "vertical"
+            }
+        }
+    ],
+    "services": [
+        {
+            "symbol": "A",
+            "color": "#007ec5",
+            "name": ""
+        },
+        {
+            "symbol": "C",
+            "color": "#007ec5",
+            "name": ""
+        },
+        {
+            "symbol": "E",
+            "color": "#007ec5",
+            "name": ""
+        },
+        {
+            "symbol": "B",
+            "color": "#f18402",
+            "name": ""
+        },
+        {
+            "symbol": "D",
+            "color": "#f18402",
+            "name": ""
+        },
+        {
+            "symbol": "F",
+            "color": "#f18402",
+            "name": ""
+        },
+        {
+            "symbol": "G",
+            "color": "#72b030",
+            "name": ""
+        },
+        {
+            "symbol": "7",
+            "color": "#af378a",
+            "name": ""
+        },
+        {
+            "symbol": "R",
+            "color": "#ffd200",
+            "name": ""
+        },
+        {
+            "symbol": "W",
+            "color": "#ffd200",
+            "name": ""
+        },
+        {
+            "symbol": "N",
+            "color": "#ffd200",
+            "name": ""
+        },
+        {
+            "symbol": "M",
+            "color": "#f18402",
+            "name": ""
+        }
+    ]
+}
