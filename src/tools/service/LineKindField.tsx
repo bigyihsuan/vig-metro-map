@@ -10,6 +10,7 @@ type LineKind = LineShape["kind"];
 const OPTIONS: readonly { kind: LineKind; name: string }[] = [
     { kind: "straight", name: "Straight" },
     { kind: "turn", name: "90° turn" },
+    { kind: "turn45", name: "45° turn" },
 ];
 
 type LineKindFieldProps = {

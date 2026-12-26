@@ -136,3 +136,78 @@ describe("straightLegs", () => {
         expect(straightLegs(traceLine({ from: origin, to: { x: 1, y: 1 } }, HORIZONTAL))).toEqual([]);
     });
 });
+
+describe("45-degree turns", () => {
+    const STRAIGHT_FIRST: LineShape = { kind: "turn45", first: "straight" };
+    const DIAGONAL_FIRST: LineShape = { kind: "turn45", first: "diagonal" };
+    /** How far from the corner an arc of radius 1 starts and ends. */
+    const REACH = Math.SQRT2 - 1;
+    const near = ({ x, y }: { x: number; y: number }) => ({
+        x: expect.closeTo(x) as number,
+        y: expect.closeTo(y) as number,
+    });
+
+    it("goes diagonally all of the shorter way, before or after the straight leg", () => {
+        const corner = (x: number, y: number, shape: LineShape) =>
+            traceLine({ from: origin, to: { x, y } }, shape).arc!.corner;
+        expect(corner(5, -2, STRAIGHT_FIRST)).toEqual({ x: 3, y: 0 });
+        expect(corner(5, -2, DIAGONAL_FIRST)).toEqual({ x: 2, y: -2 });
+        expect(corner(-2, 5, STRAIGHT_FIRST)).toEqual({ x: 0, y: 3 });
+        expect(corner(-2, 5, DIAGONAL_FIRST)).toEqual({ x: -2, y: 2 });
+    });
+
+    it("turns with an eighth of a circle that meets both legs", () => {
+        const { arc } = traceLine({ from: origin, to: { x: 5, y: -2 } }, STRAIGHT_FIRST);
+        const side = REACH * Math.SQRT1_2;
+        expect(arc).toMatchObject({ radius: 1, clockwise: false });
+        expect(arc!.start).toEqual(near({ x: 3 - REACH, y: 0 }));
+        expect(arc!.end).toEqual(near({ x: 3 + side, y: -side }));
+        // Both ends are one radius from the center, straight up from where the arc starts.
+        expect(Math.hypot(arc!.end.x - arc!.start.x, arc!.end.y + 1)).toBeCloseTo(1);
+    });
+
+    it("has no arc along a row, column or diagonal", () => {
+        for (const to of [
+            { x: 4, y: 0 },
+            { x: 0, y: 4 },
+            { x: 4, y: -4 },
+        ]) {
+            expect(traceLine({ from: origin, to }, STRAIGHT_FIRST).arc).toBeNull();
+        }
+    });
+
+    it("turns no wider than its shorter leg", () => {
+        const { arc } = traceLine({ from: origin, to: { x: 5, y: 1 } }, STRAIGHT_FIRST, 99);
+        expect(arc!.radius).toBeCloseTo(Math.SQRT2 / REACH);
+        expect(arc!.end).toEqual(near({ x: 5, y: 1 }));
+    });
+
+    it("takes the same way from the other end", () => {
+        const [from, to] = [origin, { x: 5, y: -2 }];
+        const there = traceLine({ from, to }, STRAIGHT_FIRST).arc!;
+        const back = traceLine({ from: to, to: from }, reverseShape(STRAIGHT_FIRST)).arc!;
+        expect(back.corner).toEqual(there.corner);
+        expect(back.start).toEqual(near(there.end));
+        expect(back.end).toEqual(near(there.start));
+        expect(back.clockwise).toBe(!there.clockwise);
+    });
+
+    it("turns lines side by side around the same center, whichever end they start at", () => {
+        // From a column of bullets to a diagonal station, whose slots are one cell apart.
+        const ends = (k: number) => ({
+            from: { x: 0, y: k },
+            to: { x: 10 + k * Math.SQRT1_2, y: -5 + k * Math.SQRT1_2 },
+        });
+        const outer = { ends: { from: ends(1).to, to: ends(1).from }, shape: DIAGONAL_FIRST };
+        const paths = traceLines([outer, { ends: ends(0), shape: STRAIGHT_FIRST }]);
+        expect(paths.map((p) => p.arc!.radius)).toEqual([2, 1]);
+        // The arcs start at the same x, straight below their center.
+        expect(paths[0].arc!.end.x).toBeCloseTo(paths[1].arc!.start.x);
+    });
+
+    it("does not nest in a 90-degree turn", () => {
+        const right = { ends: { from: { x: 0, y: 0 }, to: { x: 4, y: 4 } }, shape: HORIZONTAL };
+        const around = { ends: { from: { x: 0, y: -1 }, to: { x: 9, y: 3 } }, shape: STRAIGHT_FIRST };
+        expect(traceLines([right, around]).map((p) => p.arc!.radius)).toEqual([1, 1]);
+    });
+});

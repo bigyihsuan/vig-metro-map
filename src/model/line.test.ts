@@ -11,10 +11,14 @@ import {
     linePaths,
     recolorLine,
     splitLines,
+    turn45Start,
     turnStart,
     type Line,
 } from "./line";
+import queens from "../sample/ind queens.json?raw";
+import { parseDocument } from "./documentJson";
 import { STRAIGHT, type LineShape } from "./linePath";
+
 import { moveElement } from "./move";
 import { createStation } from "./station";
 
@@ -289,5 +293,52 @@ describe("joinedLines", () => {
         });
         const [ab, xy, cd, bc] = [line("a", "b"), line("x", "y"), line("c", "d"), line("b", "c")];
         expect(joinedLines([ab, xy, cd, bc])).toEqual([[ab, cd, bc], [xy]]);
+    });
+});
+
+describe("45-degree turns in the document", () => {
+    const at = (name: string, ...points: [number, number][]) =>
+        createStation(
+            { name, point: { x: 0, y: 0 } },
+            points.map(([x, y]) => createBulletAppearance({ x, y }, "A")),
+        );
+
+    it("divides at bullets on both legs, leaving one turn", () => {
+        const shape: LineShape = { kind: "turn45", first: "straight" };
+        const [start, a, b, end] = [at("start", [0, 0]), at("a", [2, 0]), at("b", [6, -2]), at("end", [8, -4])];
+        const line = createLine(start.bullets[0], end.bullets[0], shape);
+        const out = addLine(createMapDocument([start, a, b, end]), line);
+        expect(out.lines.map((l) => l.shape)).toEqual([STRAIGHT, shape, STRAIGHT]);
+        expect(linePaths(out).get(out.lines[1].id)!.arc!.corner).toEqual({ x: 4, y: 0 });
+    });
+
+    it("starts across the row it leaves, or else ends across the one it arrives at", () => {
+        const column = at("column", [0, 0], [0, 1]);
+        const diagonal = at("diagonal", [10, -5], [11, -4]);
+        const lone = at("lone", [20, 20]);
+        const map = createMapDocument([column, diagonal, lone]);
+        const start = (from: typeof lone, to: { x: number; y: number }, toStation?: typeof lone) =>
+            turn45Start(map, from.bullets[0].id, to, toStation?.bullets[0].id);
+        expect(start(column, { x: 10, y: -5 }, diagonal)).toBe("straight");
+        // The straight leg would run along the column.
+        expect(start(column, { x: 5, y: -10 })).toBe("diagonal");
+        expect(start(diagonal, { x: 0, y: 0 }, column)).toBe("diagonal");
+        expect(start(lone, { x: 10, y: -5 }, diagonal)).toBe("straight");
+        expect(start(lone, { x: 0, y: 10 }, column)).toBe("diagonal");
+        expect(start(lone, { x: 0, y: 10 })).toBe("straight");
+    });
+});
+
+describe("the Queens sample", () => {
+    const SAMPLE = parseDocument(queens);
+
+    it("keeps the E and F side by side through their 45-degree turns", () => {
+        const paths = linePaths(SAMPLE);
+        const symbol = (id: string) => SAMPLE.stations.flatMap((s) => s.bullets).find((b) => b.id === id)!.symbol;
+        const radii = SAMPLE.lines
+            .filter((l) => l.shape.kind === "turn45")
+            .map((l) => `${symbol(l.from)}${paths.get(l.id)!.arc!.radius}`);
+        // The F is inside going to Queens Plaza, and the E is going on from there.
+        expect(radii.sort()).toEqual(["71", "E1", "E2", "F1", "F2"]);
     });
 });

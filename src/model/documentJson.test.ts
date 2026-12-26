@@ -21,6 +21,7 @@ const map = createMapDocument(
     [
         createLine(a.bullets[0], b.bullets[0], { kind: "turn", first: "vertical" }),
         createLine(a.bullets[1], b.bullets[0]),
+        createLine(b.bullets[0], a.bullets[0], { kind: "turn45", first: "diagonal" }),
     ],
     [createService("A", "#007ec5", "8 Av"), { symbol: "C", color: "#007EC5" }],
 );
@@ -52,8 +53,13 @@ describe("parseDocument", () => {
     });
 
     it("rejects other versions before looking at the rest", () => {
-        expect(() => parseDocument(`{"version": ${MAP_DOCUMENT_VERSION - 1}}`)).toThrow("has version");
+        expect(() => parseDocument(`{"version": 8}`)).toThrow("has version 8");
+        expect(() => parseDocument(`{"version": ${MAP_DOCUMENT_VERSION + 1}}`)).toThrow("has version");
         expect(() => parseDocument("{}")).toThrow("has no version number");
+    });
+
+    it("opens version 9 as the current version", () => {
+        expect(parseDocument(withValue(["version"], 9))).toEqual(map);
     });
 
     it.each<[(string | number)[], unknown, string]>([
@@ -68,6 +74,7 @@ describe("parseDocument", () => {
         [["stations", 0, "bullets", 1, "id"], a.bullets[0].id, "Two bullets have the same id"],
         [["lines", 0, "shape", "kind"], "curl", "lines[0].shape.kind must be one of"],
         [["lines", 0, "shape", "first"], undefined, "lines[0].shape.first must be one of"],
+        [["lines", 2, "shape", "first"], "horizontal", "lines[2].shape.first must be one of"],
         [["lines", 1, "to"], "missing", "lines[1].to must be the ID of a bullet"],
         [["lines", 1, "to"], a.bullets[1].id, "lines[1] must join two different bullets"],
         [["services", 1, "symbol"], "A", "Two services have the same symbol"],

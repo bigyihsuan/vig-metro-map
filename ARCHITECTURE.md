@@ -44,7 +44,7 @@ The padding unit is defined as `p = u/8 = 6px`.
 The editable map is a versioned, plain-data document.
 Its JSON representation contains metadata, stations and their bullets, line paths, transfers, and background tiles.
 Elements have stable IDs where they are referenced by other elements; map positions use integer grid coordinates.
-A line is stored as its color, its shape (straight, or a turn and which way it starts), and the IDs of the two bullets it joins,
+A line is stored as its color, its shape (straight, or a 90- or 45-degree turn and which way it starts), and the IDs of the two bullets it joins,
 so it follows them when they move.
 Where a bullet is off the grid, its position is worked out from its station's anchor, not stored.
 
@@ -52,7 +52,7 @@ The document is the source of truth: React SVG is rendered from it,
 and the standalone SVG exporter uses the same document rather than serializing the current viewport.
 Viewport pan and zoom are editor state, not map content.
 The app imports and exports the document as a JSON file. Importing checks the whole file first,
-and rejects it if it is malformed, is of another schema version, or has lines to missing bullets.
+and rejects it if it is malformed, is of a schema version it cannot read, or has lines to missing bullets.
 Samples are such files too, in `src/sample/`.
 Autosaving to local storage is planned, as are the image exports:
 PNG export rasterizes the generated SVG, while PDF output uses the browser print dialog.
@@ -349,6 +349,8 @@ Each station turns as a whole, so it keeps its shape:
 A [turn](#turns) between two stations of the group turns with them when they turn by 90, 180 or 270 degrees.
 At other angles it would have to start diagonally, so it goes on starting horizontally or vertically as it did.
 So does a turn with only one end in the group.
+A 45-degree turn does turn with them at every angle: at odd multiples of 45 degrees, its straight leg becomes the diagonal one,
+and the other way around.
 
 #### Delete
 
@@ -419,7 +421,7 @@ The user may edit properties of the service:
 - Color. All of the service's lines, those between two bullets with its symbol, take the new color.
 
 While a service is selected, the user may draw its lines.
-The dialog has a choice of the kind of line to draw: straight, or a 90-degree [turn](#turns).
+The dialog has a choice of the kind of line to draw: straight, or a 90-degree or 45-degree [turn](#turns).
 
 1. A toast shows directing the user to click on the starting bullet.
 1. After the user clicks on a bullet, that bullet becomes the starting point. A new toast directs the user to select the second bullet,
@@ -449,17 +451,29 @@ Turns have a start and end point like other segments in a line.
 The minimum turn is a "radius" 1 curve (start and end points are diagonally adjacent on the grid).
 
 A 90-degree turn starts horizontally or vertically, and ends at a right angle to that.
-It is a quarter circle as tight as it can be, with straight legs before and after it for the rest of the way:
+It is a quarter circle with straight legs before and after it for the rest of the way.
+
+A 45-degree turn has a diagonal leg and a straight one, joined by an eighth of a circle.
+The diagonal leg goes all of the shorter way between the bullets, horizontally or vertically,
+and the straight leg goes the rest of the longer way. Either leg may come first.
+
+Both are as tight as they can be:
 
 - A turn has radius 1, the minimum.
-- A turn that goes around another, one cell farther out on both legs, has a radius one larger than it.
+- A turn that goes around another of the same angle, one cell farther out on both legs, has a radius one larger than it.
   Lines that run side by side therefore turn around the same center, which keeps them the same distance apart.
 - Where its bullets are too close to its corner for that radius, a turn has the largest radius that fits.
 
 The radius is worked out from the lines on the map, not stored, so it changes as lines beside it are added or removed.
 A turn whose bullets are in the same row or column is drawn straight, until they move apart again.
+So is a 45-degree turn whose bullets are on the same diagonal.
 
-A new turn starts at a right angle to the row of bullets it leaves, going by the arm its bullet is on in an L-shaped station.
+A new 90-degree turn starts at a right angle to the row of bullets it leaves, going by the arm its bullet is on in an L-shaped station.
 Where there is no such row (a single bullet on its anchor, the corner of an L, or a diagonal station),
 it starts so that it ends at a right angle to the row it arrives at, or else horizontally.
-The user can flip it while drawing.
+
+A new 45-degree turn follows the same idea: it leaves a diagonal station by its diagonal leg,
+and a horizontal or vertical row by its straight leg, unless that would run along the row.
+Where there is no row to leave, it goes by the row it arrives at, or else starts with the straight leg.
+
+The user can flip either while drawing.

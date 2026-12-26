@@ -6,6 +6,12 @@ import type { Point } from "./point";
 import type { Service } from "./service";
 import { isValidStationName, type LabelAlign, type Station, type StationLabel } from "./station";
 
+/**
+ * The oldest schema version that can still be opened. Version 10 only added
+ * 45-degree turns, so documents of version 9 are valid as they are.
+ */
+const OLDEST_VERSION = 9;
+
 /** Why some text is not a map document. The message is fit to show to the user. */
 export class DocumentParseError extends Error {
     override name = "DocumentParseError";
@@ -33,9 +39,12 @@ export function parseDocument(text: string): MapDocument {
 
     const root = record(json, "The document");
     // Checked first, as documents of other versions may differ in anything else.
-    if (root.version !== MAP_DOCUMENT_VERSION) {
-        const found = typeof root.version === "number" ? `has version ${root.version}` : "has no version number";
-        throw new DocumentParseError(`The document ${found}, but only version ${MAP_DOCUMENT_VERSION} can be opened.`);
+    const { version } = root;
+    if (typeof version !== "number") throw new DocumentParseError("The document has no version number.");
+    if (!Number.isInteger(version) || version < OLDEST_VERSION || version > MAP_DOCUMENT_VERSION) {
+        throw new DocumentParseError(
+            `The document has version ${version}, but only versions ${OLDEST_VERSION} to ${MAP_DOCUMENT_VERSION} can be opened.`,
+        );
     }
 
     const doc: MapDocument = {
@@ -120,8 +129,9 @@ function parseLine(value: unknown, path: string): Line {
 
 function parseShape(value: unknown, path: string): LineShape {
     const shape = record(value, path);
-    const kind = oneOf<LineShape["kind"]>(shape.kind, `${path}.kind`, ["straight", "turn"]);
+    const kind = oneOf<LineShape["kind"]>(shape.kind, `${path}.kind`, ["straight", "turn", "turn45"]);
     if (kind === "straight") return STRAIGHT;
+    if (kind === "turn45") return { kind, first: oneOf(shape.first, `${path}.first`, ["straight", "diagonal"]) };
     return { kind, first: oneOf(shape.first, `${path}.first`, ["horizontal", "vertical"]) };
 }
 

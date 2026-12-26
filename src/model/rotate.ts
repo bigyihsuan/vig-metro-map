@@ -58,7 +58,7 @@ function ringCell(t: number, r: number): Point {
  * the pivot (see `rotatePoint`), and its bullets turn about the anchor, exactly
  * 45 degrees a step at the same distance. Labels do not turn: each keeps its
  * offset from its station's anchor, moving as far as the anchor does. Lines
- * between the stations turn with them, if by a right angle (see `turnLines`).
+ * between the stations turn with them, as far as they can (see `turnLines`).
  * A whole number of turns changes nothing.
  */
 export function rotateStations(
@@ -77,13 +77,18 @@ export function rotateStations(
  * it: after a quarter turn either way, one that started horizontally starts
  * vertically, and the other way around. After a half turn they start as they
  * did. After an odd number of eighths they do too, as they cannot start diagonally.
+ *
+ * A 45-degree turn is the other way around: every eighth makes its straight leg
+ * diagonal and its diagonal one straight, so after an odd number of them it starts with the other.
  */
 function turnLines(doc: MapDocument, ids: ReadonlySet<string>, steps: number): MapDocument {
-    if (mod(steps, STEPS_PER_TURN / 2) !== STEPS_PER_TURN / 4) return doc;
+    const turned =
+        mod(steps, 2) === 1 ? "turn45" : mod(steps, STEPS_PER_TURN / 2) === STEPS_PER_TURN / 4 ? "turn" : null;
+    if (!turned) return doc;
     const bullets = new Set(doc.stations.filter((s) => ids.has(s.id)).flatMap((s) => s.bullets.map((b) => b.id)));
     const lines = doc.lines.map((line) =>
-        line.shape.kind === "turn" && bullets.has(line.from) && bullets.has(line.to)
-            ? // Starting on the other axis is also what reversing a shape does.
+        line.shape.kind === turned && bullets.has(line.from) && bullets.has(line.to)
+            ? // Starting on the other axis, or with the other leg, is also what reversing a shape does.
               { ...line, shape: reverseShape(line.shape) }
             : line,
     );

@@ -1,5 +1,5 @@
 {
-    "version": 9,
+    "version": 10,
     "stations": [
         {
             "id": "d7dc5d95-72d4-4c00-844e-1d68bac5f596",
@@ -371,12 +371,12 @@
             "label": {
                 "name": "33 St",
                 "point": {
-                    "x": 17,
+                    "x": 14,
                     "y": 19
                 }
             },
             "anchor": {
-                "x": 17,
+                "x": 14,
                 "y": 18
             },
             "bullets": [
@@ -384,7 +384,7 @@
                     "id": "88ee70f2-b970-499e-b4c4-adccdb9138db",
                     "station": "aea77cc9-a9e8-4982-b31d-214c04597d8a",
                     "point": {
-                        "x": 17,
+                        "x": 14,
                         "y": 18
                     },
                     "shape": "circle",
@@ -551,12 +551,12 @@
             "label": {
                 "name": "Jackson\nHeights",
                 "point": {
-                    "x": 29,
+                    "x": 37,
                     "y": 8
                 }
             },
             "anchor": {
-                "x": 29,
+                "x": 37,
                 "y": 3
             },
             "bullets": [
@@ -564,7 +564,7 @@
                     "id": "5605517d-3173-4b18-ba43-b6a640649e46",
                     "station": "a407ebe2-9e59-4e9c-9dca-ce20de816427",
                     "point": {
-                        "x": 29,
+                        "x": 37,
                         "y": 3
                     },
                     "shape": "circle",
@@ -575,7 +575,7 @@
                     "id": "acdb64a2-eab7-46e6-ae7c-bf369a1f1d0e",
                     "station": "a407ebe2-9e59-4e9c-9dca-ce20de816427",
                     "point": {
-                        "x": 29,
+                        "x": 37,
                         "y": 4
                     },
                     "shape": "circle",
@@ -586,7 +586,7 @@
                     "id": "7433b2ac-3762-46eb-a3d8-2f3d1fc9c386",
                     "station": "a407ebe2-9e59-4e9c-9dca-ce20de816427",
                     "point": {
-                        "x": 29,
+                        "x": 37,
                         "y": 5
                     },
                     "shape": "circle",
@@ -597,7 +597,7 @@
                     "id": "99ece26e-fb66-4ce4-a284-a4e074915c5e",
                     "station": "a407ebe2-9e59-4e9c-9dca-ce20de816427",
                     "point": {
-                        "x": 29,
+                        "x": 37,
                         "y": 6
                     },
                     "shape": "circle",
@@ -611,7 +611,7 @@
             "label": {
                 "name": "74 St",
                 "point": {
-                    "x": 30,
+                    "x": 38,
                     "y": 0
                 },
                 "align": {
@@ -620,7 +620,7 @@
                 }
             },
             "anchor": {
-                "x": 29,
+                "x": 37,
                 "y": 1
             },
             "bullets": [
@@ -628,8 +628,39 @@
                     "id": "e5e7f76c-b705-42f2-8de8-81d07fbcaa15",
                     "station": "0e857eac-afb6-4962-ab13-bd1adb304d94",
                     "point": {
-                        "x": 29,
+                        "x": 37,
                         "y": 1
+                    },
+                    "shape": "circle",
+                    "symbol": "7",
+                    "color": "#000000"
+                }
+            ]
+        },
+        {
+            "id": "579a58e9-352c-4d97-ac08-bf4b8293bc08",
+            "label": {
+                "name": "40 St",
+                "point": {
+                    "x": 18,
+                    "y": 19
+                },
+                "align": {
+                    "horizontal": "center",
+                    "vertical": "top"
+                }
+            },
+            "anchor": {
+                "x": 18,
+                "y": 18
+            },
+            "bullets": [
+                {
+                    "id": "54f29cd6-22e0-4fc8-a274-88e1669d25d2",
+                    "station": "579a58e9-352c-4d97-ac08-bf4b8293bc08",
+                    "point": {
+                        "x": 18,
+                        "y": 18
                     },
                     "shape": "circle",
                     "symbol": "7",
@@ -740,8 +771,8 @@
             "from": "09c4a7ef-d71b-43d6-bda9-aa8a56bcea19",
             "to": "23b04742-7dc8-4006-8b80-5ebddb634ff1",
             "shape": {
-                "kind": "turn",
-                "first": "horizontal"
+                "kind": "turn45",
+                "first": "straight"
             }
         },
         {
@@ -759,8 +790,8 @@
             "from": "d6061a70-677c-4761-8de9-56b3f120883f",
             "to": "4d1b5b6b-7db1-487d-908d-b37aceeebf73",
             "shape": {
-                "kind": "turn",
-                "first": "horizontal"
+                "kind": "turn45",
+                "first": "straight"
             }
         },
         {
@@ -844,8 +875,8 @@
             "from": "4d1b5b6b-7db1-487d-908d-b37aceeebf73",
             "to": "7433b2ac-3762-46eb-a3d8-2f3d1fc9c386",
             "shape": {
-                "kind": "turn",
-                "first": "vertical"
+                "kind": "turn45",
+                "first": "diagonal"
             }
         },
         {
@@ -854,18 +885,27 @@
             "from": "23b04742-7dc8-4006-8b80-5ebddb634ff1",
             "to": "99ece26e-fb66-4ce4-a284-a4e074915c5e",
             "shape": {
-                "kind": "turn",
-                "first": "vertical"
+                "kind": "turn45",
+                "first": "diagonal"
             }
         },
         {
-            "id": "4192381c-439a-406e-a8da-827201982c2d",
+            "id": "f9259d1f-dd62-4b9e-a0a7-a2d44b8e69df",
             "color": "#af378a",
             "from": "88ee70f2-b970-499e-b4c4-adccdb9138db",
+            "to": "54f29cd6-22e0-4fc8-a274-88e1669d25d2",
+            "shape": {
+                "kind": "straight"
+            }
+        },
+        {
+            "id": "8a3870b7-c004-41f6-8bba-16d4541b52c7",
+            "color": "#af378a",
+            "from": "54f29cd6-22e0-4fc8-a274-88e1669d25d2",
             "to": "e5e7f76c-b705-42f2-8de8-81d07fbcaa15",
             "shape": {
-                "kind": "turn",
-                "first": "vertical"
+                "kind": "turn45",
+                "first": "straight"
             }
         }
     ],

@@ -1,5 +1,5 @@
 import { CELL_PX } from "../constants/units";
-import type { LinePath } from "../model/linePath";
+import { direction, turnFrame, type LinePath } from "../model/linePath";
 import type { Position } from "../model/point";
 
 /** An SVG path's coordinates for a position in cells. */
@@ -14,12 +14,6 @@ const along = (p: Position, direction: Position, by: number): Position => ({
     x: p.x + direction.x * by,
     y: p.y + direction.y * by,
 });
-
-/** The unit vector from one position toward another. */
-function direction(from: Position, to: Position): Position {
-    const length = Math.hypot(to.x - from.x, to.y - from.y) || 1;
-    return { x: (to.x - from.x) / length, y: (to.y - from.y) / length };
-}
 
 /** SVG path data, in world pixels, for the middle of a line. */
 export function linePathData({ from, to, arc }: LinePath): string {
@@ -48,24 +42,23 @@ export function lineOutlineData({ from, to, arc }: LinePath, marginPx: number): 
     }
 
     const { corner, radius, clockwise } = arc;
-    const d1 = direction(arc.start, corner);
-    const d2 = direction(corner, arc.end);
+    const { d1, d2, n1, n2, inside, reach } = turnFrame(arc.start, corner, arc.end);
     // Each side turns around the arc's center too, about a corner of its own.
-    const outer = along(along(corner, d1, margin), d2, -margin);
-    const inner = along(along(corner, d1, -margin), d2, margin);
+    const outer = along(corner, inside, -margin);
+    const inner = along(corner, inside, margin);
     const outerRadius = radius + margin;
     // A turn tighter than the margin has a sharp corner on the inside.
     const innerRadius = Math.max(radius - margin, 0);
     return [
-        `M ${at(along(from, d2, -margin))}`,
-        `L ${at(along(outer, d1, -outerRadius))}`,
-        arcTo(outerRadius, clockwise, along(outer, d2, outerRadius)),
-        `L ${at(along(to, d1, margin))}`,
-        arcTo(margin, clockwise, along(to, d1, -margin)),
-        `L ${at(along(inner, d2, innerRadius))}`,
-        arcTo(innerRadius, !clockwise, along(inner, d1, -innerRadius)),
-        `L ${at(along(from, d2, margin))}`,
-        arcTo(margin, clockwise, along(from, d2, -margin)),
+        `M ${at(along(from, n1, -margin))}`,
+        `L ${at(along(outer, d1, -outerRadius * reach))}`,
+        arcTo(outerRadius, clockwise, along(outer, d2, outerRadius * reach)),
+        `L ${at(along(to, n2, -margin))}`,
+        arcTo(margin, clockwise, along(to, n2, margin)),
+        `L ${at(along(inner, d2, innerRadius * reach))}`,
+        arcTo(innerRadius, !clockwise, along(inner, d1, -innerRadius * reach)),
+        `L ${at(along(from, n1, margin))}`,
+        arcTo(margin, clockwise, along(from, n1, -margin)),
         "Z",
     ].join(" ");
 }

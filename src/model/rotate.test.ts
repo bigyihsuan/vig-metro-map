@@ -162,6 +162,18 @@ describe("turning lines", () => {
         }
     });
 
+    it("swaps the legs of a 45-degree turn at every odd step", () => {
+        const [line] = doc.lines;
+        const bent = { ...doc, lines: [{ ...line, shape: { kind: "turn45", first: "straight" } as const }] };
+        const legs = [1, 2, 3, 4].map((steps) => rotateStations(bent, both, origin, steps)!.lines[0].shape);
+        expect(legs.map((s) => s.kind === "turn45" && s.first)).toEqual([
+            "diagonal",
+            "straight",
+            "diagonal",
+            "straight",
+        ]);
+    });
+
     it("leaves a line to a station that stays", () => {
         expect(first(2, new Set([p.id]))).toBe("horizontal");
     });

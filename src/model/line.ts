@@ -3,20 +3,22 @@ import type { Bullet } from "./bullet";
 import type { MapDocument } from "./document";
 import { getBullet, getBulletStation } from "./elementRef";
 import {
-    inRowOrColumn,
+    otherLeg,
     reverseShape,
     ROUNDING,
+    runsStraight,
     sameShape,
     STRAIGHT,
     straightLegs,
     traceLine,
     traceLines,
+    type Leg,
     type LineEnds,
     type LinePath,
     type LineShape,
 } from "./linePath";
 import { distance, otherAxis, type Axis, type Position } from "./point";
-import { bulletPositions, slotAxis, slotPosition } from "./station";
+import { bulletPositions, isDiagonalStation, slotAxis, slotPosition } from "./station";
 
 /**
  * A line between two bullets, straight or with a turn. Its ends are the bullets' IDs, not
@@ -116,6 +118,37 @@ export function turnStart(doc: MapDocument, fromId: string, toId?: string): Axis
     return (toId === undefined ? null : bulletAxis(doc, toId)) ?? "horizontal";
 }
 
+/**
+ * Which leg of a 45-degree turn from a bullet to a position had best come
+ * first: the one that leaves across the row of bullets it starts at, or if there
+ * is no such row, so that it ends across the one it arrives at. The straight leg
+ * if neither decides it. `toId` is the bullet at the position, if there is one.
+ */
+export function turn45Start(doc: MapDocument, fromId: string, to: Position, toId?: string): Leg {
+    const from = bulletPosition(doc, fromId);
+    if (!from) return "straight";
+    const straight: Axis = Math.abs(to.x - from.x) > Math.abs(to.y - from.y) ? "horizontal" : "vertical";
+    const leaves = legAcross(doc, fromId, straight);
+    if (leaves) return leaves;
+    const arrives = toId === undefined ? null : legAcross(doc, toId, straight);
+    return arrives ? otherLeg(arrives) : "straight";
+}
+
+/**
+ * The leg of a 45-degree turn that is best at a bullet, given which way its
+ * straight leg runs: the one at a right angle to the bullet's row, or the
+ * diagonal one if the straight one would run along the row. Null if there is no row.
+ */
+function legAcross(doc: MapDocument, id: string, straight: Axis): Leg | null {
+    const bullet = getBullet(doc, { kind: "bullet", id });
+    const station = bullet && getBulletStation(doc, bullet);
+    if (!station) return null;
+    if (isDiagonalStation(station)) return "diagonal";
+    const axis = slotAxis(station, bullet.point);
+    if (!axis) return null;
+    return axis === straight ? "diagonal" : "straight";
+}
+
 /** Which way the station of the bullet with this ID runs at the bullet (see `slotAxis`). */
 function bulletAxis(doc: MapDocument, id: string): Axis | null {
     const bullet = getBullet(doc, { kind: "bullet", id });
@@ -197,7 +230,7 @@ function lineParts(line: Line, path: readonly PlacedBullet[]): Line[] {
         ...line,
         from: path[i].bullet.id,
         to: to.bullet.id,
-        shape: inRowOrColumn(path[i].position, to.position) ? STRAIGHT : line.shape,
+        shape: runsStraight(path[i].position, to.position, line.shape) ? STRAIGHT : line.shape,
     }));
 }
 

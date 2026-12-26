@@ -1,8 +1,8 @@
 import { useEffect, useState } from "react";
 import { LineGhost } from "../../components/Line";
 import { STR_SERVICE_END, STR_SERVICE_FLIP, STR_SERVICE_START } from "../../constants/strings";
-import { bulletAt, bulletPosition, linePaths, turnStart } from "../../model/line";
-import { STRAIGHT, traceLine, type LineShape } from "../../model/linePath";
+import { bulletAt, bulletPosition, linePaths, turn45Start, turnStart } from "../../model/line";
+import { otherLeg, STRAIGHT, traceLine, type LineShape } from "../../model/linePath";
 import { otherAxis, type Point, type Position } from "../../model/point";
 import {
     canChangeSymbol,
@@ -41,8 +41,8 @@ function isTextField(target: EventTarget | null): boolean {
  * Clicking a bullet starts a line there, drawn translucent out to the pointer;
  * clicking a second one adds the line in the service's color, gives them and
  * every bullet on its way the service's symbol, dividing it there, and starts over for the next line.
- * The dialog has a choice of straight lines or 90-degree turns. A turn starts across
- * its station's row of bullets (see `turnStart`), until the flip key turns it the other way.
+ * The dialog has a choice of straight lines, 90-degree turns or 45-degree turns. A turn starts across
+ * its station's row of bullets (see `turnStart` and `turn45Start`), until the flip key turns it the other way.
  * The dialog's Delete button deletes the service, once the user confirms it in a pop-up.
  */
 export default function useServiceTool(
@@ -64,7 +64,7 @@ export default function useServiceTool(
     if (!startId && flipped) setFlipped(false);
     if (!active && deleting) setDeleting(false);
 
-    const canFlip = active && startId !== null && lineKind === "turn" && !deleting;
+    const canFlip = active && startId !== null && lineKind !== "straight" && !deleting;
     useEffect(() => {
         if (!canFlip) return;
         const onKeyDown = (e: KeyboardEvent) => {
@@ -78,9 +78,14 @@ export default function useServiceTool(
     const service = symbol === null ? undefined : getService(document, symbol);
     if (!active || !service) return {};
 
-    /** The shape of a line from the starting bullet to the one with this ID, if it is known yet. */
+    /** The shape of a line from the starting bullet to the one with this ID, or to the pointer if there is none yet. */
     const shapeTo = (id?: string): LineShape => {
         if (startId === null || lineKind === "straight") return STRAIGHT;
+        if (lineKind === "turn45") {
+            const to = id === undefined ? hoverPosition : bulletPosition(document, id);
+            const leg = to ? turn45Start(document, startId, to, id) : "straight";
+            return { kind: "turn45", first: flipped ? otherLeg(leg) : leg };
+        }
         const first = turnStart(document, startId, id);
         return { kind: "turn", first: flipped ? otherAxis(first) : first };
     };
