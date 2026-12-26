@@ -21,11 +21,10 @@ type Picked = {
 
 type MoveOptions = {
     /**
-     * IDs of stations to pick up together as the tool starts, when an
-     * inspector starts it. Placing them then leaves the tool. Empty starts
-     * with nothing picked up.
+     * What to pick up as the tool starts, when an inspector starts it.
+     * Placing it then leaves the tool. Null starts with nothing picked up.
      */
-    from: readonly string[];
+    from: MoveSubject | null;
     /** Leaves the tool, back to Inspect. */
     onExit: () => void;
 };
@@ -39,7 +38,7 @@ type MoveOptions = {
  * it. Clicking where it may go
  * puts it down there; elsewhere the cursor shows that it
  * cannot. The tool stays active for the next move, unless an inspector
- * started it carrying a station or group. Leaving the tool puts back whatever is picked up.
+ * started it carrying a station, its label or a group. Leaving the tool puts back whatever is picked up.
  */
 export default function useMoveTool(
     { active, document, updateDocument, hoverPosition, modifiers }: ToolContext,
@@ -54,9 +53,12 @@ export default function useMoveTool(
         if (started) setStarted(false);
     } else if (!started) {
         setStarted(true);
-        const group = document.stations.filter((s) => from.includes(s.id));
-        if (group.length > 0) {
-            setPicked({ subject: { kind: "stations", stations: from }, grab: topLeftAnchor(group) });
+        const group = from ? moveSubjectStations(document, from) : [];
+        if (from && group.length > 0) {
+            setPicked({
+                subject: from,
+                grab: from.kind === "stationLabel" ? group[0].label.point : topLeftAnchor(group),
+            });
         }
     }
 
@@ -81,8 +83,8 @@ export default function useMoveTool(
         if (!moveElementTo(document, picked.subject, picked.grab, position)) return;
         updateDocument((doc) => moveElementTo(doc, picked.subject, picked.grab, position) ?? doc);
         setPicked(null);
-        // Started from an inspector, placing its station or group goes back to it.
-        if (from.length > 0) onExit();
+        // Started from an inspector, placing what it carried goes back to it.
+        if (from) onExit();
     };
 
     if (!active) return {};

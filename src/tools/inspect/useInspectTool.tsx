@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { elementRefAt } from "../../model/elementRef";
 import { splitLines } from "../../model/line";
+import type { MoveSubject } from "../../model/move";
 import type { Point } from "../../model/point";
 import {
     encodeSelection,
@@ -25,8 +26,8 @@ const TITLES: Record<Selection["kind"], string> = {
 type InspectOptions = {
     /** Starts the Add Bullet tool for the station with this ID. */
     onAddBullet: (station: string) => void;
-    /** Starts the Move tool carrying the stations with these IDs. */
-    onMove: (stations: readonly string[]) => void;
+    /** Starts the Move tool carrying this. */
+    onMove: (subject: MoveSubject) => void;
     /** Starts the Rotate tool for the stations with these IDs. */
     onRotate: (stations: readonly string[]) => void;
     /** Starts the Move Anchor tool for the station with this ID. */
@@ -49,7 +50,7 @@ type InspectOptions = {
  * link in the dialog to a joined element (a bullet's station, a station's
  * bullets, a group's stations), switches to it. A station's dialog starts the
  * Add Bullet and Move Anchor tools for it; a station's or a group's starts Move and Rotate for it.
- * A station's dialog also deletes it, once the user confirms it in a pop-up.
+ * A station's dialog also starts Move for its label alone, and deletes the station, once the user confirms it in a pop-up.
  */
 export default function useInspectTool(
     { active, document, updateDocument, modifiers }: ToolContext,

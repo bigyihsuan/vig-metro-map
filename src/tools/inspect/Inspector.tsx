@@ -29,6 +29,7 @@ import {
     type ElementRef,
 } from "../../model/elementRef";
 import { recolorLine } from "../../model/line";
+import type { MoveSubject } from "../../model/move";
 import type { Selection } from "../../model/selection";
 import { isValidStationName, type LabelAlign, type Station } from "../../model/station";
 import type { ToolContext } from "../tool";
@@ -46,8 +47,8 @@ type InspectorProps = {
     onDone: () => void;
     /** Starts the Add Bullet tool for the station with this ID. */
     onAddBullet: (station: string) => void;
-    /** Starts the Move tool carrying the stations with these IDs. */
-    onMove: (stations: readonly string[]) => void;
+    /** Starts the Move tool carrying this. */
+    onMove: (subject: MoveSubject) => void;
     /** Starts the Rotate tool for the stations with these IDs. */
     onRotate: (stations: readonly string[]) => void;
     /** Starts the Move Anchor tool for the station with this ID. */
@@ -85,7 +86,7 @@ export default function Inspector({
                 </LinkSection>
                 <ActionButton
                     action="move-group"
-                    onClick={() => onMove(selected.stations)}>
+                    onClick={() => onMove({ kind: "stations", stations: selected.stations })}>
                     Move Group
                 </ActionButton>
                 <ActionButton
@@ -109,7 +110,8 @@ export default function Inspector({
                 onSelect={onSelect}
                 onDone={onDone}
                 onAddBullet={() => onAddBullet(station.id)}
-                onMove={() => onMove([station.id])}
+                onMove={() => onMove({ kind: "stations", stations: [station.id] })}
+                onMoveLabel={() => onMove({ kind: "stationLabel", station: station.id })}
                 onRotate={() => onRotate([station.id])}
                 onMoveAnchor={() => onMoveAnchor(station.id)}
                 onDelete={() => updateDocument((doc) => deleteStation(doc, station.id))}
@@ -162,6 +164,7 @@ type StationInspectorProps = {
     onDone: () => void;
     onAddBullet: () => void;
     onMove: () => void;
+    onMoveLabel: () => void;
     onRotate: () => void;
     onMoveAnchor: () => void;
     /** Called once the user confirms deleting the station. */
@@ -177,6 +180,7 @@ function StationInspector({
     onDone,
     onAddBullet,
     onMove,
+    onMoveLabel,
     onRotate,
     onMoveAnchor,
     onDelete,
@@ -228,6 +232,11 @@ function StationInspector({
                     action="move-station"
                     onClick={onMove}>
                     Move Station
+                </ActionButton>
+                <ActionButton
+                    action="move-label"
+                    onClick={onMoveLabel}>
+                    Move Label
                 </ActionButton>
                 <ActionButton
                     action="rotate-station"

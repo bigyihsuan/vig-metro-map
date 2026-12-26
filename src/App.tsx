@@ -13,6 +13,7 @@ import Sidebar, { SidebarSection } from "./components/Sidebar";
 import ToolHint from "./components/ToolHint";
 import StationView from "./components/Station";
 import { type MapDocument } from "./model/document";
+import type { MoveSubject } from "./model/move";
 import { cellAt, type Position } from "./model/point";
 import { stationsSelection } from "./model/selection";
 import useAddBulletTool, { type AddBulletTarget } from "./tools/addBullet/useAddBulletTool";
@@ -45,8 +46,8 @@ export default function App(): JSX.Element {
     const hoverCell = hoverPosition && cellAt(hoverPosition);
     /** Station the Add Bullet tool adds to: the one whose inspector started it, or a new one. */
     const [bulletTarget, setBulletTarget] = useState<AddBulletTarget | null>(null);
-    /** Stations the Move tool starts carrying: the station or group whose inspector started it, if any. */
-    const [moveFrom, setMoveFrom] = useState<readonly string[]>([]);
+    /** What the Move tool starts carrying: the station, its label or the group whose inspector started it, if any. */
+    const [moveFrom, setMoveFrom] = useState<MoveSubject | null>(null);
     /** Stations the Rotate tool turns: from the inspector that started it, or picked in the tool. */
     const [rotateGroup, setRotateGroup] = useState<readonly string[]>([]);
     /** Station the Move Anchor tool works on: the one whose inspector started it. */
@@ -76,8 +77,8 @@ export default function App(): JSX.Element {
     const tools: Record<Tool, ToolController> = {
         [Tool.INSPECT]: useInspectTool(toolContext(Tool.INSPECT), {
             onAddBullet: (station) => addBulletsTo({ station }),
-            onMove: (stations) => {
-                setMoveFrom(stations);
+            onMove: (subject) => {
+                setMoveFrom(subject);
                 setActiveTool(Tool.MOVE);
             },
             onRotate: (stations) => {
@@ -96,7 +97,9 @@ export default function App(): JSX.Element {
                 activeTool === Tool.ADD_BULLET
                     ? stationsSelection(bulletTarget ? [bulletTarget.station] : [])
                     : activeTool === Tool.MOVE
-                      ? stationsSelection(moveFrom)
+                      ? moveFrom?.kind === "stations"
+                          ? stationsSelection(moveFrom.stations)
+                          : moveFrom
                       : activeTool === Tool.ROTATE
                         ? stationsSelection(rotateGroup)
                         : activeTool === Tool.MOVE_ANCHOR
@@ -154,7 +157,7 @@ export default function App(): JSX.Element {
 
     /** Shows another document in place of the current one, leaving any tool that was at work on that. */
     const openDocument = (doc: MapDocument) => {
-        setMoveFrom([]);
+        setMoveFrom(null);
         setRotateGroup([]);
         setActiveTool(Tool.INSPECT);
         setMapDocument(doc);
@@ -163,7 +166,7 @@ export default function App(): JSX.Element {
     /** Clicking the active tool's button again deselects it, back to Inspect. */
     const toggleTool = (tool: Tool) => {
         // Started from the sidebar, a tool belongs to no inspector.
-        setMoveFrom([]);
+        setMoveFrom(null);
         setRotateGroup([]);
         setActiveTool((t) => (t === tool ? Tool.INSPECT : tool));
     };

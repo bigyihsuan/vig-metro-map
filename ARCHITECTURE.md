@@ -254,7 +254,7 @@ It includes a link to the station that owns the bullet.
 ##### Inspecting Stations
 
 Inspecting a station allows the user to edit its label and its text anchor.
-It includes buttons to add more bullets, move the entire station, rotate the station bullets, and move the anchor (for diagonal stations).
+It includes buttons to add more bullets, move the entire station, move only its label, rotate the station bullets, and move the anchor (for diagonal stations).
 A list of bullets that the station owns is included.
 It also has a button for deleting the station. A pop-up asks the user to confirm, saying how much is deleted.
 Deleting a station deletes its bullets, and every line that starts or ends at one of them.
@@ -283,6 +283,7 @@ The Move tool moves bullets, station labels, and whole stations.
     - Shift-clicking a bullet or a label picks up the whole station: its bullets and its label.
     - The station inspector also has a Move Station button that picks up the whole station,
       by its anchor. Placing the station, or exiting the tool, then returns to the station's inspector.
+      Its Move Label button picks up only the label in the same way.
       A group's inspector has a Move Group button that picks up every station of the group in the same way,
       by the group's top-left-most anchor.
       What is picked up keeps its offset from the cell it was grabbed by,
