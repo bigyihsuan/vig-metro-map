@@ -10,6 +10,7 @@ import {
     lineEnds,
     linePaths,
     recolorLine,
+    snapToBullet,
     splitLines,
     turn45Start,
     turnStart,
@@ -55,6 +56,24 @@ const routes = (d: MapDocument) =>
     d.lines.map((l) =>
         [l.from, l.to].map((id) => d.stations.find((s) => s.bullets.some((b) => b.id === id))!.label.name).join(" - "),
     );
+
+describe("snapToBullet", () => {
+    const [near, far, off] = [stop(1, 0), stop(8, 0), stop(6, 3)];
+    const map = createMapDocument([stop(0, 0), near, far, off]);
+    const aim = (x: number, y: number) => snapToBullet(map, { x: 0, y: 0 }, { x, y });
+
+    it("takes the bullet under the snapped end, though the pointer is off it", () => {
+        expect(aim(8.2, 2)).toEqual({ position: { x: 8, y: 0 }, bullet: far.bullets[0] });
+    });
+
+    it("takes a reachable bullet under the pointer, though another angle is nearer", () => {
+        expect(aim(0.8, 0.4)).toEqual({ position: { x: 1, y: 0 }, bullet: near.bullets[0] });
+    });
+
+    it("takes no bullet that is off the line", () => {
+        expect(aim(6, 3)).toEqual({ position: { x: 4.5, y: 4.5 }, bullet: undefined });
+    });
+});
 
 describe("dividing lines", () => {
     const [s0, s2, s4, s6] = [stop(0, 0), stop(2, 0), stop(4, 0), stop(6, 0)];

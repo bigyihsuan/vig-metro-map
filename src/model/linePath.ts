@@ -78,6 +78,26 @@ function onDiagonal(a: Position, b: Position): boolean {
     return Math.abs(Math.abs(a.x - b.x) - Math.abs(a.y - b.y)) < ROUNDING;
 }
 
+/** Whether a straight line between two positions is horizontal, vertical or at 45 degrees. */
+export function isSnapped(a: Position, b: Position): boolean {
+    return inRowOrColumn(a, b) || onDiagonal(a, b);
+}
+
+/**
+ * The end of a straight line from `from` toward `to`, turned to the nearest
+ * multiple of 45 degrees: the point nearest to `to` on the line in that direction.
+ */
+export function snapEnd(from: Position, to: Position): Position {
+    const dx = to.x - from.x;
+    const dy = to.y - from.y;
+    const angle = Math.round(Math.atan2(dy, dx) / (Math.PI / 4)) * (Math.PI / 4);
+    // Whole steps along the direction, (1, 1) for a diagonal, so that no rounding takes the end off it.
+    const x = Math.round(Math.cos(angle));
+    const y = Math.round(Math.sin(angle));
+    const along = (dx * x + dy * y) / (x * x + y * y);
+    return { x: from.x + along * x, y: from.y + along * y };
+}
+
 /** Whether a line of this shape between two positions has nothing to turn, so that it is straight. */
 export function runsStraight(from: Position, to: Position, shape: LineShape): boolean {
     if (shape.kind === "straight" || inRowOrColumn(from, to)) return true;

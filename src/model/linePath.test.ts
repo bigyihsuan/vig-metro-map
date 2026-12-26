@@ -1,5 +1,14 @@
 import { describe, expect, it } from "vitest";
-import { reverseShape, STRAIGHT, straightLegs, traceLine, traceLines, type LineShape } from "./linePath";
+import {
+    isSnapped,
+    reverseShape,
+    snapEnd,
+    STRAIGHT,
+    straightLegs,
+    traceLine,
+    traceLines,
+    type LineShape,
+} from "./linePath";
 
 const HORIZONTAL: LineShape = { kind: "turn", first: "horizontal" };
 const VERTICAL: LineShape = { kind: "turn", first: "vertical" };
@@ -10,6 +19,46 @@ function center({ arc }: ReturnType<typeof traceLine>) {
     const { start, end, corner } = arc!;
     return { x: start.x + end.x - corner.x, y: start.y + end.y - corner.y };
 }
+
+describe("snapEnd", () => {
+    it("keeps an end already at a multiple of 45 degrees, in every direction", () => {
+        const from = { x: 2, y: -1 };
+        for (const [x, y] of [
+            [1, 0],
+            [1, 1],
+            [0, 1],
+            [-1, 1],
+            [-1, 0],
+            [-1, -1],
+            [0, -1],
+            [1, -1],
+        ]) {
+            const to = { x: from.x + 3 * x, y: from.y + 3 * y };
+            const end = snapEnd(from, to);
+            expect(end.x).toBeCloseTo(to.x);
+            expect(end.y).toBeCloseTo(to.y);
+        }
+    });
+
+    it("goes to the nearest point at the nearest angle, changing over at 22.5 degrees", () => {
+        expect(snapEnd(origin, { x: 10, y: 4 })).toEqual({ x: 10, y: 0 });
+        expect(snapEnd(origin, { x: 10, y: 5 })).toEqual({ x: 7.5, y: 7.5 });
+        expect(snapEnd(origin, { x: -1, y: -8 })).toEqual({ x: 0, y: -8 });
+    });
+
+    it("stays at the start if the pointer is on it", () => {
+        expect(snapEnd(origin, origin)).toEqual(origin);
+    });
+});
+
+describe("isSnapped", () => {
+    it("is for rows, columns and diagonals only", () => {
+        expect(isSnapped(origin, { x: 3, y: 0 })).toBe(true);
+        expect(isSnapped(origin, { x: 0, y: -3 })).toBe(true);
+        expect(isSnapped(origin, { x: -3, y: 3 })).toBe(true);
+        expect(isSnapped(origin, { x: 3, y: 2 })).toBe(false);
+    });
+});
 
 describe("traceLine", () => {
     it("has no arc in a straight line, or a turn along a row or column", () => {

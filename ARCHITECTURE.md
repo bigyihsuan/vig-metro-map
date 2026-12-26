@@ -215,6 +215,10 @@ so lines of the same symbol never exactly overlap.
 
 The simplest line is a straight line, connecting point-to-point between two bullets.
 
+While it is [drawn](#services), a straight line snaps to the nearest multiple of 45 degrees from its first bullet.
+It ends at a bullet only if that bullet's center is exactly on the snapped line; other bullets need a [turn](#turns).
+Moving or rotating bullets afterwards may still leave the line at any angle.
+
 ## Tools
 
 Tiles, bullets, and stations each have tools to manipulate them.

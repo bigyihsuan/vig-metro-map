@@ -3,11 +3,13 @@ import type { Bullet } from "./bullet";
 import type { MapDocument } from "./document";
 import { getBullet, getBulletStation } from "./elementRef";
 import {
+    isSnapped,
     otherLeg,
     reverseShape,
     ROUNDING,
     runsStraight,
     sameShape,
+    snapEnd,
     STRAIGHT,
     straightLegs,
     traceLine,
@@ -287,6 +289,27 @@ export function bulletAt(doc: MapDocument, position: Position): Bullet | undefin
         if (i !== -1) return station.bullets[i];
     }
     return undefined;
+}
+
+/**
+ * Where a straight line from a position ends when the pointer is at `pointer`,
+ * keeping it at a multiple of 45 degrees, and the bullet it ends at, if any.
+ * A bullet under the pointer that such a line reaches is taken first, as close to the
+ * start the pointer may be nearer to another angle; otherwise it is the one under the snapped end.
+ * A bullet whose center is off the line is never taken.
+ */
+export function snapToBullet(
+    doc: MapDocument,
+    from: Position,
+    pointer: Position,
+): { position: Position; bullet: Bullet | undefined } {
+    const end = snapEnd(from, pointer);
+    for (const at of [pointer, end]) {
+        const bullet = bulletAt(doc, at);
+        const position = bullet && bulletPosition(doc, bullet.id);
+        if (position && isSnapped(from, position)) return { position, bullet };
+    }
+    return { position: end, bullet: undefined };
 }
 
 /**

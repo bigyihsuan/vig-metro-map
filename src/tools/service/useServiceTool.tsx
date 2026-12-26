@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { LineGhost } from "../../components/Line";
 import { STR_SERVICE_END, STR_SERVICE_FLIP, STR_SERVICE_START } from "../../constants/strings";
-import { bulletAt, bulletPosition, linePaths, turn45Start, turnStart } from "../../model/line";
+import { bulletAt, bulletPosition, linePaths, snapToBullet, turn45Start, turnStart } from "../../model/line";
 import { otherLeg, STRAIGHT, traceLine, type LineShape } from "../../model/linePath";
 import { otherAxis, type Point, type Position } from "../../model/point";
 import {
@@ -41,7 +41,8 @@ function isTextField(target: EventTarget | null): boolean {
  * Clicking a bullet starts a line there, drawn translucent out to the pointer;
  * clicking a second one adds the line in the service's color, gives them and
  * every bullet on its way the service's symbol, dividing it there, and starts over for the next line.
- * The dialog has a choice of straight lines, 90-degree turns or 45-degree turns. A turn starts across
+ * The dialog has a choice of straight lines, 90-degree turns or 45-degree turns. A straight line snaps to
+ * the nearest multiple of 45 degrees, and only joins bullets at one (see `snapToBullet`). A turn starts across
  * its station's row of bullets (see `turnStart` and `turn45Start`), until the flip key turns it the other way.
  * The dialog's Delete button deletes the service, once the user confirms it in a pop-up.
  */
@@ -95,8 +96,15 @@ export default function useServiceTool(
         return drawn === document ? null : drawn;
     };
 
+    const from = startId === null ? null : bulletPosition(document, startId);
+    /** The bullet that the pointer at this position picks, and where the line being drawn to it ends. */
+    const aim = (pointer: Position) =>
+        from && lineKind === "straight"
+            ? snapToBullet(document, from, pointer)
+            : { position: pointer, bullet: bulletAt(document, pointer) };
+
     const onCellClick = (_point: Point, _client: { x: number; y: number }, _target: Element, position: Position) => {
-        const bullet = bulletAt(document, position);
+        const { bullet } = aim(position);
         if (!bullet) return;
         if (!startId) {
             setStartId(bullet.id);
@@ -148,7 +156,6 @@ export default function useServiceTool(
     if (deleting) return { popupOpen: true, sidebarPanel, overlay };
 
     const hovered = hoverPosition ? bulletAt(document, hoverPosition) : undefined;
-    const from = startId && bulletPosition(document, startId);
     if (!from) {
         return {
             onCellClick,
@@ -159,11 +166,13 @@ export default function useServiceTool(
         };
     }
 
-    const drawn = hovered && drawnTo(hovered.id);
-    const end = drawn && bulletPosition(document, hovered.id);
-    /** Where the line would go: just as it would be placed on the hovered bullet, else out to the pointer. */
+    const aimed = hoverPosition && aim(hoverPosition);
+    const target = aimed?.bullet;
+    const drawn = target && drawnTo(target.id);
+    const end = drawn && bulletPosition(document, target.id);
+    /** Where the line would go: just as it would be placed on the bullet aimed at, else out toward the pointer. */
     const ghost = () => {
-        if (!drawn) return hoverPosition ? [traceLine({ from, to: hoverPosition }, shapeTo(hovered?.id))] : [];
+        if (!drawn) return aimed ? [traceLine({ from, to: aimed.position }, shapeTo(target?.id))] : [];
         const paths = linePaths(drawn);
         return drawn.lines.filter((line) => !document.lines.includes(line)).flatMap((line) => paths.get(line.id) ?? []);
     };
