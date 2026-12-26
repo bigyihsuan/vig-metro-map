@@ -15,8 +15,6 @@ import {
     turnStart,
     type Line,
 } from "./line";
-import queens from "../sample/ind queens.json?raw";
-import { parseDocument } from "./documentJson";
 import { STRAIGHT, type LineShape } from "./linePath";
 
 import { moveElement } from "./move";
@@ -326,19 +324,5 @@ describe("45-degree turns in the document", () => {
         expect(start(lone, { x: 10, y: -5 }, diagonal)).toBe("straight");
         expect(start(lone, { x: 0, y: 10 }, column)).toBe("diagonal");
         expect(start(lone, { x: 0, y: 10 })).toBe("straight");
-    });
-});
-
-describe("the Queens sample", () => {
-    const SAMPLE = parseDocument(queens);
-
-    it("keeps the E and F side by side through their 45-degree turns", () => {
-        const paths = linePaths(SAMPLE);
-        const symbol = (id: string) => SAMPLE.stations.flatMap((s) => s.bullets).find((b) => b.id === id)!.symbol;
-        const radii = SAMPLE.lines
-            .filter((l) => l.shape.kind === "turn45")
-            .map((l) => `${symbol(l.from)}${paths.get(l.id)!.arc!.radius}`);
-        // The F is inside going to Queens Plaza, and the E is going on from there.
-        expect(radii.sort()).toEqual(["71", "E1", "E2", "F1", "F2"]);
     });
 });

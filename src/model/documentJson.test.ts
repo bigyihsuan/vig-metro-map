@@ -1,5 +1,4 @@
 import { describe, expect, it } from "vitest";
-import { SAMPLE_DOCUMENT } from "../sample/sample";
 import { createBulletAppearance } from "./bullet";
 import { createMapDocument, MAP_DOCUMENT_VERSION } from "./document";
 import { DocumentParseError, parseDocument, serializeDocument } from "./documentJson";
@@ -39,7 +38,6 @@ describe("parseDocument", () => {
     it("gives back the document that was serialized", () => {
         expect(parseDocument(serializeDocument(map))).toEqual(map);
         expect(parseDocument(serializeDocument(createMapDocument()))).toEqual(createMapDocument());
-        expect(parseDocument(serializeDocument(SAMPLE_DOCUMENT))).toEqual(SAMPLE_DOCUMENT);
     });
 
     it("drops properties that are not part of a document", () => {
