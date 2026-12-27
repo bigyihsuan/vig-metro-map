@@ -15,7 +15,7 @@ import StationView from "./components/Station";
 import { type MapDocument } from "./model/document";
 import type { MoveSubject } from "./model/move";
 import { cellAt, type Position } from "./model/point";
-import { stationsSelection } from "./model/selection";
+import { stationsSelection, type Selection } from "./model/selection";
 import useAddBulletTool, { type AddBulletTarget } from "./tools/addBullet/useAddBulletTool";
 import useAddStationTool from "./tools/addStation/useAddStationTool";
 import useDeleteTool from "./tools/delete/useDeleteTool";
@@ -68,6 +68,26 @@ export default function App(): JSX.Element {
         modifiers: { shift },
     });
 
+    /**
+     * What Inspect selects once the active tool is done: the station bullets
+     * were added to, whatever started a move, the group that was turned, or
+     * the station whose anchor was moved. Other tools return to no selection.
+     */
+    const inspectorReturn = (): Selection | null => {
+        switch (activeTool) {
+            case Tool.ADD_BULLET:
+                return stationsSelection(bulletTarget ? [bulletTarget.station] : []);
+            case Tool.MOVE:
+                return moveFrom?.kind === "stations" ? stationsSelection(moveFrom.stations) : moveFrom;
+            case Tool.ROTATE:
+                return stationsSelection(rotateGroup);
+            case Tool.MOVE_ANCHOR:
+                return stationsSelection(anchorStation ? [anchorStation] : []);
+            default:
+                return null;
+        }
+    };
+
     // Every tool's hook runs on every render (hooks cannot be conditional);
     // each one does nothing while it is not the active tool.
     const addBulletsTo = (target: AddBulletTarget) => {
@@ -89,22 +109,7 @@ export default function App(): JSX.Element {
                 setAnchorStation(station);
                 setActiveTool(Tool.MOVE_ANCHOR);
             },
-            // Adding bullets returns to the inspector of the station they were added to,
-            // moving returns to the inspector of the station or group that started it,
-            // rotating returns to the inspector of the group it turned, and moving
-            // an anchor returns to the inspector of its station.
-            returnTo:
-                activeTool === Tool.ADD_BULLET
-                    ? stationsSelection(bulletTarget ? [bulletTarget.station] : [])
-                    : activeTool === Tool.MOVE
-                      ? moveFrom?.kind === "stations"
-                          ? stationsSelection(moveFrom.stations)
-                          : moveFrom
-                      : activeTool === Tool.ROTATE
-                        ? stationsSelection(rotateGroup)
-                        : activeTool === Tool.MOVE_ANCHOR
-                          ? stationsSelection(anchorStation ? [anchorStation] : [])
-                          : null,
+            returnTo: inspectorReturn(),
         }),
         [Tool.ADD_BULLET]: useAddBulletTool(toolContext(Tool.ADD_BULLET), {
             target: bulletTarget,
