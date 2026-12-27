@@ -23,6 +23,8 @@ export const STR_SERVICE_END =
     "Click on another bullet to end the line. Bullets it is drawn over take the service's symbol.";
 export const STR_SERVICE_FLIP = "Press F to flip the turn.";
 
+export const STR_BIG_BULLET_START = "Click on a cell to place the big bullet.";
+
 export const STR_STATION_START = "Click on a cell to add the station label.";
 export const STR_STATION_LABEL = "Enter station name and text anchor position.";
 export const STR_STATION_BULLET = "Click cells to add bullets.";

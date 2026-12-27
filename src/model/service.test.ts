@@ -4,8 +4,10 @@ import { createMapDocument, type MapDocument } from "./document";
 import { addLine, createLine } from "./line";
 import { STRAIGHT, type LineShape } from "./linePath";
 import {
+    addBigBullet,
     addService,
     canChangeSymbol,
+    canPlaceBigBullet,
     createNewService,
     createService,
     deleteService,
@@ -45,7 +47,7 @@ describe("adding a service", () => {
     it("starts with a symbol that no service or bullet has", () => {
         const map = row("1", "3", "");
         const first = createNewService(map);
-        expect(first).toEqual({ symbol: "2", color: "#000000", name: "" });
+        expect(first).toEqual({ symbol: "2", color: "#000000", name: "", bigBullets: [] });
         const added = addService(map, first);
         expect(added.services).toEqual([A, C, first]);
         expect(createNewService(added).symbol).toBe("4");
@@ -147,6 +149,50 @@ describe("drawing turns", () => {
         expect(drawTurn(turned, VERTICAL)).toBe(turned);
         // Back along the same way, it starts where it ended: horizontally.
         expect(drawTurn(turned, HORIZONTAL, 1, 0)).toBe(turned);
+    });
+});
+
+describe("addBigBullet", () => {
+    // One bullet, at (0, 0).
+    const map = row("");
+
+    it("adds to the service's big bullets only", () => {
+        const out = addBigBullet(addBigBullet(map, "A", { x: 2, y: 0 }), "A", { x: 5, y: 0 });
+        expect(out.services).toEqual([
+            {
+                ...A,
+                bigBullets: [
+                    { x: 2, y: 0 },
+                    { x: 5, y: 0 },
+                ],
+            },
+            C,
+        ]);
+        expect(out.stations).toBe(map.stations);
+    });
+
+    it("keeps them when the service is edited, and removes them with it", () => {
+        const placed = addBigBullet(map, "A", { x: 2, y: 0 });
+        const edited = editService(placed, "A", { ...placed.services[0], symbol: "H", color: ORANGE });
+        expect(getService(edited, "H")?.bigBullets).toEqual([{ x: 2, y: 0 }]);
+        expect(deleteService(edited, "H").services).toEqual([C]);
+    });
+
+    it("refuses cells where it would overlap a station's bullet", () => {
+        expect(canPlaceBigBullet(map, { x: 1, y: 1 })).toBe(false);
+        expect(canPlaceBigBullet(map, { x: 2, y: 0 })).toBe(true);
+        expect(addBigBullet(map, "A", { x: 1, y: 1 })).toBe(map);
+    });
+
+    it("refuses cells where it would overlap a big bullet of any service", () => {
+        const placed = addBigBullet(map, "A", { x: 10, y: 0 });
+        expect(canPlaceBigBullet(placed, { x: 12, y: 0 })).toBe(false);
+        expect(canPlaceBigBullet(placed, { x: 13, y: 0 })).toBe(true);
+        expect(addBigBullet(placed, "C", { x: 12, y: 0 })).toBe(placed);
+    });
+
+    it("leaves the document alone when there is no such service", () => {
+        expect(addBigBullet(map, "Z", { x: 5, y: 0 })).toBe(map);
     });
 });
 

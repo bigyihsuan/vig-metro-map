@@ -8,8 +8,9 @@ import { isValidStationName, type LabelAlign, type Station, type StationLabel } 
 
 /**
  * The oldest schema version that can still be opened. Version 10 only added
- * 45-degree turns, and version 11 the layers of lines, which are on the default
- * layer if they have none, so documents of version 9 are valid as they are.
+ * 45-degree turns, version 11 the layers of lines, which are on the default
+ * layer if they have none, and version 12 the big bullets of services, which
+ * have none if they do not say, so documents of version 9 are valid as they are.
  */
 const OLDEST_VERSION = 9;
 
@@ -141,9 +142,11 @@ function parseService(value: unknown, path: string): Service {
     const service = record(value, path);
     const symbol = parseSymbol(service.symbol, `${path}.symbol`);
     const color = parseColor(service.color, `${path}.color`);
+    const bigBullets =
+        service.bigBullets === undefined ? [] : list(service.bigBullets, `${path}.bigBullets`, parsePoint);
     return service.name === undefined
-        ? { symbol, color }
-        : { symbol, color, name: string(service.name, `${path}.name`) };
+        ? { symbol, color, bigBullets }
+        : { symbol, color, name: string(service.name, `${path}.name`), bigBullets };
 }
 
 function parsePoint(value: unknown, path: string): Point {

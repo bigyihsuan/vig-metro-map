@@ -2,12 +2,16 @@ import Button from "@mui/material/Button";
 import TextField from "@mui/material/TextField";
 import { useState } from "react";
 import type { JSX } from "react/jsx-runtime";
+import BulletIcon from "../../components/BulletIcon";
 import ColorField from "../../components/ColorField";
 import Fields from "../../components/Fields";
-import { isValidSymbol } from "../../model/bullet";
+import { createBulletAppearance, isValidSymbol } from "../../model/bullet";
 import type { LineShape } from "../../model/linePath";
 import type { Service } from "../../model/service";
 import LineKindField from "./LineKindField";
+
+/** Size of the bullet in the Add Big Bullet button's label, in CSS px. */
+const LABEL_BULLET_PX = 20;
 
 type ServiceEditorProps = {
     service: Service;
@@ -17,6 +21,8 @@ type ServiceEditorProps = {
     /** Kind of line being drawn. Not a property of the service. */
     lineKind: LineShape["kind"];
     onLineKindChange: (kind: LineShape["kind"]) => void;
+    /** Called when the user presses the Add Big Bullet button. */
+    onAddBigBullet: () => void;
     /** Called when the user confirms, with Enter or the Done button. */
     onDone: () => void;
     /** Called when the user presses the Delete button. */
@@ -34,6 +40,7 @@ export default function ServiceEditor({
     onChange,
     lineKind,
     onLineKindChange,
+    onAddBigBullet,
     onDone,
     onDelete,
 }: ServiceEditorProps): JSX.Element {
@@ -81,6 +88,21 @@ export default function ServiceEditor({
                 kind={lineKind}
                 onChange={onLineKindChange}
             />
+            <Button
+                size="small"
+                variant="outlined"
+                data-action="add-big-bullet"
+                onClick={onAddBigBullet}
+                // The capitals' middle is a little above the line's, so the bullet is raised to match.
+                sx={{ gap: 0.75, "& > svg": { transform: "translateY(-1.25px)" } }}
+            >
+                <span>Add Big</span>
+                <BulletIcon
+                    bullet={createBulletAppearance({ x: 0, y: 0 }, service.symbol, { color: service.color })}
+                    size={LABEL_BULLET_PX}
+                />
+                <span>Bullet</span>
+            </Button>
             <Button
                 size="small"
                 variant="outlined"

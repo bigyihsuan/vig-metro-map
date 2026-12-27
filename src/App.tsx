@@ -6,6 +6,7 @@ import { v4 as uuidv4 } from "uuid";
 import type { JSX } from "react/jsx-runtime";
 import "./App.css";
 import AppTitle from "./components/AppTitle";
+import BigBulletView from "./components/BigBullet";
 import FileSection from "./components/FileSection";
 import InfiniteGrid from "./components/InfiniteGrid";
 import LinesView from "./components/Line";
@@ -16,6 +17,7 @@ import { type MapDocument } from "./model/document";
 import type { MoveSubject } from "./model/move";
 import { cellAt, type Position } from "./model/point";
 import { stationsSelection, type Selection } from "./model/selection";
+import useAddBigBulletTool from "./tools/addBigBullet/useAddBigBulletTool";
 import useAddBulletTool, { type AddBulletTarget } from "./tools/addBullet/useAddBulletTool";
 import useAddStationTool from "./tools/addStation/useAddStationTool";
 import useDeleteTool from "./tools/delete/useDeleteTool";
@@ -52,7 +54,7 @@ export default function App(): JSX.Element {
     const [rotateGroup, setRotateGroup] = useState<readonly string[]>([]);
     /** Station the Move Anchor tool works on: the one whose inspector started it. */
     const [anchorStation, setAnchorStation] = useState<string | null>(null);
-    /** Symbol of the service the Service tool edits and draws: the one clicked in the sidebar. */
+    /** Symbol of the service the Service tool edits and draws, and Add Big Bullet adds to: the one clicked in the sidebar. */
     const [serviceSymbol, setServiceSymbol] = useState<string | null>(null);
 
     const [showGrid, toggleShowGrid] = useToggle(true);
@@ -122,7 +124,12 @@ export default function App(): JSX.Element {
         [Tool.SERVICE]: useServiceTool(toolContext(Tool.SERVICE), {
             symbol: serviceSymbol,
             onSymbolChange: setServiceSymbol,
+            onAddBigBullet: () => setActiveTool(Tool.ADD_BIG_BULLET),
             onExit: () => setActiveTool(Tool.INSPECT),
+        }),
+        [Tool.ADD_BIG_BULLET]: useAddBigBulletTool(toolContext(Tool.ADD_BIG_BULLET), {
+            symbol: serviceSymbol,
+            onExit: () => setActiveTool(Tool.SERVICE),
         }),
         [Tool.MOVE]: useMoveTool(toolContext(Tool.MOVE), {
             from: moveFrom,
@@ -149,16 +156,19 @@ export default function App(): JSX.Element {
             ? active.hint
             : [...(active.hint ?? []), active.popupOpen ? STR_TOOL_EXIT_POPUP : STR_TOOL_EXIT];
 
-    // Escape exits the active tool, back to Inspect. A tool's open pop-up
+    /** The tool that leaving the active one goes back to: the service's dialog that started it, or else Inspect. */
+    const exitTo = activeTool === Tool.ADD_BIG_BULLET ? Tool.SERVICE : Tool.INSPECT;
+
+    // Escape exits the active tool. A tool's open pop-up
     // swallows Escape itself, so there Escape only closes the pop-up.
     useEffect(() => {
         if (activeTool === Tool.INSPECT) return;
         const onKeyDown = (e: KeyboardEvent) => {
-            if (e.key === "Escape") setActiveTool(Tool.INSPECT);
+            if (e.key === "Escape") setActiveTool(exitTo);
         };
         window.addEventListener("keydown", onKeyDown);
         return () => window.removeEventListener("keydown", onKeyDown);
-    }, [activeTool]);
+    }, [activeTool, exitTo]);
 
     /** Shows another document in place of the current one, leaving any tool that was at work on that. */
     const openDocument = (doc: MapDocument) => {
@@ -298,7 +308,7 @@ export default function App(): JSX.Element {
                     <InfiniteGrid
                         onHover={setHoverPosition}
                         onCellClick={active.onCellClick}
-                        onRightClick={() => setActiveTool(Tool.INSPECT)}
+                        onRightClick={() => setActiveTool(exitTo)}
                         cursor={active.cursor}
                         showGrid={showGrid}
                     >
@@ -307,6 +317,15 @@ export default function App(): JSX.Element {
                             document={active.preview ?? mapDocument}
                             inspectable={activeTool === Tool.INSPECT || activeTool === Tool.DELETE}
                         />
+                        {mapDocument.services.flatMap((service) =>
+                            service.bigBullets.map((point) => (
+                                <BigBulletView
+                                    key={`${service.symbol} ${point.x},${point.y}`}
+                                    service={service}
+                                    point={point}
+                                />
+                            )),
+                        )}
                         {mapDocument.stations
                             .filter((station) => !active.hiddenStations?.includes(station.id))
                             .map((station) => (

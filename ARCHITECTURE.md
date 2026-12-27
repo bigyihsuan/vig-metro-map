@@ -34,6 +34,7 @@
       - [Add Station](#add-station)
     - [Services](#services)
       - [Turns](#turns)
+      - [Big Bullets](#big-bullets)
 
 ## Units
 
@@ -43,7 +44,7 @@ The padding unit is defined as `p = u/8 = 6px`.
 ## Map Document
 
 The editable map is a versioned, plain-data document.
-Its JSON representation contains metadata, stations and their bullets, line paths, transfers, and background tiles.
+Its JSON representation contains metadata, stations and their bullets, line paths, transfers, services and their big bullets, and background tiles.
 Elements have stable IDs where they are referenced by other elements; map positions use integer grid coordinates.
 A line is stored as its color, its shape (straight, or a 90- or 45-degree turn and which way it starts), its [layer](#layers), and the IDs of the two bullets it joins,
 so it follows them when they move.
@@ -502,3 +503,24 @@ and a horizontal or vertical row by its straight leg, unless that would run alon
 Where there is no row to leave, it goes by the row it arrives at, or else starts with the straight leg.
 
 The user can flip either while drawing.
+
+#### Big Bullets
+
+The service menu allows for adding "big bullets" to the map.
+On the MTA map, this is placed around the terminals for services.
+The big bullet is `2.5u` in diameter, and has the same color as the service.
+It also has the service's symbol, so both follow the service when it is edited.
+
+A service stores the cells its big bullets are centered on. They belong to no station, and are deleted with the service.
+They are drawn above lines and beneath stations.
+
+1. The user clicks the Add Big Bullet button in the service's dialog, which shows the service's bullet in its label.
+2. A ghost of the big bullet follows the cursor, snapped to the cell under it.
+   Where it would overlap a station's bullet or another big bullet, there is no ghost,
+   and the cursor shows that it cannot be placed.
+3. The user clicks to place it, and the tool returns to the service's dialog.
+
+Pressing Escape or right-clicking leaves the tool without placing anything, also returning to the service's dialog.
+
+The overlap is only checked when placing a big bullet: bullets may still be added, moved or rotated onto it.
+

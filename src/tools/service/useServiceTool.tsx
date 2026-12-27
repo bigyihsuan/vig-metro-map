@@ -23,6 +23,8 @@ type ServiceOptions = {
     symbol: string | null;
     /** Called when the user changes the service's symbol, which is what identifies it. */
     onSymbolChange: (symbol: string) => void;
+    /** Starts the Add Big Bullet tool for the service. */
+    onAddBigBullet: () => void;
     /** Leaves the tool. */
     onExit: () => void;
 };
@@ -44,11 +46,12 @@ function isTextField(target: EventTarget | null): boolean {
  * The dialog has a choice of straight lines, 90-degree turns or 45-degree turns. A straight line snaps to
  * the nearest multiple of 45 degrees, and only joins bullets at one (see `snapToBullet`). A turn starts across
  * its station's row of bullets (see `turnStart` and `turn45Start`), until the flip key turns it the other way.
+ * The dialog also starts the Add Big Bullet tool for the service.
  * The dialog's Delete button deletes the service, once the user confirms it in a pop-up.
  */
 export default function useServiceTool(
     { active, document, updateDocument, hoverPosition }: ToolContext,
-    { symbol, onSymbolChange, onExit }: ServiceOptions,
+    { symbol, onSymbolChange, onAddBigBullet, onExit }: ServiceOptions,
 ): ToolController {
     /** ID of the bullet the line in progress starts at. */
     const [startId, setStartId] = useState<string | null>(null);
@@ -131,6 +134,7 @@ export default function useServiceTool(
                 onChange={onChange}
                 lineKind={lineKind}
                 onLineKindChange={setLineKind}
+                onAddBigBullet={onAddBigBullet}
                 onDone={onExit}
                 onDelete={() => setDeleting(true)}
             />

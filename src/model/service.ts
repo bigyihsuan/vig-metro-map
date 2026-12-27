@@ -1,9 +1,12 @@
 import { Color } from "../constants/colors";
+import { CELL_PX, U_PX } from "../constants/units";
 import { isValidSymbol, type Bullet } from "./bullet";
 import type { MapDocument } from "./document";
 import { getBullet, replaceBullet } from "./elementRef";
 import { addLine, bulletsOnWay, createLine, restyleAlong, splitLines, type Line } from "./line";
 import { STRAIGHT, type LineShape } from "./linePath";
+import { distance, type Point } from "./point";
+import { bulletPositions } from "./station";
 
 /**
  * A mapping of a symbol to its line color. The symbol identifies the service,
@@ -22,12 +25,17 @@ type Service = {
      * The full name of the service. Optional.
      */
     name?: string;
+    /**
+     * The cells that the service's big bullets are centered on. They are
+     * drawn in the service's symbol and color, and belong to no station.
+     */
+    bigBullets: Point[];
 };
 
 export type { Service };
 
 export function createService(symbol: string, color: string, name: string = ""): Service {
-    return { symbol, color, name };
+    return { symbol, color, name, bigBullets: [] };
 }
 
 /** The service with this symbol, or undefined if there is none. */
@@ -64,6 +72,34 @@ export function canChangeSymbol(doc: MapDocument, symbol: string, next: string):
     return isValidSymbol(next) && (next === symbol || !getService(doc, next));
 }
 
+/** Diameter of a big bullet, in units of `u`, the diameter of a station's bullet. */
+export const BIG_BULLET_DIAMETER = 2.5;
+
+const U_IN_CELLS = U_PX / CELL_PX;
+/** A big bullet overlaps another one closer than this, in cells. */
+const BIG_BULLET_DISTANCE = BIG_BULLET_DIAMETER * U_IN_CELLS;
+/** A big bullet overlaps a station's bullet closer than this, in cells. */
+const BIG_BULLET_TO_BULLET_DISTANCE = ((BIG_BULLET_DIAMETER + 1) / 2) * U_IN_CELLS;
+
+/** Whether a big bullet may be placed on this cell: it would not overlap a station's bullet or another big bullet. */
+export function canPlaceBigBullet(doc: MapDocument, cell: Point): boolean {
+    return (
+        doc.services.every((s) => s.bigBullets.every((p) => distance(p, cell) >= BIG_BULLET_DISTANCE)) &&
+        doc.stations.every((s) => bulletPositions(s).every((p) => distance(p, cell) >= BIG_BULLET_TO_BULLET_DISTANCE))
+    );
+}
+
+/**
+ * The document with a big bullet of the service with this symbol on a cell.
+ * Unchanged if there is no such service, or if the big bullet may not go there.
+ */
+export function addBigBullet(doc: MapDocument, symbol: string, cell: Point): MapDocument {
+    const i = doc.services.findIndex((s) => s.symbol === symbol);
+    if (i === -1 || !canPlaceBigBullet(doc, cell)) return doc;
+    const service = doc.services[i];
+    return { ...doc, services: doc.services.with(i, { ...service, bigBullets: [...service.bigBullets, cell] }) };
+}
+
 /**
  * The document with the service whose symbol is `symbol` replaced by `next`,
  * and the map changed to match: a new color goes to the service's lines, and a
@@ -83,8 +119,8 @@ export function editService(doc: MapDocument, symbol: string, next: Service): Ma
 }
 
 /**
- * The document without the service with this symbol and its lines. Its bullets
- * stay, with no symbol. Unchanged if there is no such service.
+ * The document without the service with this symbol, its lines and its big
+ * bullets. The bullets of stations stay, with no symbol. Unchanged if there is no such service.
  */
 export function deleteService(doc: MapDocument, symbol: string): MapDocument {
     if (!getService(doc, symbol)) return doc;

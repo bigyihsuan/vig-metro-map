@@ -22,7 +22,10 @@ const map = createMapDocument(
         { ...createLine(a.bullets[1], b.bullets[0]), layer: -2 },
         createLine(b.bullets[0], a.bullets[0], { kind: "turn45", first: "diagonal" }),
     ],
-    [createService("A", "#007ec5", "8 Av"), { symbol: "C", color: "#007EC5" }],
+    [
+        { ...createService("A", "#007ec5", "8 Av"), bigBullets: [{ x: -4, y: 0 }] },
+        { symbol: "C", color: "#007EC5", bigBullets: [] },
+    ],
 );
 
 /** The map's JSON with the value at a path replaced, or removed if it is undefined. */
@@ -65,6 +68,11 @@ describe("parseDocument", () => {
         expect(lines[1]).toEqual({ ...map.lines[1], layer: 0 });
     });
 
+    it("gives services without big bullets, as before version 12, an empty list of them", () => {
+        const { services } = parseDocument(withValue(["services", 0, "bigBullets"], undefined));
+        expect(services[0]).toEqual({ ...map.services[0], bigBullets: [] });
+    });
+
     it.each<[(string | number)[], unknown, string]>([
         [["lines"], undefined, "lines must be a list"],
         [["stations", 1, "bullets"], [], "stations[1].bullets must have at least one bullet"],
@@ -81,6 +89,8 @@ describe("parseDocument", () => {
         [["lines", 0, "layer"], 0.5, "lines[0].layer must be a whole number"],
         [["lines", 1, "to"], "missing", "lines[1].to must be the ID of a bullet"],
         [["lines", 1, "to"], a.bullets[1].id, "lines[1] must join two different bullets"],
+        [["services", 0, "bigBullets"], {}, "services[0].bigBullets must be a list"],
+        [["services", 0, "bigBullets", 0, "x"], 0.5, "services[0].bigBullets[0].x must be a whole number"],
         [["services", 1, "symbol"], "A", "Two services have the same symbol"],
     ])("rejects %j being %j", (path, value, message) => {
         expect(() => parseDocument(withValue(path, value))).toThrow(message);

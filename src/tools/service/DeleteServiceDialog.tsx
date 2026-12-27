@@ -25,13 +25,15 @@ export default function DeleteServiceDialog({
     onCancel,
 }: DeleteServiceDialogProps): JSX.Element {
     const name = [service.symbol, service.name && `(${service.name})`].filter(Boolean).join(" ");
+    const bigBullets = service.bigBullets.length;
+    const deleted = [countOf(lines, "line"), bigBullets > 0 && countOf(bigBullets, "big bullet")].filter(Boolean);
     return (
         <ConfirmDeleteDialog
             open={open}
             onDelete={onDelete}
             onCancel={onCancel}
         >
-            {`This deletes ${name ? `the ${name} service` : "this service"} and its ${countOf(lines, "line")}.`}
+            {`This deletes ${name ? `the ${name} service` : "this service"} and its ${deleted.join(" and ")}.`}
             {bullets > 0 && ` ${countOf(bullets, "bullet")} will be left with no symbol.`}
         </ConfirmDeleteDialog>
     );
