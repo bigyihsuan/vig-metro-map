@@ -45,7 +45,7 @@ The padding unit is defined as `p = u/8 = 6px`.
 The editable map is a versioned, plain-data document.
 Its JSON representation contains metadata, stations and their bullets, line paths, transfers, and background tiles.
 Elements have stable IDs where they are referenced by other elements; map positions use integer grid coordinates.
-A line is stored as its color, its shape (straight, or a 90- or 45-degree turn and which way it starts), and the IDs of the two bullets it joins,
+A line is stored as its color, its shape (straight, or a 90- or 45-degree turn and which way it starts), its [layer](#layers), and the IDs of the two bullets it joins,
 so it follows them when they move.
 Where a bullet is off the grid, its position is worked out from its station's anchor, not stored.
 
@@ -223,6 +223,9 @@ Moving or rotating bullets afterwards may still leave the line at any angle.
 ### Layers
 
 Layers determine what lines are on top or on the bottom.
+A layer is an integer, and lines on higher layers are on top. Lines on the same layer go by their order, the later one on top.
+A new line is on layer 0, and layers may be negative, to put lines beneath the others.
+When a line is divided, its parts stay on its layer.
 The layer a line is on may be changed in the inspect menu.
 
 ## Tools

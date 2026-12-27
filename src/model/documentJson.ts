@@ -1,6 +1,6 @@
 import { BulletShape, isValidSymbol, type Bullet } from "./bullet";
 import { MAP_DOCUMENT_VERSION, type MapDocument } from "./document";
-import type { Line } from "./line";
+import { DEFAULT_LAYER, type Line } from "./line";
 import { STRAIGHT, type LineShape } from "./linePath";
 import type { Point } from "./point";
 import type { Service } from "./service";
@@ -8,7 +8,8 @@ import { isValidStationName, type LabelAlign, type Station, type StationLabel } 
 
 /**
  * The oldest schema version that can still be opened. Version 10 only added
- * 45-degree turns, so documents of version 9 are valid as they are.
+ * 45-degree turns, and version 11 the layers of lines, which are on the default
+ * layer if they have none, so documents of version 9 are valid as they are.
  */
 const OLDEST_VERSION = 9;
 
@@ -124,6 +125,7 @@ function parseLine(value: unknown, path: string): Line {
         from: nonEmptyString(line.from, `${path}.from`),
         to: nonEmptyString(line.to, `${path}.to`),
         shape: parseShape(line.shape, `${path}.shape`),
+        layer: line.layer === undefined ? DEFAULT_LAYER : integer(line.layer, `${path}.layer`),
     };
 }
 

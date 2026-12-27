@@ -28,3 +28,7 @@ Use LF only.
 
 Do not attempt to test the UI through headless browsers, etc.
 Let the human test and give feedback on the UI.
+
+## Slow checks
+
+Run slow checks (type checking, linting, testing, formatting) in parallel.

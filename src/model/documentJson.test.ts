@@ -19,7 +19,7 @@ const map = createMapDocument(
     [a, b],
     [
         createLine(a.bullets[0], b.bullets[0], { kind: "turn", first: "vertical" }),
-        createLine(a.bullets[1], b.bullets[0]),
+        { ...createLine(a.bullets[1], b.bullets[0]), layer: -2 },
         createLine(b.bullets[0], a.bullets[0], { kind: "turn45", first: "diagonal" }),
     ],
     [createService("A", "#007ec5", "8 Av"), { symbol: "C", color: "#007EC5" }],
@@ -60,6 +60,11 @@ describe("parseDocument", () => {
         expect(parseDocument(withValue(["version"], 9))).toEqual(map);
     });
 
+    it("puts lines without a layer, as before version 11, on the default one", () => {
+        const { lines } = parseDocument(withValue(["lines", 1, "layer"], undefined));
+        expect(lines[1]).toEqual({ ...map.lines[1], layer: 0 });
+    });
+
     it.each<[(string | number)[], unknown, string]>([
         [["lines"], undefined, "lines must be a list"],
         [["stations", 1, "bullets"], [], "stations[1].bullets must have at least one bullet"],
@@ -73,6 +78,7 @@ describe("parseDocument", () => {
         [["lines", 0, "shape", "kind"], "curl", "lines[0].shape.kind must be one of"],
         [["lines", 0, "shape", "first"], undefined, "lines[0].shape.first must be one of"],
         [["lines", 2, "shape", "first"], "horizontal", "lines[2].shape.first must be one of"],
+        [["lines", 0, "layer"], 0.5, "lines[0].layer must be a whole number"],
         [["lines", 1, "to"], "missing", "lines[1].to must be the ID of a bullet"],
         [["lines", 1, "to"], a.bullets[1].id, "lines[1] must join two different bullets"],
         [["services", 1, "symbol"], "A", "Two services have the same symbol"],

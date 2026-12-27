@@ -89,6 +89,12 @@ describe("dividing lines", () => {
         expect(new Set(out.lines.map((l) => l.id)).size).toBe(3);
     });
 
+    it("keeps the parts of a divided line on its layer", () => {
+        const line = { ...createLine(b0, b6), layer: 2 };
+        const out = addLine(createMapDocument([s0, s2, s4, s6]), line);
+        expect(out.lines.map((l) => l.layer)).toEqual([2, 2, 2]);
+    });
+
     it("divides along a diagonal trunk, off the grid", () => {
         const trunk = [0, 3, 6].map((k) =>
             createStation({ name: `${k}`, point: { x: k, y: k } }, [
@@ -307,6 +313,7 @@ describe("joinedLines", () => {
             from,
             to,
             shape: STRAIGHT,
+            layer: 0,
         });
         const [ab, xy, cd, bc] = [line("a", "b"), line("x", "y"), line("c", "d"), line("b", "c")];
         expect(joinedLines([ab, xy, cd, bc])).toEqual([[ab, cd, bc], [xy]]);
