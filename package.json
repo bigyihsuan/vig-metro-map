@@ -47,7 +47,7 @@
         "printWidth": 120,
         "tabWidth": 4,
         "trailingComma": "all",
-        "bracketSameLine": true,
+        "bracketSameLine": false,
         "singleAttributePerLine": true
     },
     "lint-staged": {
