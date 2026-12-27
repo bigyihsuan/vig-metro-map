@@ -1,8 +1,8 @@
-# vig-metro-map
+# VGNL
 
 ## Goal
 
-This project is to be a metro map maker that *specifically* does NYC Subway 2025 Vignelli-styled maps bullets.
+This project is to be a metro map maker that *specifically* does NYC Subway 2025 Vignelli-styled maps.
 
 ## AI Usage Disclosure
 
