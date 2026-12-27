@@ -75,9 +75,9 @@ export default function FileSection({ document: map, onImport }: FileSectionProp
         show({
             kind: "replace",
             doc: createMapDocument(),
-            newMap: true
-        })
-    }
+            newMap: true,
+        });
+    };
 
     return (
         <SidebarSection label="File">
@@ -85,7 +85,6 @@ export default function FileSection({ document: map, onImport }: FileSectionProp
                 direction="row"
                 spacing={1}
             >
-
                 <Button
                     variant="outlined"
                     size="small"

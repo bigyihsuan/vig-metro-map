@@ -29,6 +29,6 @@ Use LF only.
 Do not attempt to test the UI through headless browsers, etc.
 Let the human test and give feedback on the UI.
 
-## Slow checks
+## Linting and Prettier
 
-Run slow checks (type checking, linting, testing, formatting) in parallel.
+Do not run lint and Prettier checks. Those will run with the pre-commit hook.
