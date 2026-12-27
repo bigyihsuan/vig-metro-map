@@ -5,7 +5,7 @@ import type { MapDocument } from "./document";
 import { getBullet, replaceBullet } from "./elementRef";
 import { addLine, bulletsOnWay, createLine, restyleAlong, splitLines, type Line } from "./line";
 import { STRAIGHT, type LineShape } from "./linePath";
-import { distance, type Point } from "./point";
+import { distance, type Point, type Position } from "./point";
 import { bulletPositions } from "./station";
 
 /**
@@ -32,7 +32,10 @@ type Service = {
     bigBullets: Point[];
 };
 
-export type { Service };
+/** Points at one big bullet, by its service's symbol and the cell it is on. Editor state, not map content. */
+type BigBulletRef = { service: string; point: Point };
+
+export type { BigBulletRef, Service };
 
 export function createService(symbol: string, color: string, name: string = ""): Service {
     return { symbol, color, name, bigBullets: [] };
@@ -73,7 +76,7 @@ export function canChangeSymbol(doc: MapDocument, symbol: string, next: string):
 }
 
 /** Diameter of a big bullet, in units of `u`, the diameter of a station's bullet. */
-export const BIG_BULLET_DIAMETER = 2.5;
+export const BIG_BULLET_DIAMETER = 2.125;
 
 const U_IN_CELLS = U_PX / CELL_PX;
 /** A big bullet overlaps another one closer than this, in cells. */
@@ -98,6 +101,41 @@ export function addBigBullet(doc: MapDocument, symbol: string, cell: Point): Map
     if (i === -1 || !canPlaceBigBullet(doc, cell)) return doc;
     const service = doc.services[i];
     return { ...doc, services: doc.services.with(i, { ...service, bigBullets: [...service.bigBullets, cell] }) };
+}
+
+/** The big bullet that covers a position on the map, or undefined if there is none. */
+export function bigBulletAt(doc: MapDocument, p: Position): BigBulletRef | undefined {
+    for (const service of doc.services) {
+        const point = service.bigBullets.find((q) => distance(p, q) <= BIG_BULLET_DISTANCE / 2);
+        if (point) return { service: service.symbol, point };
+    }
+    return undefined;
+}
+
+export function isSameBigBullet(a: BigBulletRef, b: BigBulletRef): boolean {
+    return a.service === b.service && a.point.x === b.point.x && a.point.y === b.point.y;
+}
+
+/**
+ * The document with a big bullet moved to a cell, or null if it may not go
+ * there (see `canPlaceBigBullet`) or is not in the document. Moving it to where
+ * it already is changes nothing and is allowed.
+ */
+export function moveBigBullet(doc: MapDocument, ref: BigBulletRef, to: Point): MapDocument | null {
+    const i = doc.services.findIndex((s) => s.symbol === ref.service);
+    if (i === -1) return null;
+    const service = doc.services[i];
+    const j = service.bigBullets.findIndex((p) => isSameBigBullet(ref, { service: ref.service, point: p }));
+    if (j === -1) return null;
+    if (to.x === ref.point.x && to.y === ref.point.y) return doc;
+
+    const withBigBullets = (bigBullets: Point[]): MapDocument => ({
+        ...doc,
+        services: doc.services.with(i, { ...service, bigBullets }),
+    });
+    // It does not block itself.
+    if (!canPlaceBigBullet(withBigBullets(service.bigBullets.toSpliced(j, 1)), to)) return null;
+    return withBigBullets(service.bigBullets.with(j, to));
 }
 
 /**

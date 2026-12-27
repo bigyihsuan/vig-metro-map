@@ -6,6 +6,7 @@ import { STRAIGHT, type LineShape } from "./linePath";
 import {
     addBigBullet,
     addService,
+    bigBulletAt,
     canChangeSymbol,
     canPlaceBigBullet,
     createNewService,
@@ -14,6 +15,7 @@ import {
     drawServiceLine,
     editService,
     getService,
+    moveBigBullet,
 } from "./service";
 import { createStation } from "./station";
 
@@ -193,6 +195,38 @@ describe("addBigBullet", () => {
 
     it("leaves the document alone when there is no such service", () => {
         expect(addBigBullet(map, "Z", { x: 5, y: 0 })).toBe(map);
+    });
+});
+
+describe("moving big bullets", () => {
+    // One bullet, at (0, 0).
+    const map = addBigBullet(addBigBullet(row(""), "A", { x: 5, y: 0 }), "C", { x: 10, y: 0 });
+    const ref = { service: "A", point: { x: 5, y: 0 } };
+
+    it("finds the big bullet that covers a position", () => {
+        expect(bigBulletAt(map, { x: 5.7, y: 0.7 })).toEqual(ref);
+        expect(bigBulletAt(map, { x: 10, y: -1 })).toEqual({ service: "C", point: { x: 10, y: 0 } });
+        // In the corner of the square around it, but outside the circle.
+        expect(bigBulletAt(map, { x: 6, y: 1 })).toBeUndefined();
+    });
+
+    it("moves only that one, even to where it overlaps its old place", () => {
+        const out = moveBigBullet(map, ref, { x: 6, y: 0 });
+        expect(out?.services).toEqual([{ ...A, bigBullets: [{ x: 6, y: 0 }] }, map.services[1]]);
+    });
+
+    it("leaves the document alone when put back where it was", () => {
+        expect(moveBigBullet(map, ref, { x: 5, y: 0 })).toBe(map);
+    });
+
+    it("refuses to overlap a station's bullet or another big bullet", () => {
+        expect(moveBigBullet(map, ref, { x: 1, y: 0 })).toBeNull();
+        expect(moveBigBullet(map, ref, { x: 9, y: 1 })).toBeNull();
+    });
+
+    it("refuses a missing big bullet", () => {
+        expect(moveBigBullet(map, { ...ref, service: "C" }, { x: 5, y: 5 })).toBeNull();
+        expect(moveBigBullet(map, { ...ref, service: "Z" }, { x: 5, y: 5 })).toBeNull();
     });
 });
 

@@ -28,14 +28,20 @@ function useHighlightStroke() {
     } as const;
 }
 
+type BulletHighlightProps = {
+    position: Position;
+    /** The bullet's width across, in units of `u`. Default 1, the size of a station's bullet. */
+    diameter?: number;
+};
+
 /** A dashed ring around the bullet at the given position. */
-export function BulletHighlight({ position }: { position: Position }): JSX.Element {
+export function BulletHighlight({ position, diameter = 1 }: BulletHighlightProps): JSX.Element {
     const stroke = useHighlightStroke();
     return (
         <circle
             cx={position.x * CELL_PX}
             cy={position.y * CELL_PX}
-            r={U_PX / 2 + GAP_PX + STROKE_PX / 2}
+            r={(diameter * U_PX) / 2 + GAP_PX + STROKE_PX / 2}
             {...stroke}
         />
     );

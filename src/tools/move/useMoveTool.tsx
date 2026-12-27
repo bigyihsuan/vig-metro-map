@@ -1,9 +1,11 @@
 import { useState } from "react";
+import BigBulletView from "../../components/BigBullet";
 import StationView, { type StationGhost } from "../../components/Station";
 import { STR_MOVE_DURING, STR_MOVE_DURING_BULLET, STR_MOVE_START, STR_MOVE_START_SHIFT } from "../../constants/strings";
 import { elementRefAt } from "../../model/elementRef";
 import { moveElementTo, moveSubjectStations, type MoveSubject } from "../../model/move";
-import type { Point, Position } from "../../model/point";
+import { cellAt, type Point, type Position } from "../../model/point";
+import { BIG_BULLET_DIAMETER, bigBulletAt, getService, moveBigBullet, type BigBulletRef } from "../../model/service";
 import { slotPosition, type Station } from "../../model/station";
 import LabelAnchor from "../addStation/LabelAnchor";
 import { BulletHighlight, LabelHighlight } from "../inspect/SelectionHighlight";
@@ -19,6 +21,9 @@ type Picked = {
     grab: Point;
 };
 
+/** A big bullet that is picked up, and the cell it was clicked on, which stays under the pointer. */
+type PickedBigBullet = { bullet: BigBulletRef; grab: Point };
+
 type MoveOptions = {
     /**
      * What to pick up as the tool starts, when an inspector starts it.
@@ -31,7 +36,8 @@ type MoveOptions = {
 
 /**
  * Move tool: clicking a bullet or station label picks it up, and Shift-clicking
- * either picks up its whole station. What is picked up follows the pointer (see
+ * either picks up its whole station. Clicking a service's big bullet picks that
+ * up, to go where one may be placed (see `moveBigBullet`). What is picked up follows the pointer (see
  * `moveElementTo`), drawn translucent and outlined,
  * with the stations' transfer bars as they would be. A moving label shows the
  * same dotted anchor as when placing a station, and moved on its own is held by
@@ -45,11 +51,14 @@ export default function useMoveTool(
     { from, onExit }: MoveOptions,
 ): ToolController {
     const [picked, setPicked] = useState<Picked | null>(null);
+    /** Set instead of `picked` while a big bullet is what is picked up. */
+    const [pickedBig, setPickedBig] = useState<PickedBigBullet | null>(null);
     /** Whether the tool has been active since it was last left, so `from` is picked up once per start. */
     const [started, setStarted] = useState(false);
 
     if (!active) {
         if (picked) setPicked(null);
+        if (pickedBig) setPickedBig(null);
         if (started) setStarted(false);
     } else if (!started) {
         setStarted(true);
@@ -68,8 +77,21 @@ export default function useMoveTool(
 
     const onCellClick = (point: Point, _client: { x: number; y: number }, target: Element, position: Position) => {
         if (!active) return;
+        if (pickedBig) {
+            const to = bigBulletTarget(pickedBig, position);
+            if (!moveBigBullet(document, pickedBig.bullet, to)) return;
+            updateDocument((doc) => moveBigBullet(doc, pickedBig.bullet, to) ?? doc);
+            setPickedBig(null);
+            return;
+        }
         if (!picked) {
             const ref = elementRefAt(target);
+            // Stations are drawn over big bullets, so they are picked first.
+            const bigBullet = ref ? undefined : bigBulletAt(document, position);
+            if (bigBullet) {
+                setPickedBig({ bullet: bigBullet, grab: point });
+                return;
+            }
             const [owner] = ref ? moveSubjectStations(document, ref) : [];
             if (!ref || !owner) return;
             if (modifiers.shift) {
@@ -88,8 +110,43 @@ export default function useMoveTool(
     };
 
     if (!active) return {};
-    if (!picked || stations.length === 0)
-        return { onCellClick, pickElements: true, hint: [STR_MOVE_START, STR_MOVE_START_SHIFT] };
+
+    const bigService = pickedBig && getService(document, pickedBig.bullet.service);
+    if (pickedBig && bigService) {
+        const to = hoverPosition && bigBulletTarget(pickedBig, hoverPosition);
+        const allowed = to !== null && moveBigBullet(document, pickedBig.bullet, to) !== null;
+        /** Where it would be put down, or where it is when it cannot be. */
+        const shown = allowed ? to : pickedBig.bullet.point;
+        return {
+            onCellClick,
+            hint: [STR_MOVE_DURING],
+            cursor: to ? (allowed ? "grabbing" : "not-allowed") : undefined,
+            hiddenBigBullet: pickedBig.bullet,
+            gridLayer: (
+                <>
+                    <BigBulletView
+                        service={bigService}
+                        point={shown}
+                        ghost
+                    />
+                    <BulletHighlight
+                        position={shown}
+                        diameter={BIG_BULLET_DIAMETER}
+                    />
+                </>
+            ),
+        };
+    }
+
+    if (!picked || stations.length === 0) {
+        return {
+            onCellClick,
+            pickElements: true,
+            // Big bullets are not tagged as elements, so `pickElements` does not cover them.
+            cursor: hoverPosition && bigBulletAt(document, hoverPosition) ? "pointer" : undefined,
+            hint: [STR_MOVE_START, STR_MOVE_START_SHIFT],
+        };
+    }
 
     const { subject } = picked;
     const preview = hoverPosition && moveElementTo(document, subject, picked.grab, hoverPosition);
@@ -124,6 +181,12 @@ export default function useMoveTool(
             );
         }),
     };
+}
+
+/** The cell a picked up big bullet would go to with the pointer at `target`: it moves as far as the pointer has. */
+function bigBulletTarget({ bullet, grab }: PickedBigBullet, target: Position): Point {
+    const cell = cellAt(target);
+    return { x: bullet.point.x + cell.x - grab.x, y: bullet.point.y + cell.y - grab.y };
 }
 
 /** The moving parts of a station: the subject, and a bullet it swaps places with. */

@@ -299,12 +299,13 @@ and starts the Move tool carrying the whole group and the Rotate tool turning it
 
 #### Move
 
-The Move tool moves bullets, station labels, and whole stations.
+The Move tool moves bullets, station labels, whole stations, and [big bullets](#big-bullets).
 
 1. The user activates the tool.
 2. The user clicks on an element to pick it up. It becomes a ghost preview that follows the cursor, snapped to the cell under it.
     - Clicking a bullet picks up that bullet.
     - Clicking a station label picks up that label.
+    - Clicking a big bullet picks up that big bullet.
     - Shift-clicking a bullet or a label picks up the whole station: its bullets and its label.
     - The station inspector also has a Move Station button that picks up the whole station,
       by its anchor. Placing the station, or exiting the tool, then returns to the station's inspector.
@@ -324,6 +325,7 @@ The Move tool moves bullets, station labels, and whole stations.
     - A label may be placed on any cell. Labels do not block cells, so it may overlap other elements.
     - A station, or a group of stations, may be placed where none of its bullets overlaps
       a bullet outside the station or group.
+    - A big bullet may be placed where it overlaps no station's bullet and no other big bullet.
     - Anywhere else, the cursor shows that it cannot be placed, and the ghost stays where the element was.
       Placing an element where it already is changes nothing.
 5. The element's position changes, and the tool stays active for the next move,
@@ -522,5 +524,7 @@ They are drawn above lines and beneath stations.
 
 Pressing Escape or right-clicking leaves the tool without placing anything, also returning to the service's dialog.
 
-The overlap is only checked when placing a big bullet: bullets may still be added, moved or rotated onto it.
+A big bullet can be moved afterwards with the [Move tool](#move).
+
+The overlap is only checked when placing or moving a big bullet: bullets may still be added, moved or rotated onto it.
 

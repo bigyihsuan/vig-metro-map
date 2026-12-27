@@ -35,7 +35,7 @@ import { FormControlLabel, IconButton, Stack, Switch, ToggleButtonGroup, Tooltip
 import BulletIcon from "./components/BulletIcon";
 import { createBulletAppearance } from "./model/bullet";
 import { U_PX } from "./constants/units";
-import { addService, createNewService } from "./model/service";
+import { addService, createNewService, isSameBigBullet } from "./model/service";
 
 /** Kept outside the component so the sidebar does not re-measure it on every render. */
 const APP_TITLE = <AppTitle />;
@@ -318,13 +318,18 @@ export default function App(): JSX.Element {
                             inspectable={activeTool === Tool.INSPECT || activeTool === Tool.DELETE}
                         />
                         {mapDocument.services.flatMap((service) =>
-                            service.bigBullets.map((point) => (
-                                <BigBulletView
-                                    key={`${service.symbol} ${point.x},${point.y}`}
-                                    service={service}
-                                    point={point}
-                                />
-                            )),
+                            service.bigBullets
+                                .map((point) => ({ service: service.symbol, point }))
+                                .filter(
+                                    (ref) => !active.hiddenBigBullet || !isSameBigBullet(ref, active.hiddenBigBullet),
+                                )
+                                .map(({ point }) => (
+                                    <BigBulletView
+                                        key={`${service.symbol} ${point.x},${point.y}`}
+                                        service={service}
+                                        point={point}
+                                    />
+                                )),
                         )}
                         {mapDocument.stations
                             .filter((station) => !active.hiddenStations?.includes(station.id))

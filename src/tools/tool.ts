@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import type { SidebarPanel } from "../components/Sidebar";
 import type { MapDocument } from "../model/document";
 import type { Point, Position } from "../model/point";
+import type { BigBulletRef } from "../model/service";
 
 /**
  * Editor tools, selectable from the sidebar, except Add Bullet, which a
@@ -56,6 +57,8 @@ export type ToolController = {
     pickElements?: boolean;
     /** IDs of stations the tool draws itself in `gridLayer`, left out of the document's own drawing. */
     hiddenStations?: readonly string[];
+    /** A big bullet the tool draws itself in `gridLayer`, left out likewise. */
+    hiddenBigBullet?: BigBulletRef;
     /**
      * The document as it would be with the tool's change in progress. Lines are
      * drawn from it, so that they stay joined to bullets the tool is moving.
