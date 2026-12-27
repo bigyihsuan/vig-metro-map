@@ -9,7 +9,7 @@ import type { LinePath } from "../model/linePath";
 import { lineOutlineData, linePathData } from "./linePathData";
 
 /** Width of the white outline on each side of a line. */
-const OUTLINE_PX = P_PX / 2;
+const OUTLINE_PX = P_PX;
 /** How far past a line's outline the lines it meets are redrawn, so that no faint edge of the outline shows. */
 const JOINT_OVERLAP_PX = 1;
 const GHOST_OPACITY = 0.4;

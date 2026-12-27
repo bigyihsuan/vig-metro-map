@@ -184,7 +184,7 @@ Each line is exactly `1u` wide (matching the diameter of a bullet). Lines have:
 
 - a color,
 - a round endcap that is `1u` in diameter,
-- and a `p/2` white (TODO: base tile background) outline on the outside. This outline may overlap other line's outlines.
+- and a `1p` white (TODO: base tile background) outline on the outside. This outline may overlap other line's outlines.
 
 Lines are drawn beneath all stations. Where lines cross, the one on the higher [layer](#layers) is on top, or the later one if they share a layer.
 Lines on the same layer that meet at a bullet are drawn together, with their outlines beneath all of their colors,
