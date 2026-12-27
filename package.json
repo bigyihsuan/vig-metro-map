@@ -52,7 +52,7 @@
         "singleAttributePerLine": true
     },
     "lint-staged": {
-        "**/*": [
+        "**/*.{js,ts,jsx,tsx,json}": [
             "npm run lint",
             "npm run prettier"
         ]
