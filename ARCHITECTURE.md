@@ -15,6 +15,7 @@
     - [Line Styling](#line-styling)
     - [Line limitations](#line-limitations)
     - [Straight line](#straight-line)
+    - [Layers](#layers)
   - [Tools](#tools)
     - [Basic Flow](#basic-flow)
     - [Exiting pop-ups](#exiting-pop-ups)
@@ -218,6 +219,11 @@ The simplest line is a straight line, connecting point-to-point between two bull
 While it is [drawn](#services), a straight line snaps to the nearest multiple of 45 degrees from its first bullet.
 It ends at a bullet only if that bullet's center is exactly on the snapped line; other bullets need a [turn](#turns).
 Moving or rotating bullets afterwards may still leave the line at any angle.
+
+### Layers
+
+Layers determine what lines are on top or on the bottom.
+The layer a line is on may be changed in the inspect menu.
 
 ## Tools
 
