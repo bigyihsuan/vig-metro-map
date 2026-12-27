@@ -9,10 +9,11 @@ import DialogTitle from "@mui/material/DialogTitle";
 import Stack from "@mui/material/Stack";
 import { useRef, useState, type ChangeEvent } from "react";
 import type { JSX } from "react/jsx-runtime";
-import { EXPORT_FILE_NAME, STR_IMPORT_REPLACE, STR_IMPORT_UNREADABLE } from "../constants/strings";
-import type { MapDocument } from "../model/document";
+import { EXPORT_FILE_NAME, STR_IMPORT_REPLACE, STR_IMPORT_UNREADABLE, STR_NEW_MAP } from "../constants/strings";
+import { createMapDocument, type MapDocument } from "../model/document";
 import { DocumentParseError, parseDocument, serializeDocument } from "../model/documentJson";
 import { SidebarSection } from "./Sidebar";
+import { Add } from "@mui/icons-material";
 
 type FileSectionProps = {
     document: MapDocument;
@@ -21,7 +22,7 @@ type FileSectionProps = {
 };
 
 /** What the pop-up is about: a file that could not be imported, or one that would replace unsaved changes. */
-type Notice = { kind: "error"; message: string } | { kind: "replace"; doc: MapDocument };
+type Notice = { kind: "error"; message: string } | { kind: "replace"; doc: MapDocument; newMap: boolean };
 
 /**
  * Sidebar section that saves the map to a JSON file and opens one. Opening a
@@ -58,7 +59,7 @@ export default function FileSection({ document: map, onImport }: FileSectionProp
         try {
             const doc = parseDocument(await file.text());
             if (map === saved) open(doc);
-            else show({ kind: "replace", doc });
+            else show({ kind: "replace", doc, newMap: false });
         } catch (error) {
             show({
                 kind: "error",
@@ -70,12 +71,30 @@ export default function FileSection({ document: map, onImport }: FileSectionProp
         }
     };
 
+    const onNew = () => {
+        show({
+            kind: "replace",
+            doc: createMapDocument(),
+            newMap: true
+        })
+    }
+
     return (
         <SidebarSection label="File">
             <Stack
                 direction="row"
                 spacing={1}
             >
+
+                <Button
+                    variant="outlined"
+                    size="small"
+                    fullWidth
+                    startIcon={<Add />}
+                    onClick={onNew}
+                >
+                    New
+                </Button>
                 <Button
                     variant="outlined"
                     size="small"
@@ -113,7 +132,7 @@ export default function FileSection({ document: map, onImport }: FileSectionProp
                 </DialogTitle>
                 <DialogContent>
                     <DialogContentText id="file-notice-text">
-                        {notice?.kind === "error" ? notice.message : STR_IMPORT_REPLACE}
+                        {notice?.kind === "error" ? notice.message : notice?.newMap ? STR_NEW_MAP : STR_IMPORT_REPLACE}
                     </DialogContentText>
                 </DialogContent>
                 <DialogActions>

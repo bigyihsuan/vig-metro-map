@@ -30,6 +30,8 @@ export const STR_STATION_BULLET = "Click cells to add bullets.";
 export const EXPORT_FILE_NAME = "metro-map.json";
 export const STR_IMPORT_REPLACE =
     "The map has changes that have not been exported. Importing this file discards them. This cannot be undone.";
+export const STR_NEW_MAP =
+    "The map has changes that have not been exported. Creating a new map will discard the current one. This cannot be undone.";
 export const STR_IMPORT_UNREADABLE = "The file could not be read.";
 
 /** A station's name on one line; its line breaks are only for the map. */
