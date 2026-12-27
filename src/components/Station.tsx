@@ -74,12 +74,14 @@ export function StationLabelView({ label, ghost = false, elementRef }: StationLa
             fontWeight={LABEL_FONT_WEIGHT}
             fontSize={LABEL_FONT_SIZE}
             {...(elementRef && elementRefProps(elementRef))}
-            style={{ whiteSpace: "pre", ...(elementRef && elementRefProps(elementRef).style) }}>
+            style={{ whiteSpace: "pre", ...(elementRef && elementRefProps(elementRef).style) }}
+        >
             {lines.map((line, i) => (
                 <tspan
                     key={i}
                     x={ANCHOR_OFFSET_PX[horizontal]}
-                    y={(i - above) * LABEL_LINE_HEIGHT}>
+                    y={(i - above) * LABEL_LINE_HEIGHT}
+                >
                     {line}
                 </tspan>
             ))}

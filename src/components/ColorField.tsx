@@ -28,13 +28,15 @@ export default function ColorField({ color, onChange }: ColorFieldProps): JSX.El
             <Typography
                 variant="caption"
                 color="text.secondary"
-                component="div">
+                component="div"
+            >
                 Color
             </Typography>
             <Box
                 role="radiogroup"
                 aria-label="Color"
-                sx={{ display: "flex", flexWrap: "wrap", gap: 0.75, mt: 0.5 }}>
+                sx={{ display: "flex", flexWrap: "wrap", gap: 0.75, mt: 0.5 }}
+            >
                 {PALETTE.map(({ name, value }) => {
                     const selected = color.toLowerCase() === value;
                     return (

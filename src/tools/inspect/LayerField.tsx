@@ -31,14 +31,16 @@ export default function LayerField({ layer, canMove, onMove }: LayerFieldProps):
             <Typography
                 variant="caption"
                 color="text.secondary"
-                component="div">
+                component="div"
+            >
                 Layer {layer}
             </Typography>
             <ButtonGroup
                 size="small"
                 fullWidth
                 aria-label="Layer"
-                sx={{ mt: 0.5 }}>
+                sx={{ mt: 0.5 }}
+            >
                 {MOVES.map(({ move, label, name, Icon }) => (
                     <Button
                         key={move}
@@ -49,7 +51,8 @@ export default function LayerField({ layer, canMove, onMove }: LayerFieldProps):
                         data-action={`layer-${move}`}
                         onClick={() => onMove(move)}
                         // The icon goes above the text, so that all four fit across the sidebar.
-                        sx={{ flexDirection: "column", px: 0.5, textTransform: "none" }}>
+                        sx={{ flexDirection: "column", px: 0.5, textTransform: "none" }}
+                    >
                         <Icon fontSize="small" />
                         {label}
                     </Button>

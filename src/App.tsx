@@ -193,7 +193,8 @@ export default function App(): JSX.Element {
             <div className="app-shell">
                 <Sidebar
                     title={APP_TITLE}
-                    panel={active.sidebarPanel}>
+                    panel={active.sidebarPanel}
+                >
                     <FileSection
                         document={mapDocument}
                         onImport={openDocument}
@@ -201,14 +202,16 @@ export default function App(): JSX.Element {
                     <SidebarSection label="Manipulators">
                         <ToggleButtonGroup
                             exclusive
-                            fullWidth>
+                            fullWidth
+                        >
                             <ToggleButton
                                 value={Tool.INSPECT}
                                 selected={activeTool === Tool.INSPECT}
                                 onChange={() => toggleTool(Tool.INSPECT)}
                                 size="small"
                                 fullWidth
-                                color="primary">
+                                color="primary"
+                            >
                                 Inspect
                             </ToggleButton>
                             <ToggleButton
@@ -217,7 +220,8 @@ export default function App(): JSX.Element {
                                 onChange={() => toggleTool(Tool.MOVE)}
                                 size="small"
                                 fullWidth
-                                color="primary">
+                                color="primary"
+                            >
                                 Move
                             </ToggleButton>
                             <ToggleButton
@@ -226,7 +230,8 @@ export default function App(): JSX.Element {
                                 onChange={() => toggleTool(Tool.ROTATE)}
                                 size="small"
                                 fullWidth
-                                color="primary">
+                                color="primary"
+                            >
                                 Rotate
                             </ToggleButton>
                             <ToggleButton
@@ -235,7 +240,8 @@ export default function App(): JSX.Element {
                                 onChange={() => toggleTool(Tool.DELETE)}
                                 size="small"
                                 fullWidth
-                                color="primary">
+                                color="primary"
+                            >
                                 Delete
                             </ToggleButton>
                         </ToggleButtonGroup>
@@ -257,7 +263,8 @@ export default function App(): JSX.Element {
                             onChange={() => toggleTool(Tool.ADD_STATION)}
                             size="small"
                             fullWidth
-                            color="primary">
+                            color="primary"
+                        >
                             Add Station
                         </ToggleButton>
                     </SidebarSection>
@@ -265,7 +272,8 @@ export default function App(): JSX.Element {
                         {mapDocument.services.map((s) => (
                             <Tooltip
                                 key={s.symbol}
-                                title={s.name || s.symbol || "Blank service"}>
+                                title={s.name || s.symbol || "Blank service"}
+                            >
                                 <IconButton onClick={() => openService(s.symbol)}>
                                     <BulletIcon
                                         bullet={createBulletAppearance({ x: 0, y: 0 }, s.symbol, { color: s.color })}
@@ -290,7 +298,8 @@ export default function App(): JSX.Element {
                         onCellClick={active.onCellClick}
                         onRightClick={() => setActiveTool(Tool.INSPECT)}
                         cursor={active.cursor}
-                        showGrid={showGrid}>
+                        showGrid={showGrid}
+                    >
                         {/* Only Inspect and Delete work on lines; for other tools, clicks go through them to the map. */}
                         <LinesView
                             document={active.preview ?? mapDocument}

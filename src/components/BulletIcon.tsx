@@ -19,7 +19,8 @@ export default function BulletIcon({ bullet, size, outlineColor }: BulletIconPro
             height={size}
             viewBox={`${-U_PX / 2} ${-U_PX / 2} ${U_PX} ${U_PX}`}
             aria-hidden
-            style={{ flexShrink: 0 }}>
+            style={{ flexShrink: 0 }}
+        >
             <BulletView
                 bullet={{ ...bullet, point: { x: 0, y: 0 } }}
                 outlineColor={outlineColor}

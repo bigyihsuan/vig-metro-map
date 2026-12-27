@@ -48,7 +48,8 @@ export default function BulletView({
         <g
             transform={`translate(${cx} ${cy})`}
             opacity={ghost ? GHOST_OPACITY : undefined}
-            {...(elementRef && elementRefProps(elementRef))}>
+            {...(elementRef && elementRefProps(elementRef))}
+        >
             {bullet.shape === BulletShape.DIAMOND ? (
                 <polygon
                     points={`0,${-r} ${r},0 0,${r} ${-r},0`}
@@ -74,7 +75,8 @@ export default function BulletView({
                     fontWeight={FONT_WEIGHT}
                     fontSize={FONT_SIZE * (bullet.symbol.length === 1 ? 1 : 0.8)}
                     // Show the symbol as typed, even inside UI that uppercases text.
-                    style={{ textTransform: "none" }}>
+                    style={{ textTransform: "none" }}
+                >
                     {bullet.symbol}
                 </text>
             )}

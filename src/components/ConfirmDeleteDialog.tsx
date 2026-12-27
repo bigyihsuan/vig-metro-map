@@ -34,7 +34,8 @@ export default function ConfirmDeleteDialog({
                 // Right-clicking closes it, as clicking away does.
                 e.preventDefault();
                 onCancel();
-            }}>
+            }}
+        >
             <DialogTitle id={`${id}-title`}>Are you sure?</DialogTitle>
             <DialogContent>
                 <DialogContentText id={`${id}-text`}>{children} This cannot be undone.</DialogContentText>
@@ -42,13 +43,15 @@ export default function ConfirmDeleteDialog({
             <DialogActions>
                 <Button
                     autoFocus
-                    onClick={onCancel}>
+                    onClick={onCancel}
+                >
                     Cancel
                 </Button>
                 <Button
                     variant="contained"
                     color="error"
-                    onClick={onDelete}>
+                    onClick={onDelete}
+                >
                     Delete
                 </Button>
             </DialogActions>

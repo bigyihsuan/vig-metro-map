@@ -29,7 +29,8 @@ export default function DeleteServiceDialog({
         <ConfirmDeleteDialog
             open={open}
             onDelete={onDelete}
-            onCancel={onCancel}>
+            onCancel={onCancel}
+        >
             {`This deletes ${name ? `the ${name} service` : "this service"} and its ${countOf(lines, "line")}.`}
             {bullets > 0 && ` ${countOf(bullets, "bullet")} will be left with no symbol.`}
         </ConfirmDeleteDialog>

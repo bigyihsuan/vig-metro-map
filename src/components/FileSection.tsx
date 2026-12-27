@@ -74,13 +74,15 @@ export default function FileSection({ document: map, onImport }: FileSectionProp
         <SidebarSection label="File">
             <Stack
                 direction="row"
-                spacing={1}>
+                spacing={1}
+            >
                 <Button
                     variant="outlined"
                     size="small"
                     fullWidth
                     startIcon={<FileUploadIcon />}
-                    onClick={() => inputRef.current?.click()}>
+                    onClick={() => inputRef.current?.click()}
+                >
                     Import
                 </Button>
                 <Button
@@ -88,7 +90,8 @@ export default function FileSection({ document: map, onImport }: FileSectionProp
                     size="small"
                     fullWidth
                     startIcon={<FileDownloadIcon />}
-                    onClick={onExport}>
+                    onClick={onExport}
+                >
                     Export
                 </Button>
             </Stack>
@@ -103,7 +106,8 @@ export default function FileSection({ document: map, onImport }: FileSectionProp
                 open={noticeOpen}
                 onClose={close}
                 aria-labelledby="file-notice-title"
-                aria-describedby="file-notice-text">
+                aria-describedby="file-notice-text"
+            >
                 <DialogTitle id="file-notice-title">
                     {notice?.kind === "replace" ? "Replace this map?" : "Could not import the map"}
                 </DialogTitle>
@@ -115,7 +119,8 @@ export default function FileSection({ document: map, onImport }: FileSectionProp
                 <DialogActions>
                     <Button
                         autoFocus
-                        onClick={close}>
+                        onClick={close}
+                    >
                         {notice?.kind === "replace" ? "Cancel" : "Close"}
                     </Button>
                     {notice?.kind === "replace" && (
@@ -125,7 +130,8 @@ export default function FileSection({ document: map, onImport }: FileSectionProp
                             onClick={() => {
                                 open(notice.doc);
                                 close();
-                            }}>
+                            }}
+                        >
                             Replace
                         </Button>
                     )}

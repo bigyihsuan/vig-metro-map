@@ -138,7 +138,8 @@ export default function Sidebar({ title = "Tools", children, panel = null }: Sid
                               ? theme.transitions.duration.enteringScreen
                               : theme.transitions.duration.leavingScreen,
                       }),
-            })}>
+            })}
+        >
             {/* Clips the paper while the slot narrows; the paper keeps its full width. */}
             <Box sx={{ display: "flex", width: "100%", overflow: "hidden" }}>
                 <Drawer
@@ -154,21 +155,25 @@ export default function Sidebar({ title = "Tools", children, panel = null }: Sid
                             position: "relative",
                             boxSizing: "border-box",
                         },
-                    }}>
+                    }}
+                >
                     {/* Static, so the bar sits at the top of the drawer and collapses with it. */}
                     <AppBar
                         position="static"
-                        elevation={0}>
+                        elevation={0}
+                    >
                         <Toolbar
                             ref={toolbarRef}
                             variant="dense"
-                            sx={{ gap: 1, pr: 1 }}>
+                            sx={{ gap: 1, pr: 1 }}
+                        >
                             <Typography
                                 ref={titleRef}
                                 variant="h6"
                                 component="h2"
                                 noWrap
-                                sx={{ flex: 1 }}>
+                                sx={{ flex: 1 }}
+                            >
                                 {title}
                             </Typography>
                             <Tooltip title="Collapse sidebar">
@@ -179,7 +184,8 @@ export default function Sidebar({ title = "Tools", children, panel = null }: Sid
                                     onClick={() => {
                                         panel?.onClose();
                                         setExpanded(false);
-                                    }}>
+                                    }}
+                                >
                                     <ChevronLeftIcon fontSize="small" />
                                 </IconButton>
                             </Tooltip>
@@ -190,7 +196,8 @@ export default function Sidebar({ title = "Tools", children, panel = null }: Sid
                             sx={{ flex: 1, overflowY: "auto" }}
                             divider={<Divider flexItem />}
                             // Out of reach while a panel covers it.
-                            inert={panel !== null}>
+                            inert={panel !== null}
+                        >
                             {children}
                         </Stack>
                         {panel && <SidebarPanelView panel={panel} />}
@@ -207,14 +214,17 @@ export default function Sidebar({ title = "Tools", children, panel = null }: Sid
                         left: 8,
                         zIndex: (theme) => theme.zIndex.drawer + 1,
                         borderRadius: "50%",
-                    }}>
+                    }}
+                >
                     <Tooltip
                         title="Expand sidebar"
-                        placement="right">
+                        placement="right"
+                    >
                         <IconButton
                             aria-label="Expand sidebar"
                             size="small"
-                            onClick={() => setExpanded(true)}>
+                            onClick={() => setExpanded(true)}
+                        >
                             <ChevronRightIcon fontSize="small" />
                         </IconButton>
                     </Tooltip>
@@ -290,14 +300,16 @@ function SidebarPanelView({ panel }: { panel: SidebarPanel }): JSX.Element {
                 display: "flex",
                 flexDirection: "column",
                 bgcolor: "background.paper",
-            }}>
+            }}
+        >
             <Box sx={{ display: "flex", alignItems: "center", gap: 1, pl: 2, pr: 1, py: 0.5 }}>
                 <Typography
                     id="sidebar-panel-title"
                     variant="subtitle1"
                     component="h3"
                     noWrap
-                    sx={{ flex: 1 }}>
+                    sx={{ flex: 1 }}
+                >
                     {panel.title}
                 </Typography>
                 <Tooltip title="Close">
@@ -305,7 +317,8 @@ function SidebarPanelView({ panel }: { panel: SidebarPanel }): JSX.Element {
                         aria-label="Close"
                         size="small"
                         data-action="close"
-                        onClick={panel.onClose}>
+                        onClick={panel.onClose}
+                    >
                         <CloseIcon fontSize="small" />
                     </IconButton>
                 </Tooltip>
@@ -326,11 +339,13 @@ export function SidebarSection({ label, children }: SidebarSectionProps): JSX.El
     return (
         <Box
             component="section"
-            sx={{ px: 2, py: 1.5 }}>
+            sx={{ px: 2, py: 1.5 }}
+        >
             <Typography
                 variant="overline"
                 component="h3"
-                sx={{ display: "block", color: "text.secondary", lineHeight: 2 }}>
+                sx={{ display: "block", color: "text.secondary", lineHeight: 2 }}
+            >
                 {label}
             </Typography>
             {children}

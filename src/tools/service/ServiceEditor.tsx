@@ -47,7 +47,8 @@ export default function ServiceEditor({
     return (
         <Fields
             onDone={onDone}
-            doneDisabled={!free}>
+            doneDisabled={!free}
+        >
             <TextField
                 label="Symbol"
                 size="small"
@@ -85,7 +86,8 @@ export default function ServiceEditor({
                 variant="outlined"
                 color="error"
                 data-action="delete-service"
-                onClick={onDelete}>
+                onClick={onDelete}
+            >
                 Delete Service
             </Button>
         </Fields>

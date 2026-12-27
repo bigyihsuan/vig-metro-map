@@ -79,7 +79,8 @@ export function LabelHighlight({ label }: { label: StationLabel }): JSX.Element 
         <>
             <g
                 ref={measureRef}
-                visibility="hidden">
+                visibility="hidden"
+            >
                 <StationLabelView label={label} />
             </g>
             {box && (

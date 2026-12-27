@@ -25,7 +25,8 @@ export default function LineKindField({ kind, onChange }: LineKindFieldProps): J
             <Typography
                 variant="caption"
                 color="text.secondary"
-                component="div">
+                component="div"
+            >
                 Draw lines
             </Typography>
             <ToggleButtonGroup
@@ -37,13 +38,15 @@ export default function LineKindField({ kind, onChange }: LineKindFieldProps): J
                 value={kind}
                 // Null when the chosen one is clicked again, which changes nothing.
                 onChange={(_e, next: LineKind | null) => next && onChange(next)}
-                sx={{ mt: 0.5 }}>
+                sx={{ mt: 0.5 }}
+            >
                 {OPTIONS.map((option) => (
                     <ToggleButton
                         key={option.kind}
                         value={option.kind}
                         // Marked as an action so Enter on it presses it instead of closing the dialog.
-                        data-action="line-kind">
+                        data-action="line-kind"
+                    >
                         {option.name}
                     </ToggleButton>
                 ))}

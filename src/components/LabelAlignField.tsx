@@ -36,7 +36,8 @@ export default function LabelAlignField({ align = DEFAULT_LABEL_ALIGN, onChange 
             <Typography
                 variant="caption"
                 color="text.secondary"
-                component="div">
+                component="div"
+            >
                 Text anchor
             </Typography>
             <Box
@@ -47,7 +48,8 @@ export default function LabelAlignField({ align = DEFAULT_LABEL_ALIGN, onChange 
                     gridTemplateColumns: `repeat(3, ${BUTTON_PX}px)`,
                     gap: 0.5,
                     mt: 0.5,
-                }}>
+                }}
+            >
                 {VERTICAL.flatMap((vertical) =>
                     HORIZONTAL.map((horizontal) => {
                         const option = { horizontal, vertical };
@@ -74,7 +76,8 @@ export default function LabelAlignField({ align = DEFAULT_LABEL_ALIGN, onChange 
                                     justifyContent: { left: "flex-start", center: "center", right: "flex-end" }[
                                         horizontal
                                     ],
-                                }}>
+                                }}
+                            >
                                 <Box
                                     sx={{
                                         width: DOT_PX,

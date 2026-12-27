@@ -27,7 +27,8 @@ export default function DeleteStationDialog({
         <ConfirmDeleteDialog
             open={open}
             onDelete={onDelete}
-            onCancel={onCancel}>
+            onCancel={onCancel}
+        >
             {`This deletes ${singleLine(station.label.name)}, with its ${countOf(station.bullets.length, "bullet")} and the ${countOf(lineCount, "line")} connected to it.`}
         </ConfirmDeleteDialog>
     );

@@ -160,7 +160,8 @@ export default function useAddBulletTool(
             content: (
                 <Stack
                     spacing={2}
-                    sx={{ p: 2 }}>
+                    sx={{ p: 2 }}
+                >
                     <Typography variant="body2">
                         {isNew
                             ? `Click an empty cell to place the first bullet of ${oneLine(station.label.name)}, which anchors it to the grid. Leaving before then discards the station.`
@@ -170,7 +171,8 @@ export default function useAddBulletTool(
                         variant="contained"
                         size="small"
                         onClick={onExit}
-                        sx={{ alignSelf: "flex-end" }}>
+                        sx={{ alignSelf: "flex-end" }}
+                    >
                         Done
                     </Button>
                 </Stack>

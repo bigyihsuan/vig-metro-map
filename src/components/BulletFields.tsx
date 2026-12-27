@@ -53,7 +53,8 @@ export default function BulletFields<B extends BulletAppearance>({
                 <Typography
                     variant="caption"
                     color="text.secondary"
-                    component="div">
+                    component="div"
+                >
                     Shape
                 </Typography>
                 <ToggleButtonGroup
@@ -64,12 +65,14 @@ export default function BulletFields<B extends BulletAppearance>({
                     onChange={(_, shape: BulletShape | null) => {
                         if (shape) onChange({ ...bullet, shape });
                     }}
-                    sx={{ mt: 0.5 }}>
+                    sx={{ mt: 0.5 }}
+                >
                     {SHAPES.map(({ shape, label }) => (
                         <ToggleButton
                             key={shape}
                             value={shape}
-                            sx={{ gap: 1 }}>
+                            sx={{ gap: 1 }}
+                        >
                             <BulletIcon
                                 bullet={{ ...bullet, shape }}
                                 size={SHAPE_PREVIEW_PX}

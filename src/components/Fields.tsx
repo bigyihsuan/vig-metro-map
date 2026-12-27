@@ -24,13 +24,15 @@ export default function Fields({ children, onDone, doneDisabled = false }: Field
         <Stack
             spacing={2}
             sx={{ p: 2 }}
-            onKeyDown={onKeyDown}>
+            onKeyDown={onKeyDown}
+        >
             {children}
             <Button
                 variant="contained"
                 size="small"
                 onClick={onDone}
-                sx={{ alignSelf: "flex-end" }}>
+                sx={{ alignSelf: "flex-end" }}
+            >
                 Done
             </Button>
         </Stack>

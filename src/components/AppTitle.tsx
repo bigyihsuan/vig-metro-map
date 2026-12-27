@@ -24,7 +24,8 @@ export default function AppTitle(): JSX.Element {
             aria-label={APP_NAME}
             // Not inline, or the bullets would align to the text baseline and sit too low.
             // Sized to its content, since the sidebar measures it for its minimum width.
-            sx={{ display: "flex", width: "max-content", gap: 0.5 }}>
+            sx={{ display: "flex", width: "max-content", gap: 0.5 }}
+        >
             {BULLETS.map((bullet) => (
                 <BulletIcon
                     key={bullet.symbol}

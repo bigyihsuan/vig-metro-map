@@ -87,12 +87,14 @@ export default function Inspector({
                 </LinkSection>
                 <ActionButton
                     action="move-group"
-                    onClick={() => onMove({ kind: "stations", stations: selected.stations })}>
+                    onClick={() => onMove({ kind: "stations", stations: selected.stations })}
+                >
                     Move Group
                 </ActionButton>
                 <ActionButton
                     action="rotate-group"
-                    onClick={() => onRotate(selected.stations)}>
+                    onClick={() => onRotate(selected.stations)}
+                >
                     Rotate Group
                 </ActionButton>
             </Fields>
@@ -201,7 +203,8 @@ function StationInspector({
         <>
             <Fields
                 onDone={onDone}
-                doneDisabled={!valid}>
+                doneDisabled={!valid}
+            >
                 <TextField
                     label="Station name"
                     size="small"
@@ -231,33 +234,39 @@ function StationInspector({
                 </LinkSection>
                 <ActionButton
                     action="add-bullet"
-                    onClick={onAddBullet}>
+                    onClick={onAddBullet}
+                >
                     Add Bullet
                 </ActionButton>
                 <ActionButton
                     action="move-station"
-                    onClick={onMove}>
+                    onClick={onMove}
+                >
                     Move Station
                 </ActionButton>
                 <ActionButton
                     action="move-label"
-                    onClick={onMoveLabel}>
+                    onClick={onMoveLabel}
+                >
                     Move Label
                 </ActionButton>
                 <ActionButton
                     action="rotate-station"
-                    onClick={onRotate}>
+                    onClick={onRotate}
+                >
                     Rotate Station
                 </ActionButton>
                 <ActionButton
                     action="move-anchor"
-                    onClick={onMoveAnchor}>
+                    onClick={onMoveAnchor}
+                >
                     Move Anchor
                 </ActionButton>
                 <ActionButton
                     action="delete-station"
                     color="error"
-                    onClick={() => setDeleting(true)}>
+                    onClick={() => setDeleting(true)}
+                >
                     Delete Station
                 </ActionButton>
             </Fields>
@@ -290,7 +299,8 @@ function ActionButton({ action, onClick, color = "primary", children }: ActionBu
             variant="outlined"
             color={color}
             data-action={action}
-            onClick={onClick}>
+            onClick={onClick}
+        >
             {children}
         </Button>
     );
@@ -303,13 +313,15 @@ function LinkSection({ label, children }: { label: string; children: ReactNode }
             <Typography
                 variant="caption"
                 color="text.secondary"
-                component="div">
+                component="div"
+            >
                 {label}
             </Typography>
             <List
                 dense
                 disablePadding
-                aria-label={label}>
+                aria-label={label}
+            >
                 {children}
             </List>
         </Box>
@@ -329,7 +341,8 @@ function Link({ icon, text, onClick }: LinkProps): JSX.Element {
         <ListItemButton
             data-action="link"
             onClick={onClick}
-            sx={{ borderRadius: 1, px: 1 }}>
+            sx={{ borderRadius: 1, px: 1 }}
+        >
             {icon && <ListItemIcon sx={{ minWidth: LINK_ICON_PX + 12 }}>{icon}</ListItemIcon>}
             <ListItemText
                 primary={text}
