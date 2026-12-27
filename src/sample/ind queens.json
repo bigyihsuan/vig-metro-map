@@ -1,5 +1,5 @@
 {
-    "version": 10,
+    "version": 12,
     "stations": [
         {
             "id": "d7dc5d95-72d4-4c00-844e-1d68bac5f596",
@@ -148,14 +148,14 @@
         {
             "id": "aefc928a-8ae4-4ed9-aeb8-f7a39757e2e8",
             "label": {
-                "name": "39 Av",
+                "name": "39 Av\nDutch Kills",
                 "point": {
                     "x": 8,
                     "y": 8
                 },
                 "align": {
                     "horizontal": "right",
-                    "vertical": "middle"
+                    "vertical": "bottom"
                 }
             },
             "anchor": {
@@ -192,8 +192,8 @@
             "label": {
                 "name": "Queens Plaza",
                 "point": {
-                    "x": 16,
-                    "y": 16
+                    "x": 15,
+                    "y": 17
                 },
                 "align": {
                     "horizontal": "left",
@@ -677,7 +677,8 @@
             "to": "e0af25f5-5940-42b1-af11-6b53214996f1",
             "shape": {
                 "kind": "straight"
-            }
+            },
+            "layer": 0
         },
         {
             "id": "4fe1407a-aaac-439c-9bb5-9a43a5ce501d",
@@ -686,7 +687,8 @@
             "to": "8685d863-fbb2-4694-a44e-d2999c50b253",
             "shape": {
                 "kind": "straight"
-            }
+            },
+            "layer": 0
         },
         {
             "id": "59fca8a2-38a7-41a9-8a45-890ef8af3935",
@@ -696,7 +698,8 @@
             "shape": {
                 "kind": "turn",
                 "first": "horizontal"
-            }
+            },
+            "layer": 0
         },
         {
             "id": "9fd30444-8da2-4554-ba27-e4af8fee2024",
@@ -705,7 +708,8 @@
             "to": "7785a24d-6a3d-4da0-9f08-f80b4a22613b",
             "shape": {
                 "kind": "straight"
-            }
+            },
+            "layer": 0
         },
         {
             "id": "8dd2d036-0f7c-41e3-9d02-19b1aaf768cf",
@@ -715,7 +719,8 @@
             "shape": {
                 "kind": "turn",
                 "first": "horizontal"
-            }
+            },
+            "layer": 0
         },
         {
             "id": "34f894bb-6a52-4543-8d3c-470a83b56611",
@@ -725,7 +730,8 @@
             "shape": {
                 "kind": "turn",
                 "first": "vertical"
-            }
+            },
+            "layer": 0
         },
         {
             "id": "948f65aa-c0d2-46e4-9c3c-f88c3607ba64",
@@ -735,7 +741,8 @@
             "shape": {
                 "kind": "turn",
                 "first": "horizontal"
-            }
+            },
+            "layer": 0
         },
         {
             "id": "a96f38f8-4a7a-4e57-902b-7db5bc16dee4",
@@ -745,7 +752,8 @@
             "shape": {
                 "kind": "turn",
                 "first": "vertical"
-            }
+            },
+            "layer": 0
         },
         {
             "id": "2b2e43bd-ac5b-4458-b2ab-d7416b2896e5",
@@ -754,7 +762,8 @@
             "to": "88ee70f2-b970-499e-b4c4-adccdb9138db",
             "shape": {
                 "kind": "straight"
-            }
+            },
+            "layer": 0
         },
         {
             "id": "864e667c-d04a-4fa8-8821-f7f0bd88f2d5",
@@ -763,7 +772,8 @@
             "to": "09c4a7ef-d71b-43d6-bda9-aa8a56bcea19",
             "shape": {
                 "kind": "straight"
-            }
+            },
+            "layer": 0
         },
         {
             "id": "cd8ef177-87aa-43f0-bd90-a999940dbb72",
@@ -773,7 +783,8 @@
             "shape": {
                 "kind": "turn45",
                 "first": "straight"
-            }
+            },
+            "layer": 0
         },
         {
             "id": "be1362ca-5178-49b3-821e-b94ad9dcbe38",
@@ -782,7 +793,8 @@
             "to": "d6061a70-677c-4761-8de9-56b3f120883f",
             "shape": {
                 "kind": "straight"
-            }
+            },
+            "layer": 0
         },
         {
             "id": "4a858090-4ac3-4b82-8e43-5a286fea9f1e",
@@ -792,7 +804,8 @@
             "shape": {
                 "kind": "turn45",
                 "first": "straight"
-            }
+            },
+            "layer": 0
         },
         {
             "id": "8f65c421-ce9d-44c3-b144-9c7f3e9e685d",
@@ -802,7 +815,8 @@
             "shape": {
                 "kind": "turn",
                 "first": "horizontal"
-            }
+            },
+            "layer": 0
         },
         {
             "id": "470f8bcd-9022-4948-82f2-bc5bdc0cf2f0",
@@ -811,7 +825,8 @@
             "to": "2b4c482d-3d17-496b-bdf8-27388f42a5f6",
             "shape": {
                 "kind": "straight"
-            }
+            },
+            "layer": 0
         },
         {
             "id": "6f2863eb-241a-441c-a054-78a91449e4e3",
@@ -820,7 +835,8 @@
             "to": "8d658211-e10d-42e2-b60a-77818afe174f",
             "shape": {
                 "kind": "straight"
-            }
+            },
+            "layer": 0
         },
         {
             "id": "c04d1407-0a10-4cef-b9a5-4158d5af8100",
@@ -829,7 +845,8 @@
             "to": "4bf429e5-895c-42df-b60e-9f9d00fecf37",
             "shape": {
                 "kind": "straight"
-            }
+            },
+            "layer": 0
         },
         {
             "id": "1799f9d9-0807-434f-9981-1db0d70e3940",
@@ -839,7 +856,8 @@
             "shape": {
                 "kind": "turn",
                 "first": "vertical"
-            }
+            },
+            "layer": 0
         },
         {
             "id": "5b6b97ab-13cd-4a7a-807b-9eeebab126bf",
@@ -849,7 +867,8 @@
             "shape": {
                 "kind": "turn",
                 "first": "vertical"
-            }
+            },
+            "layer": 0
         },
         {
             "id": "ab8f475b-b0e3-4022-891f-d4fdb54bb9c8",
@@ -858,7 +877,8 @@
             "to": "5605517d-3173-4b18-ba43-b6a640649e46",
             "shape": {
                 "kind": "straight"
-            }
+            },
+            "layer": 0
         },
         {
             "id": "29700ffa-7a86-4373-a23d-522325359a02",
@@ -867,7 +887,8 @@
             "to": "acdb64a2-eab7-46e6-ae7c-bf369a1f1d0e",
             "shape": {
                 "kind": "straight"
-            }
+            },
+            "layer": 0
         },
         {
             "id": "3ca053ca-5249-4fa3-938c-83890f617e02",
@@ -877,7 +898,8 @@
             "shape": {
                 "kind": "turn45",
                 "first": "diagonal"
-            }
+            },
+            "layer": 0
         },
         {
             "id": "d53736a6-e4de-4e90-b0be-81dae7a6ccb3",
@@ -887,7 +909,8 @@
             "shape": {
                 "kind": "turn45",
                 "first": "diagonal"
-            }
+            },
+            "layer": 0
         },
         {
             "id": "f9259d1f-dd62-4b9e-a0a7-a2d44b8e69df",
@@ -896,7 +919,8 @@
             "to": "54f29cd6-22e0-4fc8-a274-88e1669d25d2",
             "shape": {
                 "kind": "straight"
-            }
+            },
+            "layer": 0
         },
         {
             "id": "8a3870b7-c004-41f6-8bba-16d4541b52c7",
@@ -906,69 +930,82 @@
             "shape": {
                 "kind": "turn45",
                 "first": "straight"
-            }
+            },
+            "layer": 1
         }
     ],
     "services": [
         {
             "symbol": "A",
             "color": "#007ec5",
-            "name": ""
+            "name": "",
+            "bigBullets": []
         },
         {
             "symbol": "C",
             "color": "#007ec5",
-            "name": ""
+            "name": "",
+            "bigBullets": []
         },
         {
             "symbol": "E",
             "color": "#007ec5",
-            "name": ""
+            "name": "",
+            "bigBullets": []
         },
         {
             "symbol": "B",
             "color": "#f18402",
-            "name": ""
+            "name": "",
+            "bigBullets": []
         },
         {
             "symbol": "D",
             "color": "#f18402",
-            "name": ""
+            "name": "",
+            "bigBullets": []
         },
         {
             "symbol": "F",
             "color": "#f18402",
-            "name": ""
+            "name": "",
+            "bigBullets": []
         },
         {
             "symbol": "G",
             "color": "#72b030",
-            "name": ""
+            "name": "",
+            "bigBullets": []
         },
         {
             "symbol": "7",
             "color": "#af378a",
-            "name": ""
+            "name": "",
+            "bigBullets": []
         },
         {
             "symbol": "R",
             "color": "#ffd200",
-            "name": ""
+            "name": "",
+            "bigBullets": []
         },
         {
             "symbol": "W",
             "color": "#ffd200",
-            "name": ""
+            "name": "",
+            "bigBullets": []
         },
         {
             "symbol": "N",
             "color": "#ffd200",
-            "name": ""
+            "name": "",
+            "bigBullets": []
         },
         {
             "symbol": "M",
             "color": "#f18402",
-            "name": ""
+            "name": "",
+            "bigBullets": []
         }
     ]
 }
