@@ -28,11 +28,12 @@ import {
     replaceBullet,
     type ElementRef,
 } from "../../model/elementRef";
-import { recolorLine } from "../../model/line";
+import { moveLineLayer, recolorLine } from "../../model/line";
 import type { MoveSubject } from "../../model/move";
 import type { Selection } from "../../model/selection";
 import { isValidStationName, type LabelAlign, type Station } from "../../model/station";
 import type { ToolContext } from "../tool";
+import LayerField from "./LayerField";
 
 /** Size of the bullet icons in link rows. */
 const LINK_ICON_PX = 24;
@@ -127,6 +128,11 @@ export default function Inspector({
                 <ColorField
                     color={line.color}
                     onChange={(color) => updateDocument((doc) => recolorLine(doc, line.id, color))}
+                />
+                <LayerField
+                    layer={line.layer}
+                    canMove={(move) => moveLineLayer(document, line.id, move) !== document}
+                    onMove={(move) => updateDocument((doc) => moveLineLayer(doc, line.id, move))}
                 />
             </Fields>
         );

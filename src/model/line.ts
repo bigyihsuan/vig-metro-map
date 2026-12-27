@@ -259,6 +259,29 @@ export function recolorLine(doc: MapDocument, id: string, color: string): MapDoc
     return i === -1 ? doc : { ...doc, lines: doc.lines.with(i, { ...doc.lines[i], color }) };
 }
 
+/** Ways to change a line's layer: past every other line, or by one layer. */
+export type LayerMove = "top" | "up" | "down" | "bottom";
+
+/**
+ * The document with a line moved to another layer. Unchanged if there is no such
+ * line, or if it is already above every other line and moved up, or below them and moved down.
+ */
+export function moveLineLayer(doc: MapDocument, id: string, move: LayerMove): MapDocument {
+    const i = doc.lines.findIndex((line) => line.id === id);
+    if (i === -1) return doc;
+    const line = doc.lines[i];
+    const others = doc.lines.filter((l) => l !== line).map((l) => l.layer);
+    const rises = move === "top" || move === "up";
+    if (others.every((other) => (rises ? other < line.layer : other > line.layer))) return doc;
+    const layer = {
+        top: Math.max(...others) + 1,
+        up: line.layer + 1,
+        down: line.layer - 1,
+        bottom: Math.min(...others) - 1,
+    }[move];
+    return { ...doc, lines: doc.lines.with(i, { ...line, layer }) };
+}
+
 /** Where a line's ends are on the map, or null if one of its bullets is not in the document. */
 export function lineEnds(doc: MapDocument, line: Line): LineEnds | null {
     const from = bulletPosition(doc, line.from);
@@ -315,6 +338,15 @@ export function snapToBullet(
         if (position && isSnapped(from, position)) return { position, bullet };
     }
     return { position: end, bullet: undefined };
+}
+
+/**
+ * Lines in the groups they are drawn in, bottom to top: by layer, and within a
+ * layer, as grouped by `joinedLines`.
+ */
+export function lineDrawGroups(lines: readonly Line[]): Line[][] {
+    const layers = [...new Set(lines.map((line) => line.layer))].sort((a, b) => a - b);
+    return layers.flatMap((layer) => joinedLines(lines.filter((line) => line.layer === layer)));
 }
 
 /**

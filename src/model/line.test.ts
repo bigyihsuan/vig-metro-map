@@ -7,8 +7,10 @@ import {
     bulletAt,
     createLine,
     joinedLines,
+    lineDrawGroups,
     lineEnds,
     linePaths,
+    moveLineLayer,
     recolorLine,
     snapToBullet,
     splitLines,
@@ -295,6 +297,57 @@ describe("recolorLine", () => {
         const [line] = joined.lines;
         expect(recolorLine(joined, line.id, "#ffffff").lines).toEqual([{ ...line, color: "#ffffff" }]);
         expect(recolorLine(joined, "missing", "#ffffff")).toBe(joined);
+    });
+});
+
+/** Lines on these layers, each apart from the others. */
+const layered = (...layers: number[]) =>
+    layers.map((layer, i): Line => ({
+        id: `${i}`,
+        color: "#000000",
+        from: `${i}a`,
+        to: `${i}b`,
+        shape: STRAIGHT,
+        layer,
+    }));
+
+describe("moveLineLayer", () => {
+    const layersAfter = (layers: number[], move: Parameters<typeof moveLineLayer>[2]) =>
+        moveLineLayer(createMapDocument([], layered(...layers)), "0", move).lines.map((l) => l.layer);
+
+    it("moves a line past every other, or by one layer", () => {
+        expect(layersAfter([0, 3, -2], "top")).toEqual([4, 3, -2]);
+        expect(layersAfter([0, 3, -2], "up")).toEqual([1, 3, -2]);
+        expect(layersAfter([0, 3, -2], "down")).toEqual([-1, 3, -2]);
+        expect(layersAfter([0, 3, -2], "bottom")).toEqual([-3, 3, -2]);
+    });
+
+    it("moves a line off a top or bottom layer it shares", () => {
+        expect(layersAfter([0, 0], "top")).toEqual([1, 0]);
+        expect(layersAfter([0, 0], "bottom")).toEqual([-1, 0]);
+    });
+
+    it("changes nothing past the top or bottom, for an only line, or for a missing one", () => {
+        const map = createMapDocument([], layered(2, 0));
+        for (const move of ["top", "up"] as const) expect(moveLineLayer(map, "0", move)).toBe(map);
+        for (const move of ["down", "bottom"] as const) expect(moveLineLayer(map, "1", move)).toBe(map);
+        const only = createMapDocument([], layered(0));
+        for (const move of ["top", "up", "down", "bottom"] as const) {
+            expect(moveLineLayer(only, "0", move)).toBe(only);
+            expect(moveLineLayer(map, "missing", move)).toBe(map);
+        }
+    });
+});
+
+describe("lineDrawGroups", () => {
+    it("goes from the lowest layer to the highest, keeping the order within one", () => {
+        const [a, b, c, d] = layered(10, 0, -1, 0);
+        expect(lineDrawGroups([a, b, c, d])).toEqual([[c], [b], [d], [a]]);
+    });
+
+    it("groups lines that meet only within a layer", () => {
+        const [a, b, c] = layered(0, 1, 0).map((l) => ({ ...l, from: "shared" }));
+        expect(lineDrawGroups([a, b, c])).toEqual([[a, c], [b]]);
     });
 });
 

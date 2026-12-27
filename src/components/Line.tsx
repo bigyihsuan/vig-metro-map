@@ -3,7 +3,7 @@ import { Color } from "../constants/colors";
 import { LINE_WIDTH, P_PX } from "../constants/units";
 import type { MapDocument } from "../model/document";
 import { elementRefProps, type ElementRef } from "../model/elementRef";
-import { joinedLines, linePaths } from "../model/line";
+import { lineDrawGroups, linePaths } from "../model/line";
 import type { LinePath } from "../model/linePath";
 import { linePathData } from "./linePathData";
 
@@ -57,15 +57,16 @@ type LinesViewProps = {
 };
 
 /**
- * Renders a document's lines, later ones over earlier ones. Lines that meet at
- * a bullet are drawn together, their outlines beneath all of their colors, so
- * that one's outline does not cut into the other where they meet.
+ * Renders a document's lines, higher layers over lower ones, and later lines
+ * over earlier ones in a layer. Lines of a layer that meet at a bullet are drawn
+ * together, their outlines beneath all of their colors, so that one's outline
+ * does not cut into the other where they meet.
  */
 export default function LinesView({ document, inspectable = false }: LinesViewProps): JSX.Element {
     const paths = linePaths(document);
     return (
         <>
-            {joinedLines(document.lines).map((group) => {
+            {lineDrawGroups(document.lines).map((group) => {
                 const drawn = group.flatMap((line) => {
                     const path = paths.get(line.id);
                     return path ? [{ line, path }] : [];

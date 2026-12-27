@@ -186,8 +186,8 @@ Each line is exactly `1u` wide (matching the diameter of a bullet). Lines have:
 - a round endcap that is `1u` in diameter,
 - and a `p/2` white (TODO: base tile background) outline on the outside. This outline may overlap other line's outlines.
 
-Lines are drawn beneath all stations. Where lines cross, the later one is on top.
-Lines that meet at a bullet are drawn together, with their outlines beneath all of their colors,
+Lines are drawn beneath all stations. Where lines cross, the one on the higher [layer](#layers) is on top, or the later one if they share a layer.
+Lines on the same layer that meet at a bullet are drawn together, with their outlines beneath all of their colors,
 so that one line's outline does not cut into the other.
 
 ### Line limitations
@@ -226,7 +226,7 @@ Layers determine what lines are on top or on the bottom.
 A layer is an integer, and lines on higher layers are on top. Lines on the same layer go by their order, the later one on top.
 A new line is on layer 0, and layers may be negative, to put lines beneath the others.
 When a line is divided, its parts stay on its layer.
-The layer a line is on may be changed in the inspect menu.
+The layer a line is on may be changed in the [inspect menu](#inspecting-lines).
 
 ## Tools
 
@@ -274,7 +274,16 @@ Deleting a station deletes its bullets, and every line that starts or ends at on
 
 ##### Inspecting Lines
 
-Inspecting a line allows the user to edit its color.
+Inspecting a line allows the user to edit its color, and shows its [layer](#layers).
+A group of buttons changes the layer, from left to right:
+
+- Bottom: moves the line one layer below every other line.
+- Down: moves it down 1 layer.
+- Up: moves it up 1 layer.
+- Top: moves it one layer above every other line.
+
+A line that is alone on the top layer cannot be moved further up, nor one alone on the bottom layer further down;
+those buttons are disabled.
 
 ##### Selecting a group
 

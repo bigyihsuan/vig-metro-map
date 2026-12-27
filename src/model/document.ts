@@ -20,7 +20,7 @@ type MapDocument = {
     /** Schema version, for migrating older saved documents. */
     version: number;
     stations: Station[];
-    /** Lines between bullets, drawn in this order, beneath the stations. */
+    /** Lines between bullets, drawn beneath the stations by layer, and in this order within one. */
     lines: Line[];
     /** Services, which links together bullet symbol to its line color. */
     services: Service[];
