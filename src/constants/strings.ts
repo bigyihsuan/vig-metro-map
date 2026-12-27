@@ -15,7 +15,7 @@ export const STR_ROTATE_START_SHIFT = "Shift-click to add or remove stations.";
 export const STR_ROTATE_PIVOT = "Click on a cell to set the pivot point.";
 export const STR_ROTATE_DURING = "Click on a cell to place.";
 
-export const STR_DELETE_START = "Click on a bullet, line or station label to delete it.";
+export const STR_DELETE_START = "Click on a bullet, big bullet, line or station label to delete it.";
 export const STR_DELETE_BLOCKED = "This bullet holds its station's shape together, so it cannot be deleted.";
 
 export const STR_SERVICE_START = "Click on a bullet to start a line of this service.";

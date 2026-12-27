@@ -11,6 +11,7 @@ import {
     canPlaceBigBullet,
     createNewService,
     createService,
+    deleteBigBullet,
     deleteService,
     drawServiceLine,
     editService,
@@ -181,16 +182,16 @@ describe("addBigBullet", () => {
     });
 
     it("refuses cells where it would overlap a station's bullet", () => {
-        expect(canPlaceBigBullet(map, { x: 1, y: 1 })).toBe(false);
+        expect(canPlaceBigBullet(map, { x: 1, y: 0 })).toBe(false);
         expect(canPlaceBigBullet(map, { x: 2, y: 0 })).toBe(true);
-        expect(addBigBullet(map, "A", { x: 1, y: 1 })).toBe(map);
+        expect(addBigBullet(map, "A", { x: 1, y: 0 })).toBe(map);
     });
 
     it("refuses cells where it would overlap a big bullet of any service", () => {
         const placed = addBigBullet(map, "A", { x: 10, y: 0 });
-        expect(canPlaceBigBullet(placed, { x: 12, y: 0 })).toBe(false);
+        expect(canPlaceBigBullet(placed, { x: 11, y: 1 })).toBe(false);
         expect(canPlaceBigBullet(placed, { x: 13, y: 0 })).toBe(true);
-        expect(addBigBullet(placed, "C", { x: 12, y: 0 })).toBe(placed);
+        expect(addBigBullet(placed, "C", { x: 11, y: 1 })).toBe(placed);
     });
 
     it("leaves the document alone when there is no such service", () => {
@@ -204,8 +205,8 @@ describe("moving big bullets", () => {
     const ref = { service: "A", point: { x: 5, y: 0 } };
 
     it("finds the big bullet that covers a position", () => {
-        expect(bigBulletAt(map, { x: 5.7, y: 0.7 })).toEqual(ref);
-        expect(bigBulletAt(map, { x: 10, y: -1 })).toEqual({ service: "C", point: { x: 10, y: 0 } });
+        expect(bigBulletAt(map, { x: 5.6, y: 0.6 })).toEqual(ref);
+        expect(bigBulletAt(map, { x: 10, y: -0.9 })).toEqual({ service: "C", point: { x: 10, y: 0 } });
         // In the corner of the square around it, but outside the circle.
         expect(bigBulletAt(map, { x: 6, y: 1 })).toBeUndefined();
     });
@@ -227,6 +228,22 @@ describe("moving big bullets", () => {
     it("refuses a missing big bullet", () => {
         expect(moveBigBullet(map, { ...ref, service: "C" }, { x: 5, y: 5 })).toBeNull();
         expect(moveBigBullet(map, { ...ref, service: "Z" }, { x: 5, y: 5 })).toBeNull();
+    });
+});
+
+describe("deleteBigBullet", () => {
+    const map = addBigBullet(addBigBullet(row(""), "A", { x: 5, y: 0 }), "A", { x: 10, y: 0 });
+
+    it("removes only that one", () => {
+        const out = deleteBigBullet(map, { service: "A", point: { x: 5, y: 0 } });
+        expect(out.services).toEqual([{ ...A, bigBullets: [{ x: 10, y: 0 }] }, C]);
+        expect(out.stations).toBe(map.stations);
+    });
+
+    it("leaves the document alone when there is no such big bullet", () => {
+        expect(deleteBigBullet(map, { service: "A", point: { x: 6, y: 0 } })).toBe(map);
+        expect(deleteBigBullet(map, { service: "C", point: { x: 5, y: 0 } })).toBe(map);
+        expect(deleteBigBullet(map, { service: "Z", point: { x: 5, y: 0 } })).toBe(map);
     });
 });
 

@@ -138,6 +138,16 @@ export function moveBigBullet(doc: MapDocument, ref: BigBulletRef, to: Point): M
     return withBigBullets(service.bigBullets.with(j, to));
 }
 
+/** The document without a big bullet. Unchanged if it is not in the document. */
+export function deleteBigBullet(doc: MapDocument, ref: BigBulletRef): MapDocument {
+    const i = doc.services.findIndex((s) => s.symbol === ref.service);
+    if (i === -1) return doc;
+    const service = doc.services[i];
+    const bigBullets = service.bigBullets.filter((point) => !isSameBigBullet(ref, { service: ref.service, point }));
+    if (bigBullets.length === service.bigBullets.length) return doc;
+    return { ...doc, services: doc.services.with(i, { ...service, bigBullets }) };
+}
+
 /**
  * The document with the service whose symbol is `symbol` replaced by `next`,
  * and the map changed to match: a new color goes to the service's lines, and a

@@ -387,6 +387,7 @@ The delete tool deletes elements from the map.
 1. The user activates the tool.
 2. The user clicks on an element to delete it:
     - Clicking a line deletes it. Its bullets stay.
+    - Clicking a [big bullet](#big-bullets) deletes it. Its service stays.
     - Clicking a bullet deletes it, and every line that starts or ends at it.
       The station's anchor stays where it is, unless the station's new shape has no place for it there;
       then it goes to one of the station's other bullets.
@@ -510,7 +511,7 @@ The user can flip either while drawing.
 
 The service menu allows for adding "big bullets" to the map.
 On the MTA map, this is placed around the terminals for services.
-The big bullet is `2.5u` in diameter, and has the same color as the service.
+The big bullet is `2.125u` in diameter, and has the same color as the service.
 It also has the service's symbol, so both follow the service when it is edited.
 
 A service stores the cells its big bullets are centered on. They belong to no station, and are deleted with the service.
@@ -524,7 +525,7 @@ They are drawn above lines and beneath stations.
 
 Pressing Escape or right-clicking leaves the tool without placing anything, also returning to the service's dialog.
 
-A big bullet can be moved afterwards with the [Move tool](#move).
+A big bullet can be moved afterwards with the [Move tool](#move), and deleted with the [Delete tool](#delete).
 
 The overlap is only checked when placing or moving a big bullet: bullets may still be added, moved or rotated onto it.
 
