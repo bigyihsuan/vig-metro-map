@@ -12,6 +12,7 @@ import type { Position } from "../../model/point";
 import type { Selection } from "../../model/selection";
 import { bulletPositions, slotPosition, type Station, type StationLabel } from "../../model/station";
 import { Color } from "../../constants/colors";
+import LabelAnchor from "../addStation/LabelAnchor";
 
 const STROKE_PX = P_PX / 2;
 /** Gap between the selected element's edge and the highlight's stroke. */
@@ -113,7 +114,8 @@ export function StationHighlight({ station }: { station: Station }): JSX.Element
 
 /**
  * Outlines the selection on the map: the selected element, or every station of
- * a group. A selected station's anchor is marked too.
+ * a group. A selected station's anchor is marked too, and the point its label is
+ * aligned to.
  */
 export default function SelectionHighlight({
     document,
@@ -138,6 +140,7 @@ export default function SelectionHighlight({
             station && (
                 <>
                     <StationAnchorMarker point={station.anchor} />
+                    <LabelAnchor point={station.label.point} />
                     <LabelHighlight label={station.label} />
                 </>
             )

@@ -6,7 +6,7 @@ import type { Point } from "../../model/point";
 const STROKE_PX = P_PX / 2;
 const OPACITY = 0.6;
 
-/** A dotted bullet-sized outline marking the center of the label being placed. */
+/** A dotted bullet-sized outline marking the cell a label is aligned to. */
 export default function LabelAnchor({ point }: { point: Point }): JSX.Element {
     return (
         <circle
