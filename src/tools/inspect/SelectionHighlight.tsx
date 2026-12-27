@@ -1,4 +1,3 @@
-import { useTheme } from "@mui/material/styles";
 import { useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import type { JSX } from "react/jsx-runtime";
 import { lineOutlineData } from "../../components/linePathData";
@@ -12,6 +11,7 @@ import type { LinePath } from "../../model/linePath";
 import type { Position } from "../../model/point";
 import type { Selection } from "../../model/selection";
 import { bulletPositions, slotPosition, type Station, type StationLabel } from "../../model/station";
+import { Color } from "../../constants/colors";
 
 const STROKE_PX = P_PX / 2;
 /** Gap between the selected element's edge and the highlight's stroke. */
@@ -19,10 +19,9 @@ const GAP_PX = P_PX / 2;
 
 /** Stroke props shared by every highlight: a dashed line in the theme's primary color. */
 function useHighlightStroke() {
-    const theme = useTheme();
     return {
         fill: "none",
-        stroke: theme.palette.primary.main,
+        stroke: Color.BLACK,
         strokeWidth: STROKE_PX,
         strokeDasharray: `${P_PX} ${P_PX / 2}`,
     } as const;
