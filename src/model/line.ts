@@ -349,6 +349,14 @@ export function lineDrawGroups(lines: readonly Line[]): Line[][] {
     return layers.flatMap((layer) => joinedLines(lines.filter((line) => line.layer === layer)));
 }
 
+/** Those of `lines` on layers below a line's that meet it at a bullet, bottom to top. */
+export function lowerJoinedLines(lines: readonly Line[], line: Line): Line[] {
+    const ends = [line.from, line.to];
+    return lines
+        .filter((l) => l.layer < line.layer && (ends.includes(l.from) || ends.includes(l.to)))
+        .sort((a, b) => a.layer - b.layer);
+}
+
 /**
  * Lines grouped so that lines meeting at a bullet, directly or through other
  * lines, are together. Groups are in the order of their first lines.

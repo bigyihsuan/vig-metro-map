@@ -189,6 +189,8 @@ Each line is exactly `1u` wide (matching the diameter of a bullet). Lines have:
 Lines are drawn beneath all stations. Where lines cross, the one on the higher [layer](#layers) is on top, or the later one if they share a layer.
 Lines on the same layer that meet at a bullet are drawn together, with their outlines beneath all of their colors,
 so that one line's outline does not cut into the other.
+Where lines on different layers meet at a bullet, the higher one's outline does not cut into the lower one either:
+the lower one is drawn again over that outline, beneath the higher one's color.
 
 ### Line limitations
 

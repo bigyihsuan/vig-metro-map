@@ -10,6 +10,7 @@ import {
     lineDrawGroups,
     lineEnds,
     linePaths,
+    lowerJoinedLines,
     moveLineLayer,
     recolorLine,
     snapToBullet,
@@ -348,6 +349,19 @@ describe("lineDrawGroups", () => {
     it("groups lines that meet only within a layer", () => {
         const [a, b, c] = layered(0, 1, 0).map((l) => ({ ...l, from: "shared" }));
         expect(lineDrawGroups([a, b, c])).toEqual([[a, c], [b]]);
+    });
+});
+
+describe("lowerJoinedLines", () => {
+    it("gives the lines meeting a line from lower layers, bottom to top", () => {
+        const [line, low, lowest, same, higher, apart] = layered(1, 0, -1, 1, 2, 0);
+        const meeting = [
+            { ...low, to: line.from },
+            { ...lowest, from: line.to },
+            { ...same, from: line.to },
+            { ...higher, from: line.to },
+        ];
+        expect(lowerJoinedLines([line, ...meeting, apart], line)).toEqual([meeting[1], meeting[0]]);
     });
 });
 
