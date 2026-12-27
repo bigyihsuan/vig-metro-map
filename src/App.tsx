@@ -29,7 +29,7 @@ import { ThemeProvider } from "@mui/material/styles";
 import { theme } from "./theme";
 import { STR_TOOL_EXIT, STR_TOOL_EXIT_POPUP } from "./constants/strings";
 import { SAMPLE_DOCUMENT } from "./sample/sample";
-import { FormControlLabel, IconButton, Switch, ToggleButtonGroup, Tooltip } from "@mui/material";
+import { FormControlLabel, IconButton, Stack, Switch, ToggleButtonGroup, Tooltip } from "@mui/material";
 import BulletIcon from "./components/BulletIcon";
 import { createBulletAppearance } from "./model/bullet";
 import { U_PX } from "./constants/units";
@@ -200,61 +200,63 @@ export default function App(): JSX.Element {
                         onImport={openDocument}
                     />
                     <SidebarSection label="Manipulators">
-                        <ToggleButtonGroup
-                            exclusive
-                            fullWidth
-                        >
-                            <ToggleButton
-                                value={Tool.INSPECT}
-                                selected={activeTool === Tool.INSPECT}
-                                onChange={() => toggleTool(Tool.INSPECT)}
-                                size="small"
+                        <Stack spacing={1}>
+                            <ToggleButtonGroup
+                                exclusive
                                 fullWidth
-                                color="primary"
                             >
-                                Inspect
-                            </ToggleButton>
-                            <ToggleButton
-                                value={Tool.MOVE}
-                                selected={activeTool === Tool.MOVE}
-                                onChange={() => toggleTool(Tool.MOVE)}
-                                size="small"
-                                fullWidth
-                                color="primary"
-                            >
-                                Move
-                            </ToggleButton>
-                            <ToggleButton
-                                value={Tool.ROTATE}
-                                selected={activeTool === Tool.ROTATE}
-                                onChange={() => toggleTool(Tool.ROTATE)}
-                                size="small"
-                                fullWidth
-                                color="primary"
-                            >
-                                Rotate
-                            </ToggleButton>
-                            <ToggleButton
-                                value={Tool.DELETE}
-                                selected={activeTool === Tool.DELETE}
-                                onChange={() => toggleTool(Tool.DELETE)}
-                                size="small"
-                                fullWidth
-                                color="primary"
-                            >
-                                Delete
-                            </ToggleButton>
-                        </ToggleButtonGroup>
-                        <FormControlLabel
-                            control={
-                                <Switch
-                                    checked={showGrid}
-                                    onChange={toggleShowGrid}
-                                    slotProps={{ input: { "aria-label": "controlled" } }}
-                                />
-                            }
-                            label="Show grid"
-                        />
+                                <ToggleButton
+                                    value={Tool.INSPECT}
+                                    selected={activeTool === Tool.INSPECT}
+                                    onChange={() => toggleTool(Tool.INSPECT)}
+                                    size="small"
+                                    fullWidth
+                                    color="primary"
+                                >
+                                    Inspect
+                                </ToggleButton>
+                                <ToggleButton
+                                    value={Tool.MOVE}
+                                    selected={activeTool === Tool.MOVE}
+                                    onChange={() => toggleTool(Tool.MOVE)}
+                                    size="small"
+                                    fullWidth
+                                    color="primary"
+                                >
+                                    Move
+                                </ToggleButton>
+                                <ToggleButton
+                                    value={Tool.ROTATE}
+                                    selected={activeTool === Tool.ROTATE}
+                                    onChange={() => toggleTool(Tool.ROTATE)}
+                                    size="small"
+                                    fullWidth
+                                    color="primary"
+                                >
+                                    Rotate
+                                </ToggleButton>
+                                <ToggleButton
+                                    value={Tool.DELETE}
+                                    selected={activeTool === Tool.DELETE}
+                                    onChange={() => toggleTool(Tool.DELETE)}
+                                    size="small"
+                                    fullWidth
+                                    color="primary"
+                                >
+                                    Delete
+                                </ToggleButton>
+                            </ToggleButtonGroup>
+                            <FormControlLabel
+                                control={
+                                    <Switch
+                                        checked={showGrid}
+                                        onChange={toggleShowGrid}
+                                        slotProps={{ input: { "aria-label": "controlled" } }}
+                                    />
+                                }
+                                label="Show grid"
+                            />
+                        </Stack>
                     </SidebarSection>
                     <SidebarSection label="Stations">
                         <ToggleButton
