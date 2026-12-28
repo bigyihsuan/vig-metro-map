@@ -156,7 +156,7 @@ export default function InfiniteGrid({
         const ctx = canvas.getContext("2d");
         if (!ctx) return;
         ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-        if (showGrid && view.zoom >= 0.25) {
+        if (showGrid) {
             drawGrid(ctx, size.width, size.height, view);
         }
     }, [showGrid, size, view]);
