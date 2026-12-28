@@ -1,4 +1,4 @@
-import { CELL_PX } from "../constants/units";
+import { CELL_PX, LINE_WIDTH } from "../constants/units";
 import { direction, turnFrame, type LinePath } from "../model/linePath";
 import type { Position } from "../model/point";
 
@@ -61,4 +61,37 @@ export function lineOutlineData({ from, to, arc }: LinePath, marginPx: number): 
         arcTo(margin, clockwise, along(from, n1, -margin)),
         "Z",
     ].join(" ");
+}
+
+/** Lines leaving a bullet at less than this sine of an angle go the same way. */
+const SAME_WAY = 1e-6;
+
+/** One of the two ends of a line. */
+type LineEnd = "from" | "to";
+
+/** Which way a line sets off from one of its ends, as a unit vector. */
+function leaving({ from, to, arc }: LinePath, end: LineEnd): Position {
+    // Toward the corner rather than the arc, as the leg before the arc may have no length.
+    return end === "from" ? direction(from, arc?.corner ?? to) : direction(to, arc?.corner ?? from);
+}
+
+/**
+ * How far from a bullet, in world pixels, a line covers another one that meets
+ * it there, counting everything within `marginPx` of the first line: around its
+ * round end, and in the angle between the two. Null if they set off the same way, as
+ * then there is no such angle, and the one on top runs over the other until they part.
+ */
+export function jointRadius(
+    line: { path: LinePath; end: LineEnd },
+    other: { path: LinePath; end: LineEnd },
+    marginPx: number,
+): number | null {
+    const a = leaving(line.path, line.end);
+    const b = leaving(other.path, other.end);
+    const cos = a.x * b.x + a.y * b.y;
+    const sin = Math.abs(a.x * b.y - a.y * b.x);
+    if (sin < SAME_WAY) return cos > 0 ? null : marginPx;
+    // How far along the line its margin's edge crosses the far side of the other one.
+    const along = Math.max((marginPx * cos + LINE_WIDTH / 2) / sin, 0);
+    return Math.hypot(along, marginPx);
 }

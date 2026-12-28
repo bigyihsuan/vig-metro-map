@@ -193,7 +193,9 @@ Lines are drawn beneath all stations. Where lines cross, the one on the higher [
 Lines on the same layer that meet at a bullet are drawn together, with their outlines beneath all of their colors,
 so that one line's outline does not cut into the other.
 Where lines on different layers meet at a bullet, the higher one's outline does not cut into the lower one either:
-the lower one is drawn again over that outline, beneath the higher one's color.
+around the bullet, the lower one is drawn again over that outline, beneath the higher one's color.
+Farther from the bullet the higher one's outline is kept, so it sets the lines apart where they run side by side.
+If both leave the bullet in the same direction, it is kept all the way.
 
 #### Striped Lines
 

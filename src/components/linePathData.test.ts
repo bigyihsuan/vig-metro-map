@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { CELL_PX } from "../constants/units";
 import { STRAIGHT, traceLine } from "../model/linePath";
-import { linePathData, lineOutlineData } from "./linePathData";
+import { jointRadius, linePathData, lineOutlineData } from "./linePathData";
 
 const C = CELL_PX;
 const straight = traceLine({ from: { x: 0, y: 0 }, to: { x: 2, y: 0 } }, STRAIGHT);
@@ -45,5 +45,30 @@ describe("lineOutlineData", () => {
         const { end } = path.arc!;
         expect(numbers[0][6]).toBeCloseTo(end.x * C + H * Math.SQRT1_2);
         expect(numbers[0][7]).toBeCloseTo(end.y * C - H * Math.SQRT1_2);
+    });
+});
+
+describe("jointRadius", () => {
+    const to = (x: number, y: number) => traceLine({ from: { x: 0, y: 0 }, to: { x, y } }, STRAIGHT);
+    const radius = (path: typeof straight, end: "from" | "to" = "from") =>
+        jointRadius({ path: straight, end: "from" }, { path, end }, 30);
+
+    it("is null for lines that set off the same way, also if one then turns or has the bullet at its other end", () => {
+        expect(radius(to(5, 0))).toBeNull();
+        expect(radius(turn)).toBeNull();
+        expect(radius(traceLine({ from: { x: 5, y: 0 }, to: { x: 0, y: 0 } }, STRAIGHT), "to")).toBeNull();
+        // Its arc starts right at the bullet.
+        const tight = traceLine({ from: { x: 0, y: 0 }, to: { x: 1, y: 1 } }, { kind: "turn", first: "horizontal" });
+        expect(radius(tight)).toBeNull();
+    });
+
+    it("reaches around the round end for lines that go on straight through the bullet", () => {
+        expect(radius(to(-3, 0))).toBe(30);
+    });
+
+    it("reaches farther into a narrower angle", () => {
+        expect(radius(to(0, 3))).toBeCloseTo(Math.hypot(24, 30));
+        expect(radius(to(3, -3))).toBeCloseTo(Math.hypot(30 + 24 * Math.SQRT2, 30));
+        expect(radius(to(-3, 3))).toBeCloseTo(Math.hypot(24 * Math.SQRT2 - 30, 30));
     });
 });
