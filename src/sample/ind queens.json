@@ -413,7 +413,7 @@
                         "x": 15,
                         "y": 17
                     },
-                    "shape": "circle",
+                    "shape": "diamond",
                     "symbol": "7x",
                     "color": "#000000"
                 }
@@ -714,7 +714,7 @@
                         "x": 20,
                         "y": 17
                     },
-                    "shape": "circle",
+                    "shape": "diamond",
                     "symbol": "7x",
                     "color": "#000000"
                 }
