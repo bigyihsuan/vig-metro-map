@@ -20,9 +20,9 @@ export class DocumentParseError extends Error {
     override name = "DocumentParseError";
 }
 
-/** The document as the text of a JSON file, indented so that it can be read and edited by hand. */
+/** The document as the text of a JSON file. */
 export function serializeDocument(doc: MapDocument): string {
-    return JSON.stringify(doc, null, 4) + "\n";
+    return JSON.stringify(doc) + "\n";
 }
 
 /**
