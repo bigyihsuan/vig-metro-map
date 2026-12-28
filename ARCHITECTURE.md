@@ -13,6 +13,7 @@
     - [Inter-station Transfers](#inter-station-transfers)
   - [Lines](#lines)
     - [Line Styling](#line-styling)
+      - [Striped Lines](#striped-lines)
     - [Line limitations](#line-limitations)
     - [Straight line](#straight-line)
     - [Layers](#layers)
@@ -192,6 +193,15 @@ Lines on the same layer that meet at a bullet are drawn together, with their out
 so that one line's outline does not cut into the other.
 Where lines on different layers meet at a bullet, the higher one's outline does not cut into the lower one either:
 the lower one is drawn again over that outline, beneath the higher one's color.
+
+#### Striped Lines
+
+Striped lines are a style of line.
+It consists of alternating top-left-to-bottom-right white (TODO: base tile background) and colored stripes.
+The angle of the stripes is 45 degrees from horizontal.
+
+Striped lines may be turned on in the inspectors for the service, or for the line segment.
+When turned on in the service inspector, all line segments of that service become striped. Turning the option off turns all segments solid.
 
 ### Line limitations
 

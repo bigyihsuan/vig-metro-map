@@ -3,7 +3,7 @@ import { CELL_PX, U_PX } from "../constants/units";
 import { isValidSymbol, type Bullet } from "./bullet";
 import type { MapDocument } from "./document";
 import { getBullet, replaceBullet } from "./elementRef";
-import { addLine, bulletsOnWay, createLine, restyleAlong, splitLines, type Line } from "./line";
+import { addLine, bulletsOnWay, createLine, restyleAlong, splitLines, type Line, type LineStyle } from "./line";
 import { STRAIGHT, type LineShape } from "./linePath";
 import { distance, type Point, type Position } from "./point";
 import { bulletPositions } from "./station";
@@ -30,6 +30,10 @@ type Service = {
      * drawn in the service's symbol and color, and belong to no station.
      */
     bigBullets: Point[];
+    /**
+     * The style of all line segments of this service.
+     */
+    lineStyle: LineStyle;
 };
 
 /** Points at one big bullet, by its service's symbol and the cell it is on. Editor state, not map content. */
@@ -37,8 +41,13 @@ type BigBulletRef = { service: string; point: Point };
 
 export type { BigBulletRef, Service };
 
-export function createService(symbol: string, color: string, name: string = ""): Service {
-    return { symbol, color, name, bigBullets: [] };
+export function createService(
+    symbol: string,
+    color: string,
+    name: string = "",
+    lineStyle: LineStyle = "solid",
+): Service {
+    return { symbol, color, name, bigBullets: [], lineStyle };
 }
 
 /** The service with this symbol, or undefined if there is none. */

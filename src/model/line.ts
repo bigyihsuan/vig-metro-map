@@ -39,16 +39,26 @@ type Line = {
     shape: LineShape;
     /** Which lines it is over and under: an integer, higher ones on top. Lines on the same layer go by their order. */
     layer: number;
+    /** The style of this line. */
+    lineStyle: LineStyle;
 };
 
-export type { Line };
+/** Lines may be solid or striped. */
+type LineStyle = "solid" | "striped";
+
+export type { Line, LineStyle };
 
 /** The layer lines are on unless they are moved to another. Layers may go below it. */
 export const DEFAULT_LAYER = 0;
 
 /** A line between two bullets, to begin with in the color of the one it starts at, on the default layer. */
-export function createLine(from: Bullet, to: Bullet, shape: LineShape = STRAIGHT): Line {
-    return { id: uuidv4(), color: from.color, from: from.id, to: to.id, shape, layer: DEFAULT_LAYER };
+export function createLine(
+    from: Bullet,
+    to: Bullet,
+    shape: LineShape = STRAIGHT,
+    lineStyle: LineStyle = "solid",
+): Line {
+    return { id: uuidv4(), color: from.color, from: from.id, to: to.id, shape, layer: DEFAULT_LAYER, lineStyle };
 }
 
 /**
