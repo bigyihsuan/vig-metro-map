@@ -5,6 +5,7 @@ import type { JSX } from "react/jsx-runtime";
 import BulletIcon from "../../components/BulletIcon";
 import ColorField from "../../components/ColorField";
 import Fields from "../../components/Fields";
+import LineStyleField from "../../components/LineStyleField";
 import { createBulletAppearance, isValidSymbol } from "../../model/bullet";
 import type { LineShape } from "../../model/linePath";
 import type { Service } from "../../model/service";
@@ -30,7 +31,7 @@ type ServiceEditorProps = {
 };
 
 /**
- * A service's editable properties. The name and color change live; the symbol
+ * A service's editable properties. The name, color and line style change live; the symbol
  * changes on leaving its field or the dialog, since a half-typed symbol
  * could match the bullets of another service. Also chooses the kind of line to draw for it.
  */
@@ -83,6 +84,10 @@ export default function ServiceEditor({
             <ColorField
                 color={service.color}
                 onChange={(color) => onChange({ ...service, color })}
+            />
+            <LineStyleField
+                lineStyle={service.lineStyle}
+                onChange={(lineStyle) => onChange({ ...service, lineStyle })}
             />
             <LineKindField
                 kind={lineKind}

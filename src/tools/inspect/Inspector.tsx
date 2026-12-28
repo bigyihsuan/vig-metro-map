@@ -15,6 +15,7 @@ import ColorField from "../../components/ColorField";
 import DeleteStationDialog from "../../components/DeleteStationDialog";
 import Fields from "../../components/Fields";
 import LabelAlignField from "../../components/LabelAlignField";
+import LineStyleField from "../../components/LineStyleField";
 import { singleLine } from "../../constants/strings";
 import type { Bullet } from "../../model/bullet";
 import { deleteStation, type MapDocument } from "../../model/document";
@@ -28,7 +29,7 @@ import {
     replaceBullet,
     type ElementRef,
 } from "../../model/elementRef";
-import { moveLineLayer, recolorLine } from "../../model/line";
+import { moveLineLayer, recolorLine, setLineStyle } from "../../model/line";
 import type { MoveSubject } from "../../model/move";
 import type { Selection } from "../../model/selection";
 import { isValidStationName, type LabelAlign, type Station } from "../../model/station";
@@ -130,6 +131,10 @@ export default function Inspector({
                 <ColorField
                     color={line.color}
                     onChange={(color) => updateDocument((doc) => recolorLine(doc, line.id, color))}
+                />
+                <LineStyleField
+                    lineStyle={line.lineStyle}
+                    onChange={(lineStyle) => updateDocument((doc) => setLineStyle(doc, line.id, lineStyle))}
                 />
                 <LayerField
                     layer={line.layer}

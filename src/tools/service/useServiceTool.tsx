@@ -41,7 +41,7 @@ function isTextField(target: EventTarget | null): boolean {
  * Service tool, for the service clicked in the sidebar: shows a dialog over the
  * sidebar for its properties, and draws its lines on the map meanwhile.
  * Clicking a bullet starts a line there, drawn translucent out to the pointer;
- * clicking a second one adds the line in the service's color, gives them and
+ * clicking a second one adds the line in the service's color and line style, gives them and
  * every bullet on its way the service's symbol, dividing it there, and starts over for the next line.
  * The dialog has a choice of straight lines, 90-degree turns or 45-degree turns. A straight line snaps to
  * the nearest multiple of 45 degrees, and only joins bullets at one (see `snapToBullet`). A turn starts across
@@ -189,6 +189,7 @@ export default function useServiceTool(
                 <LineGhost
                     paths={ghost()}
                     color={service.color}
+                    lineStyle={service.lineStyle}
                 />
                 <BulletHighlight position={from} />
                 {end && <BulletHighlight position={end} />}

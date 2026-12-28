@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { createBulletAppearance } from "./bullet";
 import { createMapDocument, type MapDocument } from "./document";
-import { addLine, createLine } from "./line";
+import { addLine, createLine, setLineStyle } from "./line";
 import { STRAIGHT, type LineShape } from "./linePath";
 import {
     addBigBullet,
@@ -50,7 +50,7 @@ describe("adding a service", () => {
     it("starts with a symbol that no service or bullet has", () => {
         const map = row("1", "3", "");
         const first = createNewService(map);
-        expect(first).toEqual({ symbol: "2", color: "#000000", name: "", bigBullets: [] });
+        expect(first).toEqual({ symbol: "2", color: "#000000", name: "", bigBullets: [], lineStyle: "solid" });
         const added = addService(map, first);
         expect(added.services).toEqual([A, C, first]);
         expect(createNewService(added).symbol).toBe("4");
@@ -108,6 +108,14 @@ describe("drawServiceLine", () => {
         const out = draw(draw(row("", ""), A, 0, 1), C, 0, 1);
         expect(symbols(out)).toEqual(["C", "C"]);
         expect(lines(out)).toEqual([[0, 1, ORANGE]]);
+    });
+
+    it("draws in the service's line style, also over lines already there", () => {
+        const styles = (d: MapDocument) => d.lines.map((l) => l.lineStyle);
+        const striped = { ...A, lineStyle: "striped" as const };
+        const solid = draw(row("", "", ""), A, 0, 1);
+        expect(styles(solid)).toEqual(["solid"]);
+        expect(styles(draw(solid, striped, 0, 2))).toEqual(["striped", "striped"]);
     });
 
     it("leaves the document alone where the service already runs, or between a bullet and itself or none", () => {
@@ -262,6 +270,16 @@ describe("editService", () => {
             [0, 1, "#ffffff"],
             [2, 3, ORANGE],
         ]);
+    });
+
+    it("restyles all of the service's lines, and only them, when its line style changes", () => {
+        const styles = (d: MapDocument) => d.lines.map((l) => l.lineStyle);
+        const striped = editService(map, "A", { ...A, lineStyle: "striped" });
+        expect(styles(striped)).toEqual(["striped", "solid"]);
+        expect(styles(editService(striped, "A", A))).toEqual(["solid", "solid"]);
+        // A line's own style is left alone by other changes.
+        const own = setLineStyle(map, map.lines[0].id, "striped");
+        expect(styles(editService(own, "A", { ...A, color: ORANGE }))).toEqual(["striped", "solid"]);
     });
 
     it("gives the service's bullets its new symbol", () => {

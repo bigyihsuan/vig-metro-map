@@ -19,12 +19,12 @@ const map = createMapDocument(
     [a, b],
     [
         createLine(a.bullets[0], b.bullets[0], { kind: "turn", first: "vertical" }),
-        { ...createLine(a.bullets[1], b.bullets[0]), layer: -2 },
+        { ...createLine(a.bullets[1], b.bullets[0]), layer: -2, lineStyle: "striped" },
         createLine(b.bullets[0], a.bullets[0], { kind: "turn45", first: "diagonal" }),
     ],
     [
-        { ...createService("A", "#007ec5", "8 Av"), bigBullets: [{ x: -4, y: 0 }] },
-        { symbol: "C", color: "#007EC5", bigBullets: [] },
+        { ...createService("A", "#007ec5", "8 Av"), bigBullets: [{ x: -4, y: 0 }], lineStyle: "striped" },
+        { symbol: "C", color: "#007EC5", bigBullets: [], lineStyle: "solid" },
     ],
 );
 
@@ -73,6 +73,13 @@ describe("parseDocument", () => {
         expect(services[0]).toEqual({ ...map.services[0], bigBullets: [] });
     });
 
+    it("makes lines and services without a style, as before version 13, solid", () => {
+        const { lines } = parseDocument(withValue(["lines", 1, "lineStyle"], undefined));
+        expect(lines[1]).toEqual({ ...map.lines[1], lineStyle: "solid" });
+        const { services } = parseDocument(withValue(["services", 0, "lineStyle"], undefined));
+        expect(services[0]).toEqual({ ...map.services[0], lineStyle: "solid" });
+    });
+
     it.each<[(string | number)[], unknown, string]>([
         [["lines"], undefined, "lines must be a list"],
         [["stations", 1, "bullets"], [], "stations[1].bullets must have at least one bullet"],
@@ -87,6 +94,8 @@ describe("parseDocument", () => {
         [["lines", 0, "shape", "first"], undefined, "lines[0].shape.first must be one of"],
         [["lines", 2, "shape", "first"], "horizontal", "lines[2].shape.first must be one of"],
         [["lines", 0, "layer"], 0.5, "lines[0].layer must be a whole number"],
+        [["lines", 0, "lineStyle"], "dotted", "lines[0].lineStyle must be one of"],
+        [["services", 0, "lineStyle"], null, "services[0].lineStyle must be one of"],
         [["lines", 1, "to"], "missing", "lines[1].to must be the ID of a bullet"],
         [["lines", 1, "to"], a.bullets[1].id, "lines[1] must join two different bullets"],
         [["services", 0, "bigBullets"], {}, "services[0].bigBullets must be a list"],

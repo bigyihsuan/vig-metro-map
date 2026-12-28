@@ -48,6 +48,9 @@ type LineStyle = "solid" | "striped";
 
 export type { Line, LineStyle };
 
+/** The style of lines and services that do not say otherwise. */
+export const DEFAULT_LINE_STYLE: LineStyle = "solid";
+
 /** The layer lines are on unless they are moved to another. Layers may go below it. */
 export const DEFAULT_LAYER = 0;
 
@@ -56,7 +59,7 @@ export function createLine(
     from: Bullet,
     to: Bullet,
     shape: LineShape = STRAIGHT,
-    lineStyle: LineStyle = "solid",
+    lineStyle: LineStyle = DEFAULT_LINE_STYLE,
 ): Line {
     return { id: uuidv4(), color: from.color, from: from.id, to: to.id, shape, layer: DEFAULT_LAYER, lineStyle };
 }
@@ -105,7 +108,7 @@ export function splitLines(doc: MapDocument, stations: ReadonlySet<string>): Map
 
 /**
  * The document with the lines already joining each two consecutive bullets on
- * a line's way given the line's color, and the shape of its part between them.
+ * a line's way given the line's color and style, and the shape of its part between them.
  * The line itself need not be in the document. Unchanged if they have them already.
  */
 export function restyleAlong(doc: MapDocument, line: Line): MapDocument {
@@ -115,9 +118,9 @@ export function restyleAlong(doc: MapDocument, line: Line): MapDocument {
         const part = parts.find((p) => joins(l, p.from, p.to));
         if (!part) return l;
         const shape = part.from === l.from ? part.shape : reverseShape(part.shape);
-        if (l.color === line.color && sameShape(l.shape, shape)) return l;
+        if (l.color === line.color && l.lineStyle === line.lineStyle && sameShape(l.shape, shape)) return l;
         changed = true;
-        return { ...l, color: line.color, shape };
+        return { ...l, color: line.color, lineStyle: line.lineStyle, shape };
     });
     return changed ? { ...doc, lines } : doc;
 }
@@ -267,6 +270,12 @@ function joins(line: Line, a: string, b: string): boolean {
 export function recolorLine(doc: MapDocument, id: string, color: string): MapDocument {
     const i = doc.lines.findIndex((line) => line.id === id);
     return i === -1 ? doc : { ...doc, lines: doc.lines.with(i, { ...doc.lines[i], color }) };
+}
+
+/** The document with a line's style replaced. Unchanged if there is no such line. */
+export function setLineStyle(doc: MapDocument, id: string, lineStyle: LineStyle): MapDocument {
+    const i = doc.lines.findIndex((line) => line.id === id);
+    return i === -1 ? doc : { ...doc, lines: doc.lines.with(i, { ...doc.lines[i], lineStyle }) };
 }
 
 /** Ways to change a line's layer: past every other line, or by one layer. */

@@ -47,7 +47,7 @@ The padding unit is defined as `p = u/8 = 6px`.
 The editable map is a versioned, plain-data document.
 Its JSON representation contains metadata, stations and their bullets, line paths, transfers, services and their big bullets, and background tiles.
 Elements have stable IDs where they are referenced by other elements; map positions use integer grid coordinates.
-A line is stored as its color, its shape (straight, or a 90- or 45-degree turn and which way it starts), its [layer](#layers), and the IDs of the two bullets it joins,
+A line is stored as its color, its [style](#line-styling), its shape (straight, or a 90- or 45-degree turn and which way it starts), its [layer](#layers), and the IDs of the two bullets it joins,
 so it follows them when they move.
 Where a bullet is off the grid, its position is worked out from its station's anchor, not stored.
 
@@ -185,6 +185,7 @@ Lines are colored paths connecting bullets.
 Each line is exactly `1u` wide (matching the diameter of a bullet). Lines have:
 
 - a color,
+- a style: solid (the default) or [striped](#striped-lines),
 - a round endcap that is `1u` in diameter,
 - and a `1p` white (TODO: base tile background) outline on the outside. This outline may overlap other line's outlines.
 
@@ -198,10 +199,13 @@ the lower one is drawn again over that outline, beneath the higher one's color.
 
 Striped lines are a style of line.
 It consists of alternating top-left-to-bottom-right white (TODO: base tile background) and colored stripes.
-The angle of the stripes is 45 degrees from horizontal.
+The angle of the stripes is 45 degrees from horizontal, and each stripe is `1p` wide.
+The stripes are laid out from the map's origin, not along each line, so they keep their angle in [turns](#turns)
+and carry on without a break from one line to the next.
 
 Striped lines may be turned on in the inspectors for the service, or for the line segment.
 When turned on in the service inspector, all line segments of that service become striped. Turning the option off turns all segments solid.
+A segment may be given another style in its own inspector afterwards.
 
 ### Line limitations
 
@@ -287,7 +291,7 @@ Deleting a station deletes its bullets, and every line that starts or ends at on
 
 ##### Inspecting Lines
 
-Inspecting a line allows the user to edit its color, and shows its [layer](#layers).
+Inspecting a line allows the user to edit its color and [style](#line-styling), and shows its [layer](#layers).
 A group of buttons changes the layer, from left to right:
 
 - Bottom: moves the line one layer below every other line.
@@ -458,6 +462,7 @@ The user may edit properties of the service:
   as other blank bullets may just not have a symbol yet.)
 - Full name
 - Color. All of the service's lines, those between two bullets with its symbol, take the new color.
+- Line style: solid or [striped](#striped-lines). All of the service's lines take the new style.
 
 While a service is selected, the user may draw its lines.
 The dialog has a choice of the kind of line to draw: straight, or a 90-degree or 45-degree [turn](#turns).
@@ -465,11 +470,11 @@ The dialog has a choice of the kind of line to draw: straight, or a 90-degree or
 1. A toast shows directing the user to click on the starting bullet.
 1. After the user clicks on a bullet, that bullet becomes the starting point. A new toast directs the user to select the second bullet,
    and a ghost of the line follows the cursor. While drawing a turn, pressing F flips it to start the other way.
-1. When the second bullet is clicked, the line is placed in the service's color, and the user may draw another.
+1. When the second bullet is clicked, the line is placed in the service's color and line style, and the user may draw another.
 
 Placing a line overwrites the symbols of its two bullets, and of every bullet its straight parts pass exactly through the center of,
 with the service's symbol, whatever they were before. The line is divided at each of them.
-Parts of the way whose bullets a line already joins keep that line, but it takes the service's color and the new shape.
+Parts of the way whose bullets a line already joins keep that line, but it takes the service's color and line style, and the new shape.
 Drawing over a line is therefore how to change it from straight to a turn, or back, or flip it.
 Other lines at a bullet whose symbol was overwritten stay as they are.
 

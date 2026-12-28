@@ -13,6 +13,7 @@ import {
     lowerJoinedLines,
     moveLineLayer,
     recolorLine,
+    setLineStyle,
     snapToBullet,
     splitLines,
     turn45Start,
@@ -92,10 +93,11 @@ describe("dividing lines", () => {
         expect(new Set(out.lines.map((l) => l.id)).size).toBe(3);
     });
 
-    it("keeps the parts of a divided line on its layer", () => {
-        const line = { ...createLine(b0, b6), layer: 2 };
+    it("keeps the parts of a divided line on its layer, in its style", () => {
+        const line = { ...createLine(b0, b6), layer: 2, lineStyle: "striped" as const };
         const out = addLine(createMapDocument([s0, s2, s4, s6]), line);
         expect(out.lines.map((l) => l.layer)).toEqual([2, 2, 2]);
+        expect(out.lines.map((l) => l.lineStyle)).toEqual(["striped", "striped", "striped"]);
     });
 
     it("divides along a diagonal trunk, off the grid", () => {
@@ -301,6 +303,14 @@ describe("recolorLine", () => {
     });
 });
 
+describe("setLineStyle", () => {
+    it("changes only that line's style", () => {
+        const [line] = joined.lines;
+        expect(setLineStyle(joined, line.id, "striped").lines).toEqual([{ ...line, lineStyle: "striped" }]);
+        expect(setLineStyle(joined, "missing", "striped")).toBe(joined);
+    });
+});
+
 /** Lines on these layers, each apart from the others. */
 const layered = (...layers: number[]) =>
     layers.map((layer, i): Line => ({
@@ -310,6 +320,7 @@ const layered = (...layers: number[]) =>
         to: `${i}b`,
         shape: STRAIGHT,
         layer,
+        lineStyle: "solid",
     }));
 
 describe("moveLineLayer", () => {
@@ -381,6 +392,7 @@ describe("joinedLines", () => {
             to,
             shape: STRAIGHT,
             layer: 0,
+            lineStyle: "solid",
         });
         const [ab, xy, cd, bc] = [line("a", "b"), line("x", "y"), line("c", "d"), line("b", "c")];
         expect(joinedLines([ab, xy, cd, bc])).toEqual([[ab, cd, bc], [xy]]);

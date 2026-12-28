@@ -1,10 +1,10 @@
 import { useId } from "react";
 import type { JSX } from "react/jsx-runtime";
 import { Color } from "../constants/colors";
-import { LINE_WIDTH, P_PX } from "../constants/units";
+import { LINE_WIDTH, P_PX, STRIPE_WIDTH } from "../constants/units";
 import type { MapDocument } from "../model/document";
 import { elementRefProps, type ElementRef } from "../model/elementRef";
-import { lineDrawGroups, linePaths, lowerJoinedLines } from "../model/line";
+import { DEFAULT_LINE_STYLE, lineDrawGroups, linePaths, lowerJoinedLines, type LineStyle } from "../model/line";
 import type { LinePath } from "../model/linePath";
 import { lineOutlineData, linePathData } from "./linePathData";
 
@@ -17,28 +17,81 @@ const GHOST_OPACITY = 0.4;
 type LineStrokeProps = {
     path: LinePath;
     color: string;
+    lineStyle?: LineStyle;
     width?: number;
     /** Makes the line clickable, reporting this ref when clicked. */
     elementRef?: ElementRef;
 };
 
-/** One stroke of a line in world coordinates, with round ends centered on its bullets. */
-export function LineStroke({ path, color, width = LINE_WIDTH, elementRef }: LineStrokeProps): JSX.Element {
+/**
+ * The paint of striped lines: stripes of the color and white in turn, running
+ * from top left to bottom right. They are laid out from the map's origin, not
+ * along the line, so they keep their angle in turns and carry on from one line to the next.
+ */
+function StripePattern({ id, color }: { id: string; color: string }): JSX.Element {
+    const size = STRIPE_WIDTH * 2;
     return (
-        <path
-            d={linePathData(path)}
-            // Without this, the inside of a turn is filled, and clickable.
-            fill="none"
-            stroke={color}
-            strokeWidth={width}
-            strokeLinecap="round"
-            {...(elementRef && elementRefProps(elementRef))}
-        />
+        <pattern
+            id={id}
+            patternUnits="userSpaceOnUse"
+            width={size}
+            height={size}
+            // The stripes are horizontal in the pattern itself.
+            patternTransform="rotate(45)"
+        >
+            <rect
+                width={size}
+                height={size}
+                fill={Color.WHITE}
+            />
+            <rect
+                width={size}
+                height={STRIPE_WIDTH}
+                fill={color}
+            />
+        </pattern>
     );
 }
 
-/** Paths of lines of one color drawn translucent, as a placement preview. */
-export function LineGhost({ paths, color }: { paths: readonly LinePath[]; color: string }): JSX.Element {
+/** One stroke of a line in world coordinates, with round ends centered on its bullets. */
+export function LineStroke({
+    path,
+    color,
+    lineStyle = DEFAULT_LINE_STYLE,
+    width = LINE_WIDTH,
+    elementRef,
+}: LineStrokeProps): JSX.Element {
+    const patternId = useId();
+    const striped = lineStyle === "striped";
+    return (
+        <>
+            {striped && (
+                <StripePattern
+                    id={patternId}
+                    color={color}
+                />
+            )}
+            <path
+                d={linePathData(path)}
+                // Without this, the inside of a turn is filled, and clickable.
+                fill="none"
+                stroke={striped ? `url(#${patternId})` : color}
+                strokeWidth={width}
+                strokeLinecap="round"
+                {...(elementRef && elementRefProps(elementRef))}
+            />
+        </>
+    );
+}
+
+type LineGhostProps = {
+    paths: readonly LinePath[];
+    color: string;
+    lineStyle: LineStyle;
+};
+
+/** Paths of lines of one color and style drawn translucent, as a placement preview. */
+export function LineGhost({ paths, color, lineStyle }: LineGhostProps): JSX.Element {
     return (
         // Faded as one, so that they do not show through each other where they meet.
         <g opacity={GHOST_OPACITY}>
@@ -47,6 +100,7 @@ export function LineGhost({ paths, color }: { paths: readonly LinePath[]; color:
                     key={i}
                     path={path}
                     color={color}
+                    lineStyle={lineStyle}
                 />
             ))}
         </g>
@@ -107,6 +161,7 @@ export default function LinesView({ document, inspectable = false }: LinesViewPr
                                                         key={l.id}
                                                         path={lowerPath}
                                                         color={l.color}
+                                                        lineStyle={l.lineStyle}
                                                         elementRef={refOf(l.id)}
                                                     />
                                                 )
@@ -121,6 +176,7 @@ export default function LinesView({ document, inspectable = false }: LinesViewPr
                                 key={line.id}
                                 path={path}
                                 color={line.color}
+                                lineStyle={line.lineStyle}
                                 elementRef={refOf(line.id)}
                             />
                         ))}

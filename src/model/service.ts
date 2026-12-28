@@ -3,7 +3,16 @@ import { CELL_PX, U_PX } from "../constants/units";
 import { isValidSymbol, type Bullet } from "./bullet";
 import type { MapDocument } from "./document";
 import { getBullet, replaceBullet } from "./elementRef";
-import { addLine, bulletsOnWay, createLine, restyleAlong, splitLines, type Line, type LineStyle } from "./line";
+import {
+    addLine,
+    bulletsOnWay,
+    createLine,
+    DEFAULT_LINE_STYLE,
+    restyleAlong,
+    splitLines,
+    type Line,
+    type LineStyle,
+} from "./line";
 import { STRAIGHT, type LineShape } from "./linePath";
 import { distance, type Point, type Position } from "./point";
 import { bulletPositions } from "./station";
@@ -31,7 +40,8 @@ type Service = {
      */
     bigBullets: Point[];
     /**
-     * The style of all line segments of this service.
+     * The style that the service's lines are drawn in. Changing it changes all of
+     * them, but a line may be given another style of its own afterwards.
      */
     lineStyle: LineStyle;
 };
@@ -45,7 +55,7 @@ export function createService(
     symbol: string,
     color: string,
     name: string = "",
-    lineStyle: LineStyle = "solid",
+    lineStyle: LineStyle = DEFAULT_LINE_STYLE,
 ): Service {
     return { symbol, color, name, bigBullets: [], lineStyle };
 }
@@ -159,7 +169,7 @@ export function deleteBigBullet(doc: MapDocument, ref: BigBulletRef): MapDocumen
 
 /**
  * The document with the service whose symbol is `symbol` replaced by `next`,
- * and the map changed to match: a new color goes to the service's lines, and a
+ * and the map changed to match: a new color or line style goes to the service's lines, and a
  * new symbol to its bullets, which then divide any lines of that symbol they are on.
  * Unchanged if there is no such service, or if another one has the new symbol.
  */
@@ -167,9 +177,11 @@ export function editService(doc: MapDocument, symbol: string, next: Service): Ma
     const i = doc.services.findIndex((s) => s.symbol === symbol);
     if (i === -1 || !canChangeSymbol(doc, symbol, next.symbol)) return doc;
 
+    const { color, lineStyle } = doc.services[i];
     const lines = serviceLines(doc, symbol);
     let out: MapDocument = { ...doc, services: doc.services.with(i, next) };
-    if (next.color !== doc.services[i].color) out = recolorLines(out, lines, next.color);
+    if (next.color !== color) out = changeLines(out, lines, { color: next.color });
+    if (next.lineStyle !== lineStyle) out = changeLines(out, lines, { lineStyle: next.lineStyle });
     if (next.symbol === symbol) return out;
 
     return relabelBullets(out, serviceBullets(doc, symbol), next.symbol);
@@ -191,7 +203,7 @@ export function deleteService(doc: MapDocument, symbol: string): MapDocument {
  * The document with a line of a service drawn between the bullets with these
  * IDs. They and every bullet its straight parts pass exactly through the center of take
  * the service's symbol, so `addLine` divides the line at each of them.
- * Parts of the way whose bullets a line already joins keep it, in the service's color and the new shape.
+ * Parts of the way whose bullets a line already joins keep it, in the service's color and line style and the new shape.
  * Unchanged if the service already runs that way, or if the bullets are missing or the same.
  */
 export function drawServiceLine(
@@ -204,7 +216,7 @@ export function drawServiceLine(
     const from = getBullet(doc, { kind: "bullet", id: fromId });
     const to = getBullet(doc, { kind: "bullet", id: toId });
     if (!from || !to || from === to) return doc;
-    const line = { ...createLine(from, to, shape), color: service.color };
+    const line = { ...createLine(from, to, shape, service.lineStyle), color: service.color };
     const drawn = addLine(relabelBullets(doc, bulletsOnWay(doc, fromId, toId, shape), service.symbol), line);
     return restyleAlong(drawn, line);
 }
@@ -233,8 +245,13 @@ function relabelBullets(doc: MapDocument, bullets: readonly Bullet[], symbol: st
     return splitLines(relabeled, new Set(changed.map((b) => b.station)));
 }
 
-function recolorLines(doc: MapDocument, lines: readonly Line[], color: string): MapDocument {
-    const ids = new Set(lines.filter((line) => line.color !== color).map((line) => line.id));
-    if (ids.size === 0) return doc;
-    return { ...doc, lines: doc.lines.map((line) => (ids.has(line.id) ? { ...line, color } : line)) };
+/** The document with these lines given a color or a style. */
+function changeLines(
+    doc: MapDocument,
+    lines: readonly Line[],
+    change: Partial<Pick<Line, "color" | "lineStyle">>,
+): MapDocument {
+    if (lines.length === 0) return doc;
+    const ids = new Set(lines.map((line) => line.id));
+    return { ...doc, lines: doc.lines.map((line) => (ids.has(line.id) ? { ...line, ...change } : line)) };
 }

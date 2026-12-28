@@ -3,3 +3,5 @@ export const P_PX = U_PX / 8;
 export const CELL_PX = U_PX + P_PX;
 
 export const LINE_WIDTH = U_PX;
+/** Width of each stripe of a striped line, across the stripe. */
+export const STRIPE_WIDTH = P_PX;

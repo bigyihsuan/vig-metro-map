@@ -1,6 +1,6 @@
 import { BulletShape, isValidSymbol, type Bullet } from "./bullet";
 import { MAP_DOCUMENT_VERSION, type MapDocument } from "./document";
-import { DEFAULT_LAYER, type Line } from "./line";
+import { DEFAULT_LAYER, DEFAULT_LINE_STYLE, type Line, type LineStyle } from "./line";
 import { STRAIGHT, type LineShape } from "./linePath";
 import type { Point } from "./point";
 import type { Service } from "./service";
@@ -9,8 +9,9 @@ import { isValidStationName, type LabelAlign, type Station, type StationLabel } 
 /**
  * The oldest schema version that can still be opened. Version 10 only added
  * 45-degree turns, version 11 the layers of lines, which are on the default
- * layer if they have none, and version 12 the big bullets of services, which
- * have none if they do not say, so documents of version 9 are valid as they are.
+ * layer if they have none, version 12 the big bullets of services, which have
+ * none if they do not say, and version 13 the styles of lines and services, which
+ * are solid if they do not say, so documents of version 9 are valid as they are.
  */
 const OLDEST_VERSION = 9;
 
@@ -127,7 +128,12 @@ function parseLine(value: unknown, path: string): Line {
         to: nonEmptyString(line.to, `${path}.to`),
         shape: parseShape(line.shape, `${path}.shape`),
         layer: line.layer === undefined ? DEFAULT_LAYER : integer(line.layer, `${path}.layer`),
+        lineStyle: parseLineStyle(line.lineStyle, `${path}.lineStyle`),
     };
+}
+
+function parseLineStyle(value: unknown, path: string): LineStyle {
+    return value === undefined ? DEFAULT_LINE_STYLE : oneOf<LineStyle>(value, path, ["solid", "striped"]);
 }
 
 function parseShape(value: unknown, path: string): LineShape {
@@ -144,9 +150,10 @@ function parseService(value: unknown, path: string): Service {
     const color = parseColor(service.color, `${path}.color`);
     const bigBullets =
         service.bigBullets === undefined ? [] : list(service.bigBullets, `${path}.bigBullets`, parsePoint);
+    const lineStyle = parseLineStyle(service.lineStyle, `${path}.lineStyle`);
     return service.name === undefined
-        ? { symbol, color, bigBullets }
-        : { symbol, color, name: string(service.name, `${path}.name`), bigBullets };
+        ? { symbol, color, bigBullets, lineStyle }
+        : { symbol, color, name: string(service.name, `${path}.name`), bigBullets, lineStyle };
 }
 
 function parsePoint(value: unknown, path: string): Point {
