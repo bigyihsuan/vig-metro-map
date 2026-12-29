@@ -451,7 +451,7 @@ The user may exit this flow at any time before the first bullet is added, and it
 
 ### Services
 
-A service has a symbol, and the color and style of its lines.
+A service has a symbol, the color and style of its lines, and the shape of its bullets.
 It is identified by an ID, not by its symbol, so different services may share a symbol, such as a local and an express.
 Each line belongs to the service it was drawn for.
 
@@ -473,6 +473,8 @@ The user may edit properties of the service:
 - Full name
 - Color. All of the service's lines take the new color.
 - Line style: solid or [striped](#striped-lines). All of the service's lines take the new style.
+- Bullet shape: circle (the default) or diamond. All of the service's bullets take the new shape, and so do its [big bullets](#big-bullets).
+  A station's bullet may be given another shape in its inspector afterwards.
 
 While a service is selected, the user may draw its lines.
 The dialog has a choice of the kind of line to draw: straight, or a 90-degree or 45-degree [turn](#turns).
@@ -484,6 +486,7 @@ The dialog has a choice of the kind of line to draw: straight, or a 90-degree or
 
 Placing a line overwrites the symbols of its two bullets, and of every bullet its straight parts pass exactly through the center of,
 with the service's symbol, whatever they were before. The line is divided at each of them.
+Those that were not the service's bullets before also take its bullet shape.
 Parts of the way whose bullets a line already joins keep that line, but it becomes the service's, with its color and line style, and the new shape.
 Drawing over a line is therefore how to change it from straight to a turn, or back, or flip it.
 Other lines at a bullet whose symbol was overwritten stay as they are.
@@ -537,7 +540,7 @@ The user can flip either while drawing.
 The service menu allows for adding "big bullets" to the map.
 On the MTA map, this is placed around the terminals for services.
 The big bullet is `2.125u` in diameter, and has the same color as the service.
-It also has the service's symbol, so both follow the service when it is edited.
+It also has the service's symbol and bullet shape, so all of them follow the service when it is edited.
 
 A service stores the cells its big bullets are centered on. They belong to no station, and are deleted with the service.
 They are drawn above lines and beneath stations.

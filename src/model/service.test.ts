@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { createBulletAppearance } from "./bullet";
 import { createMapDocument, type MapDocument } from "./document";
+import { replaceBullet } from "./elementRef";
 import { addLine, createLine, setLineStyle } from "./line";
 import { STRAIGHT, type LineShape } from "./linePath";
 import {
@@ -37,6 +38,7 @@ const row = (...symbols: string[]) =>
     );
 const bullets = (d: MapDocument) => d.stations.flatMap((s) => s.bullets);
 const symbols = (d: MapDocument) => bullets(d).map((b) => b.symbol);
+const bulletShapes = (d: MapDocument) => bullets(d).map((b) => b.shape);
 /** Each line's ends, as bullet indexes, and its color. */
 const lines = (d: MapDocument) => {
     const ids = bullets(d).map((b) => b.id);
@@ -117,6 +119,14 @@ describe("drawServiceLine", () => {
         const solid = draw(row("", "", ""), A, 0, 1);
         expect(styles(solid)).toEqual(["solid"]);
         expect(styles(draw(solid, striped, 0, 2))).toEqual(["striped", "striped"]);
+    });
+
+    it("gives its bullet shape to bullets that become the service's, not to those that were", () => {
+        const diamond = { ...A, bulletShape: "diamond" as const };
+        const map = { ...row("", "A", "C", ""), services: [diamond, C] };
+        const out = draw(map, diamond, 0, 2);
+        expect(symbols(out)).toEqual(["A", "A", "A", ""]);
+        expect(bulletShapes(out)).toEqual(["diamond", "circle", "diamond", "circle"]);
     });
 
     it("leaves the document alone where the service already runs, or between a bullet and itself or none", () => {
@@ -283,6 +293,23 @@ describe("editService", () => {
         // A line's own style is left alone by other changes.
         const own = setLineStyle(map, map.lines[0].id, "striped");
         expect(styles(editService(own, { ...A, color: ORANGE }))).toEqual(["striped", "solid"]);
+    });
+
+    it("reshapes all of the service's bullets, and only them, when its bullet shape changes", () => {
+        const diamond = editService(map, { ...A, bulletShape: "diamond" });
+        expect(bulletShapes(diamond)).toEqual(["diamond", "diamond", "circle", "circle", "diamond"]);
+        expect(diamond.lines).toBe(map.lines);
+        expect(bulletShapes(editService(diamond, A))).toEqual(bulletShapes(map));
+        // A bullet's own shape is left alone by other changes.
+        const own = replaceBullet(map, { ...bullets(map)[0], shape: "diamond" });
+        const renamed = editService(own, { ...A, symbol: "H" });
+        expect(bulletShapes(renamed)).toEqual(["diamond", "circle", "circle", "circle", "circle"]);
+    });
+
+    it("changes the symbol and shape of bullets together", () => {
+        const out = editService(map, { ...A, symbol: "H", bulletShape: "diamond" });
+        expect(symbols(out)).toEqual(["H", "H", "C", "C", "H"]);
+        expect(bulletShapes(out)).toEqual(["diamond", "diamond", "circle", "circle", "diamond"]);
     });
 
     it("gives the service's bullets its new symbol", () => {

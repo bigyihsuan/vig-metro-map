@@ -1,7 +1,7 @@
 import { v4 as uuidv4 } from "uuid";
 import { Color } from "../constants/colors";
 import { CELL_PX, U_PX } from "../constants/units";
-import type { Bullet } from "./bullet";
+import { BulletShape, createBulletAppearance, type Bullet, type BulletAppearance } from "./bullet";
 import type { MapDocument } from "./document";
 import { getBullet, replaceBullet } from "./elementRef";
 import {
@@ -47,6 +47,11 @@ type Service = {
      * them, but a line may be given another style of its own afterwards.
      */
     lineStyle: LineStyle;
+    /**
+     * The shape of the service's bullets, big ones included. Changing it changes
+     * all of them, but a station's bullet may be given another shape of its own afterwards.
+     */
+    bulletShape: BulletShape;
 };
 
 /** Points at one big bullet, by its service's ID and the cell it is on. Editor state, not map content. */
@@ -60,8 +65,14 @@ export function createService(
     color: string,
     name: string = "",
     lineStyle: LineStyle = DEFAULT_LINE_STYLE,
+    bulletShape: BulletShape = BulletShape.CIRCLE,
 ): Service {
-    return { id: uuidv4(), symbol, color, name, bigBullets: [], lineStyle };
+    return { id: uuidv4(), symbol, color, name, bigBullets: [], lineStyle, bulletShape };
+}
+
+/** A bullet in the service's symbol, color and shape, such as a big bullet or the service's icon. */
+export function serviceAppearance(service: Service, point: Point = { x: 0, y: 0 }): BulletAppearance {
+    return createBulletAppearance(point, service.symbol, { color: service.color, shape: service.bulletShape });
 }
 
 /** The service with this ID, or undefined if there is none. */
@@ -173,7 +184,8 @@ export function deleteBigBullet(doc: MapDocument, ref: BigBulletRef): MapDocumen
 /**
  * The document with the service of the same ID replaced by `next`, and the map
  * changed to match: a new color or line style goes to the service's lines, and a
- * new symbol to its bullets, which then divide any lines of that symbol they are on.
+ * new symbol or bullet shape to its bullets. Bullets with a new symbol then divide
+ * any lines of that symbol they are on.
  * Unchanged if there is no such service.
  */
 export function editService(doc: MapDocument, next: Service): MapDocument {
@@ -185,9 +197,11 @@ export function editService(doc: MapDocument, next: Service): MapDocument {
     let out: MapDocument = { ...doc, services: doc.services.with(i, next) };
     if (next.color !== service.color) out = changeLines(out, lines, { color: next.color });
     if (next.lineStyle !== service.lineStyle) out = changeLines(out, lines, { lineStyle: next.lineStyle });
-    if (next.symbol === service.symbol) return out;
 
-    return relabelBullets(out, serviceBullets(doc, service), next.symbol);
+    const bullets = serviceBullets(doc, service);
+    if (next.bulletShape !== service.bulletShape) out = reshapeBullets(out, bullets, next.bulletShape);
+    if (next.symbol !== service.symbol) out = relabelBullets(out, bullets, next.symbol);
+    return out;
 }
 
 /**
@@ -206,7 +220,8 @@ export function deleteService(doc: MapDocument, id: string): MapDocument {
 /**
  * The document with a line of a service drawn between the bullets with these
  * IDs. They and every bullet its straight parts pass exactly through the center of take
- * the service's symbol, so `addLine` divides the line at each of them.
+ * the service's symbol, so `addLine` divides the line at each of them. Those that
+ * were not the service's bullets yet also take its bullet shape.
  * Parts of the way whose bullets a line already joins keep it, but it becomes the service's, in its color and line style and the new shape.
  * Unchanged if the service already runs that way, or if the bullets are missing or the same.
  */
@@ -221,8 +236,11 @@ export function drawServiceLine(
     const to = getBullet(doc, { kind: "bullet", id: toId });
     if (!from || !to || from === to) return doc;
     const line = { ...createLine(from, to, shape, service.lineStyle), service: service.id, color: service.color };
-    const drawn = addLine(relabelBullets(doc, bulletsOnWay(doc, fromId, toId, shape), service.symbol), line);
-    return restyleAlong(drawn, line);
+    const bullets = bulletsOnWay(doc, fromId, toId, shape);
+    const own = new Set(serviceBullets(doc, service).map((b) => b.id));
+    const joining = bullets.filter((b) => !own.has(b.id));
+    const reshaped = reshapeBullets(doc, joining, service.bulletShape);
+    return restyleAlong(addLine(relabelBullets(reshaped, bullets, service.symbol), line), line);
 }
 
 /**
@@ -261,8 +279,25 @@ function lineBullets(lines: readonly Line[]): Set<string> {
 /** The document with these bullets given a symbol, dividing the lines they are then on. */
 function relabelBullets(doc: MapDocument, bullets: readonly Bullet[], symbol: string): MapDocument {
     const changed = bullets.filter((b) => b.symbol !== symbol);
-    const relabeled = changed.reduce((d, bullet) => replaceBullet(d, { ...bullet, symbol }), doc);
-    return splitLines(relabeled, new Set(changed.map((b) => b.station)));
+    return splitLines(changeBullets(doc, changed, { symbol }), new Set(changed.map((b) => b.station)));
+}
+
+/** The document with these bullets given a shape. */
+function reshapeBullets(doc: MapDocument, bullets: readonly Bullet[], shape: BulletShape): MapDocument {
+    const changed = bullets.filter((b) => b.shape !== shape);
+    return changeBullets(doc, changed, { shape });
+}
+
+/** The document with the bullets with the IDs of these given a symbol or a shape. What else they are in the document is kept. */
+function changeBullets(
+    doc: MapDocument,
+    bullets: readonly Bullet[],
+    change: Partial<Pick<Bullet, "symbol" | "shape">>,
+): MapDocument {
+    return bullets.reduce((d, { id }) => {
+        const bullet = getBullet(d, { kind: "bullet", id });
+        return bullet ? replaceBullet(d, { ...bullet, ...change }) : d;
+    }, doc);
 }
 
 /** The document with these lines given a color or a style. */

@@ -17,7 +17,7 @@ import Fields from "../../components/Fields";
 import LabelAlignField from "../../components/LabelAlignField";
 import LineStyleField from "../../components/LineStyleField";
 import { singleLine } from "../../constants/strings";
-import { createBulletAppearance, type Bullet } from "../../model/bullet";
+import type { Bullet } from "../../model/bullet";
 import { deleteStation, type MapDocument } from "../../model/document";
 import {
     alignStationLabel,
@@ -32,7 +32,7 @@ import {
 import { moveLineLayer, recolorLine, setLineStyle } from "../../model/line";
 import type { MoveSubject } from "../../model/move";
 import type { Selection } from "../../model/selection";
-import { getService, serviceTooltip, type Service } from "../../model/service";
+import { getService, serviceAppearance, serviceTooltip, type Service } from "../../model/service";
 import { isValidStationName, type LabelAlign, type Station } from "../../model/station";
 import type { ToolContext } from "../tool";
 import LayerField from "./LayerField";
@@ -384,17 +384,16 @@ function StationLink({ station, onSelect }: { station: Station; onSelect: (ref: 
 }
 
 function ServiceLink({ service, onOpen }: { service: Service; onOpen: (service: string) => void }): JSX.Element {
-    const { id, symbol, color } = service;
     return (
         <Link
             icon={
                 <BulletIcon
-                    bullet={createBulletAppearance({ x: 0, y: 0 }, symbol, { color })}
+                    bullet={serviceAppearance(service)}
                     size={LINK_ICON_PX}
                 />
             }
             text={serviceTooltip(service)}
-            onClick={() => onOpen(id)}
+            onClick={() => onOpen(service.id)}
         />
     );
 }

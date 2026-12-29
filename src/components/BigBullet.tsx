@@ -1,7 +1,6 @@
 import type { JSX } from "react/jsx-runtime";
-import { createBulletAppearance } from "../model/bullet";
 import type { Point } from "../model/point";
-import { BIG_BULLET_DIAMETER, type Service } from "../model/service";
+import { BIG_BULLET_DIAMETER, serviceAppearance, type Service } from "../model/service";
 import BulletView from "./Bullet";
 
 type BigBulletViewProps = {
@@ -12,11 +11,11 @@ type BigBulletViewProps = {
     ghost?: boolean;
 };
 
-/** Renders a big bullet of a service, in the service's symbol and color. */
+/** Renders a big bullet of a service, in the service's symbol, color and bullet shape. */
 export default function BigBulletView({ service, point, ghost }: BigBulletViewProps): JSX.Element {
     return (
         <BulletView
-            bullet={createBulletAppearance(point, service.symbol, { color: service.color })}
+            bullet={serviceAppearance(service, point)}
             diameter={BIG_BULLET_DIAMETER}
             ghost={ghost}
         />

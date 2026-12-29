@@ -3,12 +3,13 @@ import TextField from "@mui/material/TextField";
 import { useState } from "react";
 import type { JSX } from "react/jsx-runtime";
 import BulletIcon from "../../components/BulletIcon";
+import BulletShapeField from "../../components/BulletShapeField";
 import ColorField from "../../components/ColorField";
 import Fields from "../../components/Fields";
 import LineStyleField from "../../components/LineStyleField";
-import { createBulletAppearance, isValidSymbol } from "../../model/bullet";
+import { isValidSymbol } from "../../model/bullet";
 import type { LineShape } from "../../model/linePath";
-import type { Service } from "../../model/service";
+import { serviceAppearance, type Service } from "../../model/service";
 import LineKindField from "./LineKindField";
 
 /** Size of the bullet in the Add Big Bullet button's label, in CSS px. */
@@ -29,7 +30,7 @@ type ServiceEditorProps = {
 };
 
 /**
- * A service's editable properties. The name, color and line style change live; the symbol
+ * A service's editable properties. The name, color, line style and bullet shape change live; the symbol
  * changes on leaving its field or the dialog, since a half-typed symbol
  * could divide lines at bullets that happen to match it. Also chooses the kind of line to draw for it.
  */
@@ -81,6 +82,12 @@ export default function ServiceEditor({
                 lineStyle={service.lineStyle}
                 onChange={(lineStyle) => onChange({ ...service, lineStyle })}
             />
+            <BulletShapeField
+                label="Bullet shape"
+                bullet={serviceAppearance(service)}
+                onChange={(bulletShape) => onChange({ ...service, bulletShape })}
+                action="bullet-shape"
+            />
             <LineKindField
                 kind={lineKind}
                 onChange={onLineKindChange}
@@ -95,7 +102,7 @@ export default function ServiceEditor({
             >
                 <span>Add Big</span>
                 <BulletIcon
-                    bullet={createBulletAppearance({ x: 0, y: 0 }, service.symbol, { color: service.color })}
+                    bullet={serviceAppearance(service)}
                     size={LABEL_BULLET_PX}
                 />
                 <span>Bullet</span>

@@ -24,8 +24,8 @@ const map = createMapDocument(
         createLine(b.bullets[0], a.bullets[0], { kind: "turn45", first: "diagonal" }),
     ],
     [
-        { ...A, bigBullets: [{ x: -4, y: 0 }], lineStyle: "striped" },
-        { id: "c", symbol: "C", color: "#007EC5", bigBullets: [], lineStyle: "solid" },
+        { ...A, bigBullets: [{ x: -4, y: 0 }], lineStyle: "striped", bulletShape: "diamond" },
+        { id: "c", symbol: "C", color: "#007EC5", bigBullets: [], lineStyle: "solid", bulletShape: "circle" },
     ],
 );
 
@@ -81,6 +81,11 @@ describe("parseDocument", () => {
         expect(services[0]).toEqual({ ...map.services[0], lineStyle: "solid" });
     });
 
+    it("gives services without a bullet shape, as before version 15, circles", () => {
+        const { services } = parseDocument(withValue(["services", 0, "bulletShape"], undefined));
+        expect(services[0]).toEqual({ ...map.services[0], bulletShape: "circle" });
+    });
+
     it("gives services without an ID, as before version 14, a new one", () => {
         const { services } = parseDocument(withValue(["services", 1, "id"], undefined));
         expect(services[1]).toEqual({ ...map.services[1], id: expect.stringMatching(/^[0-9a-f-]{36}$/) as string });
@@ -119,6 +124,7 @@ describe("parseDocument", () => {
         [["lines", 0, "layer"], 0.5, "lines[0].layer must be a whole number"],
         [["lines", 0, "lineStyle"], "dotted", "lines[0].lineStyle must be one of"],
         [["services", 0, "lineStyle"], null, "services[0].lineStyle must be one of"],
+        [["services", 0, "bulletShape"], "square", "services[0].bulletShape must be one of"],
         [["lines", 1, "to"], "missing", "lines[1].to must be the ID of a bullet"],
         [["lines", 1, "to"], a.bullets[1].id, "lines[1] must join two different bullets"],
         [["services", 0, "bigBullets"], {}, "services[0].bigBullets must be a list"],

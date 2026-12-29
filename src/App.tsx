@@ -35,7 +35,7 @@ import { FormControlLabel, IconButton, Stack, Switch, ToggleButtonGroup, Tooltip
 import BulletIcon from "./components/BulletIcon";
 import { createBulletAppearance } from "./model/bullet";
 import { U_PX } from "./constants/units";
-import { addService, createNewService, isSameBigBullet, serviceTooltip } from "./model/service";
+import { addService, createNewService, isSameBigBullet, serviceAppearance, serviceTooltip } from "./model/service";
 
 /** Kept outside the component so the sidebar does not re-measure it on every render. */
 const APP_TITLE = <AppTitle />;
@@ -288,7 +288,7 @@ export default function App(): JSX.Element {
                             >
                                 <IconButton onClick={() => openService(s.id)}>
                                     <BulletIcon
-                                        bullet={createBulletAppearance({ x: 0, y: 0 }, s.symbol, { color: s.color })}
+                                        bullet={serviceAppearance(s)}
                                         size={U_PX / 2}
                                     />
                                 </IconButton>

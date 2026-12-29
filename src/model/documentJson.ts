@@ -12,8 +12,9 @@ import { isValidStationName, type LabelAlign, type Station, type StationLabel } 
  * 45-degree turns, version 11 the layers of lines, which are on the default
  * layer if they have none, version 12 the big bullets of services, which have
  * none if they do not say, version 13 the styles of lines and services, which
- * are solid if they do not say, and version 14 the IDs of services and the services
- * of lines. Services without an ID get a new one, and lines that do not say belong to
+ * are solid if they do not say, version 14 the IDs of services and the services
+ * of lines, and version 15 the bullet shapes of services, which are circles if they
+ * do not say. Services without an ID get a new one, and lines that do not say belong to
  * the service whose symbol both their bullets have, as they did before, so documents
  * of version 9 are valid as they are.
  */
@@ -125,10 +126,14 @@ function parseBullet(value: unknown, path: string): Bullet {
         id: nonEmptyString(bullet.id, `${path}.id`),
         station: nonEmptyString(bullet.station, `${path}.station`),
         point: parsePoint(bullet.point, `${path}.point`),
-        shape: oneOf(bullet.shape, `${path}.shape`, Object.values(BulletShape)),
+        shape: parseBulletShape(bullet.shape, `${path}.shape`),
         symbol: parseSymbol(bullet.symbol, `${path}.symbol`),
         color: parseColor(bullet.color, `${path}.color`),
     };
+}
+
+function parseBulletShape(value: unknown, path: string): BulletShape {
+    return oneOf(value, path, Object.values(BulletShape));
 }
 
 /** `serviceBetween` gives the service of a line that does not say, from the IDs of its bullets. */
@@ -174,9 +179,13 @@ function parseService(value: unknown, path: string): Service {
     const bigBullets =
         service.bigBullets === undefined ? [] : list(service.bigBullets, `${path}.bigBullets`, parsePoint);
     const lineStyle = parseLineStyle(service.lineStyle, `${path}.lineStyle`);
+    const bulletShape =
+        service.bulletShape === undefined
+            ? BulletShape.CIRCLE
+            : parseBulletShape(service.bulletShape, `${path}.bulletShape`);
     return service.name === undefined
-        ? { id, symbol, color, bigBullets, lineStyle }
-        : { id, symbol, color, name: string(service.name, `${path}.name`), bigBullets, lineStyle };
+        ? { id, symbol, color, bigBullets, lineStyle, bulletShape }
+        : { id, symbol, color, name: string(service.name, `${path}.name`), bigBullets, lineStyle, bulletShape };
 }
 
 function parsePoint(value: unknown, path: string): Point {
