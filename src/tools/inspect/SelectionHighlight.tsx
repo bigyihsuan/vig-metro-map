@@ -4,7 +4,7 @@ import { lineOutlineData } from "../../components/linePathData";
 import BlobShape from "../../components/BlobShape";
 import { StationLabelView } from "../../components/Station";
 import StationAnchorMarker from "../../components/StationAnchorMarker";
-import { transferPathData } from "../../components/transferPathData";
+import { transferOutlineData, transferPathData } from "../../components/transferPathData";
 import {
     BLOB_HALF_WIDTH,
     CELL_PX,
@@ -69,7 +69,10 @@ function LineHighlight({ path }: { path: LinePath }): JSX.Element {
     );
 }
 
-/** Outlines a transfer between stations, and each bullet it joins, unless it is a blob, whose outline goes around them. */
+/** How much less than the gap the mask of a transfer's outline covers, so that it does not eat into the outline's edge. */
+const MASK_SLACK_PX = 0.5;
+
+/** A dashed outline around a transfer between stations, and around each bullet it joins, unless it is a blob, whose outline goes around them. */
 export function TransferHighlight({
     document,
     transfer,
@@ -78,30 +81,16 @@ export function TransferHighlight({
     transfer: Transfer;
 }): JSX.Element | null {
     const maskId = useId();
+    const stroke = useHighlightStroke();
     const path = transferPath(document, transfer);
     if (!path) return null;
     const positions = transfer.kind === "blob" ? [] : (transferPositions(document, transfer) ?? []);
-    /** The transfer's shape, and some way around it. */
-    const shape = (color: string, aroundPx: number) => {
-        if (path.kind === "blob") {
-            return (
-                <BlobShape
-                    spine={path.spine}
-                    halfWidthPx={BLOB_HALF_WIDTH + aroundPx}
-                    color={color}
-                />
-            );
-        }
-        const width = path.kind === "thin" ? THIN_TRANSFER_WIDTH : DOTTED_TRANSFER_WIDTH;
-        return (
-            <path
-                d={transferPathData(path)}
-                fill="none"
-                stroke={color}
-                strokeWidth={width + aroundPx * 2}
-            />
-        );
-    };
+    const halfWidth = {
+        thin: THIN_TRANSFER_WIDTH / 2,
+        dotted: DOTTED_TRANSFER_WIDTH / 2,
+        blob: BLOB_HALF_WIDTH,
+    }[path.kind];
+    const insideHalfWidth = halfWidth + GAP_PX - MASK_SLACK_PX;
 
     // Given in full, as the default is measured from the path's box, which has no height or width if it is straight.
     const points = pathStrokes(path).flat();
@@ -115,7 +104,7 @@ export function TransferHighlight({
     };
     return (
         <>
-            {/* Leaves only the edges of a wider shape, and none of it over the bullets. */}
+            {/* Leaves out what is inside of the outline, where parts of it run into each other, or over the bullets. */}
             <mask
                 id={maskId}
                 maskUnits="userSpaceOnUse"
@@ -125,18 +114,36 @@ export function TransferHighlight({
                     {...area}
                     fill={Color.WHITE}
                 />
-                {shape(Color.BLACK, GAP_PX)}
+                {path.kind === "blob" ? (
+                    <BlobShape
+                        spine={path.spine}
+                        halfWidthPx={insideHalfWidth}
+                        color={Color.BLACK}
+                    />
+                ) : (
+                    <path
+                        d={transferPathData(path)}
+                        fill="none"
+                        stroke={Color.BLACK}
+                        strokeWidth={insideHalfWidth * 2}
+                    />
+                )}
                 {positions.map((p, i) => (
                     <circle
                         key={i}
                         cx={p.x * CELL_PX}
                         cy={p.y * CELL_PX}
-                        r={U_PX / 2 + GAP_PX}
+                        r={U_PX / 2 + GAP_PX + STROKE_PX}
                         fill={Color.BLACK}
                     />
                 ))}
             </mask>
-            <g mask={`url(#${maskId})`}>{shape(Color.BLACK, GAP_PX + STROKE_PX)}</g>
+            <g mask={`url(#${maskId})`}>
+                <path
+                    d={transferOutlineData(path, halfWidth + GAP_PX + STROKE_PX / 2)}
+                    {...stroke}
+                />
+            </g>
             {positions.map((position, i) => (
                 <BulletHighlight
                     key={i}
@@ -192,8 +199,14 @@ export function LabelHighlight({ label }: { label: StationLabel }): JSX.Element 
     );
 }
 
-/** Outlines every bullet of a station and its label. */
-export function StationHighlight({ station }: { station: Station }): JSX.Element {
+type StationHighlightProps = {
+    station: Station;
+    /** Outlines the label even if it is hidden, for tools that show it as a ghost. */
+    showHiddenLabel?: boolean;
+};
+
+/** Outlines every bullet of a station and its label, unless that is hidden. */
+export function StationHighlight({ station, showHiddenLabel = false }: StationHighlightProps): JSX.Element {
     return (
         <>
             {bulletPositions(station).map((position, i) => (
@@ -202,7 +215,7 @@ export function StationHighlight({ station }: { station: Station }): JSX.Element
                     position={position}
                 />
             ))}
-            <LabelHighlight label={station.label} />
+            {(!station.label.hidden || showHiddenLabel) && <LabelHighlight label={station.label} />}
         </>
     );
 }
@@ -210,7 +223,7 @@ export function StationHighlight({ station }: { station: Station }): JSX.Element
 /**
  * Outlines the selection on the map: the selected element, or every station of
  * a group. A selected station's anchor is marked too, and the point its label is
- * aligned to.
+ * aligned to; if its label is hidden, its bullets are outlined instead.
  */
 export default function SelectionHighlight({
     document,
@@ -235,8 +248,14 @@ export default function SelectionHighlight({
             station && (
                 <>
                     <StationAnchorMarker point={station.anchor} />
-                    <LabelAnchor point={station.label.point} />
-                    <LabelHighlight label={station.label} />
+                    {station.label.hidden ? (
+                        <StationHighlight station={station} />
+                    ) : (
+                        <>
+                            <LabelAnchor point={station.label.point} />
+                            <LabelHighlight label={station.label} />
+                        </>
+                    )}
                 </>
             )
         );

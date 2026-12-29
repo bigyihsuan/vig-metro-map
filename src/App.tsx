@@ -41,6 +41,9 @@ import { createBulletAppearance } from "./model/bullet";
 import { U_PX } from "./constants/units";
 import { addService, createNewService, isSameBigBullet, serviceAppearance, serviceTooltip } from "./model/service";
 
+/** The tools that show hidden station labels as ghosts, since they work on labels or stations as a whole. */
+const SHOW_HIDDEN_LABELS: readonly Tool[] = [Tool.MOVE, Tool.ROTATE, Tool.MOVE_ANCHOR, Tool.DELETE];
+
 /** Kept outside the component so the sidebar does not re-measure it on every render. */
 const APP_TITLE = <AppTitle />;
 
@@ -419,6 +422,7 @@ export default function App(): JSX.Element {
                                     key={station.id}
                                     station={station}
                                     inspectable
+                                    showHiddenLabel={SHOW_HIDDEN_LABELS.includes(activeTool)}
                                 />
                             ))}
                         {Object.entries(tools).map(([tool, controller]) => (

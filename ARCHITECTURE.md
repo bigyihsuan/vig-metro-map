@@ -164,6 +164,11 @@ The label of a station is a string of text that may include line breaks.
 It may be placed anywhere relative to the station itself, to allow reducing overlaps on the map.
 The position of the station label is the horizontal and vertical center of the text.
 
+A label may be hidden, such as when stations joined by a transfer share a name.
+This is stored on the station's label, so it applies whichever transfers the station is in, and stays if they are deleted.
+A hidden label is not drawn, except as a ghost while one of the manipulation tools other than Inspect is active
+(Move, Rotate, Delete, and Move Anchor), where it can be clicked like any other label.
+
 ### Stations with multiple bullets: Thick transfers
 
 A station with two or more bullets always has those bullets arranged in a line
@@ -188,7 +193,9 @@ There are three kinds:
 - Blob: A white blob with black outline that surrounds all bullets in the stations.
 
 All inter-station transfers by default show all stations' labels.
-Station labels may be hidden in the station transfer inspector (planned).
+Station labels may be hidden in the transfer's inspector:
+each station in it has an eye button, open while its label is shown and struck out while it is hidden.
+Another eye button above the list hides all of the transfer's labels, or shows them all if they are all hidden.
 
 Transfers are drawn above lines and big bullets, and beneath stations.
 Add transfers by activating the "Add Transfer" tool in the sidebar, which has a button for each kind of transfer.
@@ -361,7 +368,7 @@ All non-tile elements on the map are clickable (bullets, station labels, lines, 
 When clicked, a dialog appears over the sidebar that shows various properties (_except_ for position) of the inspected element.
 (If the sidebar is closed, the dialog forces the sidebar open. When the dialog is closed, it closes the sidebar with it.)
 The dialog allows for changing the shown properties, shows changes to the element live.
-The inspected element is outlined on the map.
+The inspected element is outlined on the map with a dashed line, whichever kind of element it is.
 Clicking another element inspects it instead; clicking empty map, the dialog's close button, Enter or Escape closes the dialog.
 
 ##### Inspecting Bullets
@@ -371,7 +378,8 @@ It includes a link to the station that owns the bullet.
 
 ##### Inspecting Stations
 
-Inspecting a station allows the user to edit its label and its text anchor.
+Inspecting a station allows the user to edit its label and its text anchor, and to [hide the label](#station-label) with an eye button.
+While the label is hidden, the station's bullets are outlined instead of it.
 It includes buttons to add more bullets, move the entire station, move only its label, rotate the station bullets, and move the anchor (for diagonal stations).
 A list of bullets that the station owns is included, and one of its transfers, if it has any.
 It also has a button for deleting the station. A pop-up asks the user to confirm, saying how much is deleted.

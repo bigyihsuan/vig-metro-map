@@ -6,7 +6,7 @@ import { distance, type Position } from "../model/point";
  * How far the centers of the circles that round off a blob's inner corners are from its
  * spine, in cells. All of its edges there turn around the same center, so its outline keeps its width.
  */
-const CORNER_CENTER = (P_PX * 7.5) / CELL_PX;
+export const CORNER_CENTER = (P_PX * 7.5) / CELL_PX;
 
 /** An SVG path's coordinates for a position in cells. */
 const at = (p: Position) => `${p.x * CELL_PX} ${p.y * CELL_PX}`;

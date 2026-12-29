@@ -128,3 +128,15 @@ export function alignStationLabel(doc: MapDocument, stationId: string, align: La
     const station = doc.stations[i];
     return { ...doc, stations: doc.stations.with(i, { ...station, label: { ...station.label, align } }) };
 }
+
+/** The document with the labels of the stations with these IDs hidden, or shown. Unchanged if they all are already. */
+export function setLabelsHidden(doc: MapDocument, stationIds: readonly string[], hidden: boolean): MapDocument {
+    const changes = (s: Station) => stationIds.includes(s.id) && (s.label.hidden ?? false) !== hidden;
+    if (!doc.stations.some(changes)) return doc;
+    // Only hidden labels say so.
+    const value = hidden || undefined;
+    return {
+        ...doc,
+        stations: doc.stations.map((s) => (changes(s) ? { ...s, label: { ...s.label, hidden: value } } : s)),
+    };
+}

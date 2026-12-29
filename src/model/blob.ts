@@ -155,7 +155,7 @@ function placeOn(p: Position, { from, to }: LineEnds): { along: number; off: num
 }
 
 /** The segments, with each divided wherever another one ends on it. */
-function splitWhereMet(segments: readonly LineEnds[]): LineEnds[] {
+export function splitWhereMet(segments: readonly LineEnds[]): LineEnds[] {
     const ends = segments.flatMap(({ from, to }) => [from, to]);
     return segments.flatMap((segment) => {
         const stops = ends

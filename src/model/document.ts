@@ -5,7 +5,7 @@ import { bulletPositions, isValidStation, slotPosition, type Station } from "./s
 import { transfersWithout, type Transfer } from "./transfer";
 
 /** Schema version of the map document. Bump when its JSON shape changes. */
-export const MAP_DOCUMENT_VERSION = 18;
+export const MAP_DOCUMENT_VERSION = 19;
 
 /**
  * The editable map: the single source of truth that the SVG is rendered

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { transferDots, transferPathData } from "../components/transferPathData";
+import { transferDots, transferOutlineData, transferPathData } from "../components/transferPathData";
 import { CELL_PX, DOTTED_TRANSFER_WIDTH, U_PX } from "../constants/units";
 import { createBulletAppearance } from "./bullet";
 import { createMapDocument, deleteBullet, deleteStation, type MapDocument } from "./document";
@@ -97,6 +97,37 @@ describe("transferPathData", () => {
     it("rounds two corners less where they share a short part", () => {
         const d = transferPathData({ kind: "thin", strokes: [[p(0, 0), p(0, 2), p(0.5, 2), p(0.5, 4)]] });
         expect(d.match(/A \S+/g)).toEqual([`A ${CELL_PX / 4}`, `A ${CELL_PX / 4}`]);
+    });
+});
+
+describe("transferOutlineData", () => {
+    const AROUND = 10;
+    /** The points of an outline, in world pixels, without the centers or sizes of its arcs. */
+    const outlinePoints = (d: string) =>
+        [...d.matchAll(/(\S+) (\S+)(?= [LAZ])/g)].map(([, x, y]) => ({ x: Number(x), y: Number(y) }));
+
+    it("goes around a branched thin transfer in one path", () => {
+        const path = transferPath(branched, branched.transfers[0])!;
+        const d = transferOutlineData(path, AROUND);
+        expect(d.match(/Z/g)).toHaveLength(1);
+        // It turns back at each of the three bullets, on both sides of the leg there.
+        for (const { x, y } of [p(2, 0), p(9, 0), p(6, 0)]) {
+            for (const side of [-AROUND, AROUND]) {
+                const target = { x: x * CELL_PX + side, y: y * CELL_PX };
+                expect(outlinePoints(d).some((q) => Math.hypot(q.x - target.x, q.y - target.y) < 0.01)).toBe(true);
+            }
+        }
+    });
+
+    it("keeps its distance from a bent dotted transfer on both sides", () => {
+        const arc = { from: p(0, 0), to: p(6, 0), bend: 90 };
+        const d = transferOutlineData({ kind: "dotted", ...arc }, AROUND);
+        expect(d.match(/Z/g)).toHaveLength(1);
+        const radius = 3 * CELL_PX;
+        for (const { x, y } of outlinePoints(d)) {
+            const off = Math.abs(Math.hypot(x - radius, y) - radius);
+            expect(Math.abs(off - AROUND)).toBeLessThan(0.5);
+        }
     });
 });
 

@@ -167,6 +167,7 @@ export default function useMoveTool(
                     <StationView
                         station={shown}
                         ghost={moving}
+                        showHiddenLabel
                     />
                     {shown.bullets
                         .filter((b) => moving.bullets.has(b.id))

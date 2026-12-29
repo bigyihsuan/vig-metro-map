@@ -16,7 +16,8 @@ import { MAX_BEND, type Transfer, type TransferKind } from "./transfer";
  * are solid if they do not say, version 14 the IDs of services and the services
  * of lines, version 15 the bullet shapes of services, which are circles if they
  * do not say, version 16 the transfers between stations, of which there are none if there is
- * no list, version 17 dotted transfers, and version 18 blob ones. Services without an ID get a new one, and lines that do not say belong to
+ * no list, version 17 dotted transfers, version 18 blob ones, and version 19
+ * hidden station labels, which are shown if they do not say. Services without an ID get a new one, and lines that do not say belong to
  * the service whose symbol both their bullets have, as they did before, so documents
  * of version 9 are valid as they are.
  */
@@ -140,9 +141,14 @@ function parseLabel(value: unknown, path: string): StationLabel {
     const name = string(label.name, `${path}.name`);
     if (!isValidStationName(name)) fail(`${path}.name`, "must not be blank");
     const point = parsePoint(label.point, `${path}.point`);
-    return label.align === undefined
-        ? { name, point }
-        : { name, point, align: parseAlign(label.align, `${path}.align`) };
+    const { hidden } = label;
+    if (hidden !== undefined && typeof hidden !== "boolean") fail(`${path}.hidden`, "must be true or false");
+    return {
+        name,
+        point,
+        ...(label.align !== undefined && { align: parseAlign(label.align, `${path}.align`) }),
+        ...(hidden && { hidden }),
+    };
 }
 
 function parseAlign(value: unknown, path: string): LabelAlign {

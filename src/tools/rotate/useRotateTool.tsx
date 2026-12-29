@@ -86,6 +86,7 @@ export default function useRotateTool(
                 <StationHighlight
                     key={s.id}
                     station={s}
+                    showHiddenLabel
                 />
             )),
         };
@@ -107,8 +108,12 @@ export default function useRotateTool(
                         <StationView
                             station={s}
                             ghost={{ bullets: new Set(s.bullets.map((b) => b.id)), label: true, bars: true }}
+                            showHiddenLabel
                         />
-                        <StationHighlight station={s} />
+                        <StationHighlight
+                            station={s}
+                            showHiddenLabel
+                        />
                     </g>
                 ))}
                 <PivotMarker point={pivot} />

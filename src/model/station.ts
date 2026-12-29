@@ -22,9 +22,10 @@ export const DEFAULT_LABEL_ALIGN: LabelAlign = { horizontal: "center", vertical:
 /**
  * A station's name and where it is drawn. The name may contain line breaks;
  * `align` says how the text sits against the point, `DEFAULT_LABEL_ALIGN`
- * (centered both ways) if omitted.
+ * (centered both ways) if omitted. A `hidden` label is left off the map, but
+ * keeps its place: tools that manipulate stations show it as a ghost.
  */
-type StationLabel = { name: string; point: Point; align?: LabelAlign };
+type StationLabel = { name: string; point: Point; align?: LabelAlign; hidden?: boolean };
 
 export function createStationLabel(name: string, point: Point, align?: LabelAlign): StationLabel {
     return { name, point, align };

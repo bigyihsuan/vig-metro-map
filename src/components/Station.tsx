@@ -102,14 +102,22 @@ type StationViewProps = {
     inspectable?: boolean;
     /** Parts to draw translucent; none if omitted. */
     ghost?: StationGhost;
+    /** Draws the label translucent if it is hidden, rather than not at all. */
+    showHiddenLabel?: boolean;
 };
 
 /**
  * Renders a station in world coordinates: its transfer bars (thick between
  * neighboring bullets, thin across gaps), its
- * bullets on top of them, and its label.
+ * bullets on top of them, and its label, unless that is hidden.
  */
-export default function StationView({ station, inspectable = false, ghost }: StationViewProps): JSX.Element {
+export default function StationView({
+    station,
+    inspectable = false,
+    ghost,
+    showHiddenLabel = false,
+}: StationViewProps): JSX.Element {
+    const { hidden = false } = station.label;
     // A wholly translucent station is faded as one, so its bars do not show through its bullets.
     const whole =
         ghost !== undefined && ghost.bars && ghost.label && station.bullets.every((b) => ghost.bullets.has(b.id));
@@ -141,11 +149,13 @@ export default function StationView({ station, inspectable = false, ghost }: Sta
                     elementRef={inspectable ? { kind: "bullet", id: bullet.id } : undefined}
                 />
             ))}
-            <StationLabelView
-                label={station.label}
-                ghost={part?.label}
-                elementRef={inspectable ? { kind: "stationLabel", station: station.id } : undefined}
-            />
+            {(!hidden || showHiddenLabel) && (
+                <StationLabelView
+                    label={station.label}
+                    ghost={!whole && (hidden || part?.label)}
+                    elementRef={inspectable ? { kind: "stationLabel", station: station.id } : undefined}
+                />
+            )}
         </g>
     );
 }

@@ -28,6 +28,7 @@ import {
     getTransfer,
     renameStation,
     replaceBullet,
+    setLabelsHidden,
     type ElementRef,
 } from "../../model/elementRef";
 import { moveLineLayer, recolorLine, setLineStyle } from "../../model/line";
@@ -47,6 +48,7 @@ import {
 } from "../../model/transfer";
 import type { ToolContext } from "../tool";
 import BendField from "./BendField";
+import LabelVisibilityButton from "./LabelVisibilityButton";
 import LayerField from "./LayerField";
 import TrunkField from "./TrunkField";
 
@@ -133,6 +135,7 @@ export default function Inspector({
                 document={document}
                 station={station}
                 onRename={(name) => updateDocument((doc) => renameStation(doc, station.id, name))}
+                onHideLabel={(hidden) => updateDocument((doc) => setLabelsHidden(doc, [station.id], hidden))}
                 onAlign={(align) => updateDocument((doc) => alignStationLabel(doc, station.id, align))}
                 onSelect={onSelect}
                 onDone={onDone}
@@ -180,15 +183,42 @@ export default function Inspector({
     if (selected.kind === "transfer") {
         const transfer = getTransfer(document, selected);
         if (!transfer) return null;
+        const stations = joinedStations(document, transfer);
+        const hideLabels = (of: readonly Station[], hidden: boolean) =>
+            updateDocument((doc) =>
+                setLabelsHidden(
+                    doc,
+                    of.map((s) => s.id),
+                    hidden,
+                ),
+            );
+        const labelButton = (station: Station) => (
+            <LabelVisibilityButton
+                hidden={station.label.hidden ?? false}
+                of={singleLine(station.label.name)}
+                onChange={(hidden) => hideLabels([station], hidden)}
+            />
+        );
+        /** Hides every label while any is shown, and otherwise shows them all. */
+        const allLabelsButton = (
+            <LabelVisibilityButton
+                hidden={stations.every((s) => s.label.hidden)}
+                onChange={(hidden) => hideLabels(stations, hidden)}
+            />
+        );
         if (transfer.kind === "blob") {
             return (
                 <Fields onDone={onDone}>
-                    <LinkSection label="Stations">
-                        {joinedStations(document, transfer).map((station) => (
+                    <LinkSection
+                        label="Stations"
+                        action={allLabelsButton}
+                    >
+                        {stations.map((station) => (
                             <StationLink
                                 key={station.id}
                                 station={station}
                                 onSelect={onSelect}
+                                action={labelButton(station)}
                             />
                         ))}
                     </LinkSection>
@@ -215,13 +245,17 @@ export default function Inspector({
                         onChange={(bend) => updateDocument((doc) => setTransferBend(doc, transfer.id, bend))}
                     />
                 )}
-                <LinkSection label="Bullets">
+                <LinkSection
+                    label="Bullets"
+                    action={allLabelsButton}
+                >
                     {transferBullets(document, transfer).map(({ bullet, station }) => (
                         <BulletLink
                             key={bullet.id}
                             bullet={bullet}
                             text={singleLine(station.label.name)}
                             onSelect={onSelect}
+                            action={labelButton(station)}
                         />
                     ))}
                 </LinkSection>
@@ -294,6 +328,7 @@ type StationInspectorProps = {
     station: Station;
     /** Called with each valid name as it is typed. */
     onRename: (name: string) => void;
+    onHideLabel: (hidden: boolean) => void;
     onAlign: (align: LabelAlign) => void;
     onSelect: (ref: ElementRef) => void;
     onDone: () => void;
@@ -310,6 +345,7 @@ function StationInspector({
     document,
     station,
     onRename,
+    onHideLabel,
     onAlign,
     onSelect,
     onDone,
@@ -333,20 +369,28 @@ function StationInspector({
                 onDone={onDone}
                 doneDisabled={!valid}
             >
-                <TextField
-                    label="Station name"
-                    size="small"
-                    autoFocus
-                    multiline
-                    value={name}
-                    error={!valid}
-                    helperText={valid ? "Shift+Enter for a new line" : "A station needs a name"}
-                    onChange={(e) => {
-                        const next = e.target.value;
-                        setName(next);
-                        if (isValidStationName(next)) onRename(next);
-                    }}
-                />
+                <Box sx={{ display: "flex", alignItems: "flex-start", gap: 0.5 }}>
+                    <TextField
+                        label="Station name"
+                        size="small"
+                        fullWidth
+                        autoFocus
+                        multiline
+                        value={name}
+                        error={!valid}
+                        helperText={valid ? "Shift+Enter for a new line" : "A station needs a name"}
+                        onChange={(e) => {
+                            const next = e.target.value;
+                            setName(next);
+                            if (isValidStationName(next)) onRename(next);
+                        }}
+                    />
+                    <LabelVisibilityButton
+                        hidden={station.label.hidden ?? false}
+                        of={singleLine(station.label.name)}
+                        onChange={onHideLabel}
+                    />
+                </Box>
                 <LabelAlignField
                     align={station.label.align}
                     onChange={onAlign}
@@ -448,17 +492,27 @@ function ActionButton({ action, onClick, color = "primary", children }: ActionBu
     );
 }
 
+type LinkSectionProps = {
+    label: string;
+    /** A button across from the caption, for all the rows. */
+    action?: ReactNode;
+    children: ReactNode;
+};
+
 /** A captioned list of links to other elements. */
-function LinkSection({ label, children }: { label: string; children: ReactNode }): JSX.Element {
+function LinkSection({ label, action, children }: LinkSectionProps): JSX.Element {
     return (
         <Box>
-            <Typography
-                variant="caption"
-                color="text.secondary"
-                component="div"
-            >
-                {label}
-            </Typography>
+            <Box sx={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
+                <Typography
+                    variant="caption"
+                    color="text.secondary"
+                    component="div"
+                >
+                    {label}
+                </Typography>
+                {action}
+            </Box>
             <List
                 dense
                 disablePadding
@@ -474,16 +528,18 @@ type LinkProps = {
     icon?: ReactNode;
     text: string;
     onClick: () => void;
+    /** A button beside the link, for the element it leads to. */
+    action?: ReactNode;
 };
 
 /** One row of a LinkSection: opens another element's inspector, or a service's dialog. */
-function Link({ icon, text, onClick }: LinkProps): JSX.Element {
-    return (
+function Link({ icon, text, onClick, action }: LinkProps): JSX.Element {
+    const link = (
         // Marked as an action so Enter on it follows the link instead of closing the dialog.
         <ListItemButton
             data-action="link"
             onClick={onClick}
-            sx={{ borderRadius: 1, px: 1 }}
+            sx={{ borderRadius: 1, px: 1, minWidth: 0 }}
         >
             {icon && <ListItemIcon sx={{ minWidth: LINK_ICON_PX + 12 }}>{icon}</ListItemIcon>}
             <ListItemText
@@ -496,13 +552,29 @@ function Link({ icon, text, onClick }: LinkProps): JSX.Element {
             />
         </ListItemButton>
     );
+    return (
+        <Box
+            component="li"
+            sx={{ display: "flex", alignItems: "center" }}
+        >
+            {link}
+            {action}
+        </Box>
+    );
 }
 
-function StationLink({ station, onSelect }: { station: Station; onSelect: (ref: ElementRef) => void }): JSX.Element {
+type StationLinkProps = {
+    station: Station;
+    onSelect: (ref: ElementRef) => void;
+    action?: ReactNode;
+};
+
+function StationLink({ station, onSelect, action }: StationLinkProps): JSX.Element {
     return (
         <Link
             text={singleLine(station.label.name)}
             onClick={() => onSelect({ kind: "stationLabel", station: station.id })}
+            action={action}
         />
     );
 }
@@ -527,9 +599,10 @@ type BulletLinkProps = {
     /** What to call it, if not by its symbol. */
     text?: string;
     onSelect: (ref: ElementRef) => void;
+    action?: ReactNode;
 };
 
-function BulletLink({ bullet, text, onSelect }: BulletLinkProps): JSX.Element {
+function BulletLink({ bullet, text, onSelect, action }: BulletLinkProps): JSX.Element {
     return (
         <Link
             icon={
@@ -540,6 +613,7 @@ function BulletLink({ bullet, text, onSelect }: BulletLinkProps): JSX.Element {
             }
             text={text ?? (bullet.symbol === "" ? "No symbol" : `${bullet.symbol} bullet`)}
             onClick={() => onSelect({ kind: "bullet", id: bullet.id })}
+            action={action}
         />
     );
 }

@@ -12,6 +12,7 @@ import {
     alignStationLabel,
     renameStation,
     replaceBullet,
+    setLabelsHidden,
     type ElementRef,
 } from "./elementRef";
 import { createStation } from "./station";
@@ -113,5 +114,30 @@ describe("alignStationLabel", () => {
 
     it("leaves the document alone for a missing station", () => {
         expect(alignStationLabel(doc, "missing", { horizontal: "right", vertical: "top" })).toBe(doc);
+    });
+});
+
+describe("setLabelsHidden", () => {
+    const wallSt = createStation({ name: "Wall St", point: { x: 5, y: 1 } }, [
+        createBulletAppearance({ x: 5, y: 0 }, "4"),
+    ]);
+    const two = createMapDocument([fulton, wallSt]);
+
+    it("hides only the labels of the given stations", () => {
+        const out = setLabelsHidden(two, [fulton.id], true);
+        expect(out.stations[0].label).toEqual({ ...fulton.label, hidden: true });
+        expect(out.stations[1]).toBe(wallSt);
+    });
+
+    it("shows labels again as they were", () => {
+        const both = [fulton.id, wallSt.id];
+        expect(setLabelsHidden(setLabelsHidden(two, both, true), both, false)).toEqual(two);
+    });
+
+    it("leaves the document alone when nothing changes", () => {
+        const hidden = setLabelsHidden(two, [fulton.id], true);
+        expect(setLabelsHidden(hidden, [fulton.id], true)).toBe(hidden);
+        expect(setLabelsHidden(two, [fulton.id, "missing"], false)).toBe(two);
+        expect(setLabelsHidden(two, ["missing"], true)).toBe(two);
     });
 });

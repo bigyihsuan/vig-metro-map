@@ -42,7 +42,10 @@ export default function useMoveAnchorTool(
         hiddenStations: [station.id],
         gridLayer: (
             <>
-                <StationView station={shown} />
+                <StationView
+                    station={shown}
+                    showHiddenLabel
+                />
                 <StationAnchorMarker point={shown.anchor} />
             </>
         ),

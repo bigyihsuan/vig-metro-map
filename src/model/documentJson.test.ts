@@ -109,6 +109,13 @@ describe("parseDocument", () => {
         expect(parseDocument(withValue(["transfers"], undefined))).toEqual({ ...map, transfers: [] });
     });
 
+    it("keeps labels hidden, and rejects a value that is not a boolean", () => {
+        const parsed = parseDocument(withValue(["stations", 0, "label", "hidden"], true));
+        expect(parsed.stations.map((s) => s.label.hidden)).toEqual([true, undefined]);
+        expect(parseDocument(serializeDocument(parsed))).toEqual(parsed);
+        expect(() => parseDocument(withValue(["stations", 0, "label", "hidden"], "yes"))).toThrow(DocumentParseError);
+    });
+
     it("leaves lines that say they have no service without one", () => {
         expect(parseDocument(withValue(["lines", 0, "service"], null)).lines[0].service).toBeNull();
     });
