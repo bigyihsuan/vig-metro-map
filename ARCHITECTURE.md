@@ -11,6 +11,8 @@
     - [Station Label](#station-label)
     - [Stations with multiple bullets: Thick transfers](#stations-with-multiple-bullets-thick-transfers)
     - [Inter-station Transfers](#inter-station-transfers)
+      - [Placing Transfers](#placing-transfers)
+      - [Editing Transfers](#editing-transfers)
   - [Lines](#lines)
     - [Line Styling](#line-styling)
       - [Striped Lines](#striped-lines)
@@ -171,11 +173,26 @@ Instead of the thick black line, a thin `1p`-wide black line is drawn instead, s
 
 An inter-station transfer is a line or blob that links together two or more differently-named stations.
 
-There are two kinds:
+There are three kinds:
 
 - Thin: A thin `1p` black line that connects two bullets between stations.
-- Dotted: A dotted `1p` wide black line similar to Thin.
+- Dotted: A `1p` wide curved dotted black line.
 - Blob: A white blob with black outline that surrounds all bullets in the stations.
+
+All inter-station transfers by default show all stations' labels.
+Station labels may be hidden in the station transfer inspector.
+
+Add transfers by activating the "Add Transfer" tool in the sidebar. The user can then select which transfer to place.
+
+#### Placing Transfers
+
+Thin and Dotted transfers link between bullets; when these are selected the user clicks between bullets to create the transfer.
+
+Blob transfers work on entire stations; the user clicks similar to stations, but the transfer works on all bullets of the station.
+
+#### Editing Transfers
+
+The station transfer inspector may be viewed by inspecting any station that has the transfer, then clicking the transfer listing in the sidebar.
 
 ## Lines
 
