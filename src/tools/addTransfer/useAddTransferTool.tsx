@@ -27,7 +27,8 @@ import {
     transferAt,
     transferPositions,
     trunkThrough,
-    type TransferKind,
+    type DottedTransfer,
+    type ThinTransfer,
     type TransferPath,
     type TransferTrunk,
 } from "../../model/transfer";
@@ -40,7 +41,7 @@ type Start = { kind: "bullet" | "transfer"; id: string };
 
 type AddTransferOptions = {
     /** Kind of transfer to add. */
-    kind: TransferKind;
+    kind: (ThinTransfer | DottedTransfer)["kind"];
     /**
      * ID of the transfer to add a branch to, when its inspector starts the tool.
      * Adding it then leaves the tool. Null starts with nothing picked.

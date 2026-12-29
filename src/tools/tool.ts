@@ -8,7 +8,8 @@ import type { BigBulletRef } from "../model/service";
  * Editor tools, selectable from the sidebar, except Add Bullet, which a
  * station's inspector starts, as it does Move Anchor. An inspector can also start Move and Rotate for
  * its station or group. Service is started by a service in the sidebar's list,
- * and its dialog starts Add Big Bullet. A transfer's inspector starts Add Transfer to add a branch. Editor state, not map content.
+ * and its dialog starts Add Big Bullet. A transfer's inspector starts
+ * Add Transfer to add a branch, or Add Blob to add a station. Editor state, not map content.
  * Exactly one tool is active. Inspect is the default: deselecting any other
  * tool returns to it, except Add Big Bullet, which returns to Service.
  */
@@ -17,6 +18,7 @@ export const Tool = {
     ADD_BULLET: "addBullet",
     ADD_STATION: "addStation",
     ADD_TRANSFER: "addTransfer",
+    ADD_BLOB: "addBlob",
     SERVICE: "service",
     ADD_BIG_BULLET: "addBigBullet",
     MOVE: "move",

@@ -13,6 +13,7 @@
     - [Inter-station Transfers](#inter-station-transfers)
       - [Thin transfers](#thin-transfers)
       - [Dotted transfers](#dotted-transfers)
+      - [Blob transfers](#blob-transfers)
       - [Placing Transfers](#placing-transfers)
       - [Editing Transfers](#editing-transfers)
   - [Lines](#lines)
@@ -38,6 +39,7 @@
       - [Add Bullet](#add-bullet)
       - [Add Station](#add-station)
       - [Add Transfer](#add-transfer)
+      - [Add Blob](#add-blob)
     - [Services](#services)
       - [Turns](#turns)
       - [Big Bullets](#big-bullets)
@@ -55,6 +57,7 @@ Elements have stable IDs where they are referenced by other elements; map positi
 A line is stored as the ID of its [service](#services), its color, its [style](#line-styling), its shape (straight, or a 90- or 45-degree turn and which way it starts), its [layer](#layers), and the IDs of the two bullets it joins,
 so it follows them when they move.
 A [transfer](#inter-station-transfers) is stored as its kind, the IDs of the bullets it joins, and its trunk if it is thin, or its bend if it is dotted.
+A blob is stored as the IDs of the stations it joins instead.
 Where a bullet is off the grid, its position is worked out from its station's anchor, not stored.
 
 The document is the source of truth: React SVG is rendered from it,
@@ -182,7 +185,7 @@ There are three kinds:
 
 - Thin: A thin `1p` black line that connects two or more bullets, each of a different station.
 - Dotted: A `2p` wide curved dotted black line that connects two bullets of different stations.
-- Blob (planned): A white blob with black outline that surrounds all bullets in the stations.
+- Blob: A white blob with black outline that surrounds all bullets in the stations.
 
 All inter-station transfers by default show all stations' labels.
 Station labels may be hidden in the station transfer inspector (planned).
@@ -222,12 +225,32 @@ The bend goes by where the bullets are, so the arc keeps its shape when they are
 
 The dots are `2p` in diameter with gaps of about the same width, evenly spaced from just outside one bullet to just outside the other.
 
+#### Blob transfers
+
+A blob transfer surrounds every bullet of two or more whole stations, including bullets that are added to them later.
+Its `1/2p` black outline is `1p` away from the bullets, and its inside is white (TODO: base tile background).
+Its ends and outer corners are round, and its inner corners are rounded as far as there is room.
+It is drawn over thin and dotted transfers, which therefore end at its edge (e.g. Times Sq-42 St).
+A station is in at most one blob.
+
+The shape is worked out from where the stations are, not stored. It is drawn along a spine through all of their bullets.
+The bullets of each station are joined as they are by its thick transfers. The stations are then joined one after another, each time by the first of these that is possible,
+and the shortest one of its kind:
+
+1. Straight, on along the row of bullets of either station (e.g. 14 St-Union Sq), horizontally, vertically or at 45 degrees. A station with one bullet may be joined in any of these directions.
+2. A branch at a right angle to the spine so far (e.g. the A C at Fulton St).
+3. Straight, across the rows of both stations.
+4. With a 45-degree turn.
+
+Bullets that are up to half a cell out of line are still joined straight, at a slight slant (e.g. Jackson Hts).
+
 #### Placing Transfers
 
 Thin and Dotted transfers link between bullets; when these are selected the user clicks between bullets to create the transfer
 (see [Add Transfer](#add-transfer)).
 
-Blob transfers work on entire stations; the user clicks similar to stations, but the transfer works on all bullets of the station.
+Blob transfers work on entire stations; the user clicks on any bullet or the label of each station, and the transfer works on all bullets of the station
+(see [Add Blob](#add-blob)).
 
 #### Editing Transfers
 
@@ -237,6 +260,7 @@ or by inspecting the transfer itself on the map.
 It allows the user to change the trunk's direction, which also puts the trunk back on the first bullet, and to move the trunk by one cell at a time.
 For a dotted transfer, it has a slider for the bend instead, and no button to add a branch.
 It lists the bullets that the transfer joins, and has buttons to add a branch and to delete the transfer.
+For a blob, it lists the stations instead, and has buttons to add a station and to delete the transfer.
 
 ## Lines
 
@@ -537,6 +561,19 @@ A dotted transfer is added in the same way, except:
 - Clicking an empty cell bends it to run through that cell, as nearly as whole degrees and a half circle allow.
 - Pressing F bends it to the other side.
 - Clicking on a transfer does not make a branch.
+
+#### Add Blob
+
+The Add Blob tool adds [blob transfers](#blob-transfers) around stations.
+
+1. The user activates the tool.
+2. The user clicks on a station, by one of its bullets or its label. It is outlined.
+3. The user clicks on another station to join it to the first in a blob. The blob is shown while the cursor is on one of the station's bullets.
+   Clicking on more stations joins them to the same blob.
+4. Clicking on an empty cell lets go of the blob, so that the user can start another.
+
+If either station is in a blob already, the other joins that blob. If both are in different blobs, the two become one.
+The blob's inspector also has an Add Station button for this, which returns to the inspector once a station is added.
 
 ### Services
 

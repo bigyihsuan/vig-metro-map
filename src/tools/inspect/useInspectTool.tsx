@@ -37,6 +37,8 @@ type InspectOptions = {
     onOpenService: (service: string) => void;
     /** Starts the Add Transfer tool adding a branch to the transfer with this ID. */
     onAddBranch: (transfer: string) => void;
+    /** Starts the Add Blob tool adding a station to the blob transfer with this ID. */
+    onAddToBlob: (transfer: string) => void;
     /**
      * What to select while another tool is active, to show its inspector when
      * Inspect comes back, such as the station the Add Bullet tool is adding
@@ -55,13 +57,13 @@ type InspectOptions = {
  * link in the dialog to a joined element (a bullet's station, a station's
  * bullets, a group's stations), switches to it. A station's dialog starts the
  * Add Bullet and Move Anchor tools for it; a station's or a group's starts Move and Rotate for it.
- * A station's dialog links to its transfers, and a transfer's to its bullets and to adding a branch.
+ * A station's dialog links to its transfers, and a transfer's to its bullets or stations and to adding a branch or a station.
  * A line's dialog links to the dialog of its service, which is the Service tool's.
  * A station's dialog also starts Move for its label alone, and deletes the station, once the user confirms it in a pop-up.
  */
 export default function useInspectTool(
     { active, document, updateDocument, modifiers }: ToolContext,
-    { onAddBullet, onMove, onRotate, onMoveAnchor, onOpenService, onAddBranch, returnTo }: InspectOptions,
+    { onAddBullet, onMove, onRotate, onMoveAnchor, onOpenService, onAddBranch, onAddToBlob, returnTo }: InspectOptions,
 ): ToolController {
     const [selected, setSelected] = useState<Selection | null>(null);
 
@@ -139,6 +141,7 @@ export default function useInspectTool(
                     onMoveAnchor={onMoveAnchor}
                     onOpenService={onOpenService}
                     onAddBranch={onAddBranch}
+                    onAddToBlob={onAddToBlob}
                     onDone={close}
                 />
             ),

@@ -1,9 +1,10 @@
 import type { JSX } from "react/jsx-runtime";
 import { Color } from "../constants/colors";
-import { CELL_PX, DOTTED_TRANSFER_WIDTH, THIN_TRANSFER_WIDTH } from "../constants/units";
+import { BLOB_HALF_WIDTH, BLOB_OUTLINE, CELL_PX, DOTTED_TRANSFER_WIDTH, THIN_TRANSFER_WIDTH } from "../constants/units";
 import type { MapDocument } from "../model/document";
 import { elementRefProps, type ElementRef } from "../model/elementRef";
-import { TRANSFER_REACH, transferPath, type TransferPath } from "../model/transfer";
+import { TRANSFER_REACH, transferDrawOrder, transferPath, type TransferPath } from "../model/transfer";
+import BlobShape from "./BlobShape";
 import { transferDots, transferPathData } from "./transferPathData";
 
 const GHOST_OPACITY = 0.4;
@@ -20,6 +21,26 @@ type TransferViewProps = {
 
 /** Renders a transfer in world coordinates. The ends of a thin one are at the centers of its bullets, to be covered by them. */
 export function TransferView({ path, ghost = false, elementRef }: TransferViewProps): JSX.Element {
+    if (path.kind === "blob") {
+        return (
+            <g
+                opacity={ghost ? GHOST_OPACITY : undefined}
+                {...(elementRef && elementRefProps(elementRef))}
+            >
+                <BlobShape
+                    spine={path.spine}
+                    halfWidthPx={BLOB_HALF_WIDTH}
+                    color={Color.BLACK}
+                />
+                <BlobShape
+                    spine={path.spine}
+                    halfWidthPx={BLOB_HALF_WIDTH - BLOB_OUTLINE}
+                    // TODO: base tile background
+                    color={Color.WHITE}
+                />
+            </g>
+        );
+    }
     const d = transferPathData(path);
     return (
         <>
@@ -66,7 +87,7 @@ type TransfersViewProps = {
 export default function TransfersView({ document, inspectable = false }: TransfersViewProps): JSX.Element {
     return (
         <>
-            {document.transfers.map((transfer) => {
+            {transferDrawOrder(document).map((transfer) => {
                 const path = transferPath(document, transfer);
                 return (
                     path && (

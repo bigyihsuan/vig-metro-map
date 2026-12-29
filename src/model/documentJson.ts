@@ -16,7 +16,7 @@ import { MAX_BEND, type Transfer, type TransferKind } from "./transfer";
  * are solid if they do not say, version 14 the IDs of services and the services
  * of lines, version 15 the bullet shapes of services, which are circles if they
  * do not say, version 16 the transfers between stations, of which there are none if there is
- * no list, and version 17 dotted transfers. Services without an ID get a new one, and lines that do not say belong to
+ * no list, version 17 dotted transfers, and version 18 blob ones. Services without an ID get a new one, and lines that do not say belong to
  * the service whose symbol both their bullets have, as they did before, so documents
  * of version 9 are valid as they are.
  */
@@ -37,7 +37,7 @@ export function serializeDocument(doc: MapDocument): string {
  * says where the problem is if the text is not JSON, is of another schema
  * version, lacks something or has a value of the wrong kind, repeats an ID, or
  * has a line to a missing bullet or of a missing service, or a transfer that does
- * not join bullets of different stations. Properties that are
+ * not join different stations. Properties that are
  * not part of a document are dropped.
  */
 export function parseDocument(text: string): MapDocument {
@@ -90,7 +90,20 @@ export function parseDocument(text: string): MapDocument {
     }
 
     const owners = new Map(bullets.map((b) => [b.id, b.station]));
+    const stationIds = new Set(stations.map((s) => s.id));
+    /** The stations that are in a blob so far. */
+    const inBlobs = new Set<string>();
     for (const [i, transfer] of doc.transfers.entries()) {
+        if (transfer.kind === "blob") {
+            const path = `transfers[${i}].stations`;
+            if (transfer.stations.length < 2) fail(path, "must be two or more stations");
+            for (const [j, id] of transfer.stations.entries()) {
+                if (!stationIds.has(id)) fail(`${path}[${j}]`, "must be the ID of a station in the document");
+                if (inBlobs.has(id)) fail(`${path}[${j}]`, "must be a station that is not in a blob already");
+                inBlobs.add(id);
+            }
+            continue;
+        }
         const path = `transfers[${i}].bullets`;
         for (const [j, id] of transfer.bullets.entries()) {
             if (!owners.has(id)) fail(`${path}[${j}]`, "must be the ID of a bullet in the document");
@@ -211,7 +224,10 @@ function parseService(value: unknown, path: string): Service {
 function parseTransfer(value: unknown, path: string): Transfer {
     const transfer = record(value, path);
     const id = nonEmptyString(transfer.id, `${path}.id`);
-    const kind = oneOf<TransferKind>(transfer.kind, `${path}.kind`, ["thin", "dotted"]);
+    const kind = oneOf<TransferKind>(transfer.kind, `${path}.kind`, ["thin", "dotted", "blob"]);
+    if (kind === "blob") {
+        return { id, kind, stations: list(transfer.stations, `${path}.stations`, nonEmptyString) };
+    }
     const bullets = list(transfer.bullets, `${path}.bullets`, nonEmptyString);
     if (kind === "dotted") {
         const bend = integer(transfer.bend, `${path}.bend`);

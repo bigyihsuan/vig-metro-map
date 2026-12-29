@@ -18,8 +18,9 @@ import { type MapDocument } from "./model/document";
 import type { MoveSubject } from "./model/move";
 import { cellAt, type Position } from "./model/point";
 import { stationsSelection, type Selection } from "./model/selection";
-import type { TransferKind } from "./model/transfer";
+import type { DottedTransfer, ThinTransfer } from "./model/transfer";
 import useAddBigBulletTool from "./tools/addBigBullet/useAddBigBulletTool";
+import useAddBlobTool from "./tools/addBlob/useAddBlobTool";
 import useAddBulletTool, { type AddBulletTarget } from "./tools/addBullet/useAddBulletTool";
 import useAddStationTool from "./tools/addStation/useAddStationTool";
 import useAddTransferTool from "./tools/addTransfer/useAddTransferTool";
@@ -57,10 +58,10 @@ export default function App(): JSX.Element {
     const [rotateGroup, setRotateGroup] = useState<readonly string[]>([]);
     /** Station the Move Anchor tool works on: the one whose inspector started it. */
     const [anchorStation, setAnchorStation] = useState<string | null>(null);
-    /** Transfer the Add Transfer tool adds a branch to: the one whose inspector started it, if any. */
+    /** Transfer that Add Transfer adds a branch to, or Add Blob a station: the one whose inspector started it, if any. */
     const [branchOf, setBranchOf] = useState<string | null>(null);
     /** Kind of transfer the Add Transfer tool adds. */
-    const [transferKind, setTransferKind] = useState<TransferKind>("thin");
+    const [transferKind, setTransferKind] = useState<(ThinTransfer | DottedTransfer)["kind"]>("thin");
     /** ID of the service the Service tool edits and draws, and Add Big Bullet adds to: the one clicked in the sidebar. */
     const [serviceId, setServiceId] = useState<string | null>(null);
 
@@ -80,7 +81,7 @@ export default function App(): JSX.Element {
     /**
      * What Inspect selects once the active tool is done: the station bullets
      * were added to, whatever started a move, the group that was turned,
-     * the station whose anchor was moved, or the transfer a branch was added to. Other tools return to no selection.
+     * the station whose anchor was moved, or the transfer that was added to. Other tools return to no selection.
      */
     const inspectorReturn = (): Selection | null => {
         switch (activeTool) {
@@ -93,6 +94,7 @@ export default function App(): JSX.Element {
             case Tool.MOVE_ANCHOR:
                 return stationsSelection(anchorStation ? [anchorStation] : []);
             case Tool.ADD_TRANSFER:
+            case Tool.ADD_BLOB:
                 return branchOf === null ? null : { kind: "transfer", id: branchOf };
             default:
                 return null;
@@ -133,6 +135,10 @@ export default function App(): JSX.Element {
                 setTransferKind("thin");
                 setActiveTool(Tool.ADD_TRANSFER);
             },
+            onAddToBlob: (transfer) => {
+                setBranchOf(transfer);
+                setActiveTool(Tool.ADD_BLOB);
+            },
             returnTo: inspectorReturn(),
         }),
         [Tool.ADD_BULLET]: useAddBulletTool(toolContext(Tool.ADD_BULLET), {
@@ -146,6 +152,10 @@ export default function App(): JSX.Element {
         [Tool.ADD_TRANSFER]: useAddTransferTool(toolContext(Tool.ADD_TRANSFER), {
             kind: transferKind,
             branchOf,
+            onExit: () => setActiveTool(Tool.INSPECT),
+        }),
+        [Tool.ADD_BLOB]: useAddBlobTool(toolContext(Tool.ADD_BLOB), {
+            blob: branchOf,
             onExit: () => setActiveTool(Tool.INSPECT),
         }),
         [Tool.SERVICE]: useServiceTool(toolContext(Tool.SERVICE), {
@@ -215,7 +225,7 @@ export default function App(): JSX.Element {
     };
 
     /** The button of the other kind switches the active tool to it, rather than leaving the tool. */
-    const toggleTransferTool = (kind: TransferKind) => {
+    const toggleTransferTool = (kind: typeof transferKind) => {
         if (activeTool === Tool.ADD_TRANSFER && kind !== transferKind) setBranchOf(null);
         else toggleTool(Tool.ADD_TRANSFER);
         setTransferKind(kind);
@@ -332,6 +342,15 @@ export default function App(): JSX.Element {
                                 color="primary"
                             >
                                 Add Dotted
+                            </ToggleButton>
+                            <ToggleButton
+                                value="blob"
+                                selected={activeTool === Tool.ADD_BLOB}
+                                onChange={() => toggleTool(Tool.ADD_BLOB)}
+                                size="small"
+                                color="primary"
+                            >
+                                Add Blob
                             </ToggleButton>
                         </ToggleButtonGroup>
                     </SidebarSection>

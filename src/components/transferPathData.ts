@@ -9,8 +9,8 @@ const CORNER_RADIUS = 0.5;
 /** An SVG path's coordinates for a position in cells. */
 const at = (p: Position) => `${p.x * CELL_PX} ${p.y * CELL_PX}`;
 
-/** SVG path data, in world pixels, for the middle of a transfer between stations. */
-export function transferPathData(path: TransferPath): string {
+/** SVG path data, in world pixels, for the middle of a transfer between bullets. */
+export function transferPathData(path: Exclude<TransferPath, { kind: "blob" }>): string {
     if (path.kind === "thin") return path.strokes.map(strokeData).join(" ");
     const { from, to, bend } = path;
     if (bend === 0) return `M ${at(from)} L ${at(to)}`;

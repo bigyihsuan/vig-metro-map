@@ -31,6 +31,7 @@ const map = createMapDocument(
     [
         createTransfer(a.bullets[0].id, b.bullets[0].id, { axis: "horizontal", offset: -2 }),
         createDottedTransfer(a.bullets[1].id, b.bullets[0].id, -45),
+        { id: "blob", kind: "blob", stations: [a.id, b.id] },
     ],
 );
 
@@ -141,6 +142,9 @@ describe("parseDocument", () => {
         [["services", 1, "id"], A.id, "Two services have the same id"],
         [["lines", 0, "service"], "missing", "lines[0].service must be null or the ID of a service"],
         [["transfers", 0, "kind"], "thick", "transfers[0].kind must be one of"],
+        [["transfers", 2, "stations"], [a.id], "transfers[2].stations must be two or more"],
+        [["transfers", 2, "stations", 1], "missing", "transfers[2].stations[1] must be the ID of a station"],
+        [["transfers", 2, "stations", 1], a.id, "transfers[2].stations[1] must be a station that is not in a blob"],
         [["transfers", 1, "bend"], undefined, "transfers[1].bend must be a whole number"],
         [["transfers", 1, "bend"], 91, "transfers[1].bend must be from -90 to 90"],
         [["transfers", 0, "trunk", "axis"], "diagonal", "transfers[0].trunk.axis must be one of"],

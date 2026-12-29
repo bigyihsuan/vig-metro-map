@@ -40,6 +40,9 @@ import {
     setTransferBend,
     setTransferTrunk,
     stationTransfers,
+    transferStations,
+    type DottedTransfer,
+    type ThinTransfer,
     type Transfer,
 } from "../../model/transfer";
 import type { ToolContext } from "../tool";
@@ -70,6 +73,8 @@ type InspectorProps = {
     onOpenService: (service: string) => void;
     /** Starts adding a branch to the transfer with this ID. */
     onAddBranch: (transfer: string) => void;
+    /** Starts adding a station to the blob transfer with this ID. */
+    onAddToBlob: (transfer: string) => void;
 };
 
 /**
@@ -89,6 +94,7 @@ export default function Inspector({
     onMoveAnchor,
     onOpenService,
     onAddBranch,
+    onAddToBlob,
 }: InspectorProps): JSX.Element | null {
     if (selected.kind === "stations") {
         const stations = document.stations.filter((s) => selected.stations.includes(s.id));
@@ -174,6 +180,28 @@ export default function Inspector({
     if (selected.kind === "transfer") {
         const transfer = getTransfer(document, selected);
         if (!transfer) return null;
+        if (transfer.kind === "blob") {
+            return (
+                <Fields onDone={onDone}>
+                    <LinkSection label="Stations">
+                        {joinedStations(document, transfer).map((station) => (
+                            <StationLink
+                                key={station.id}
+                                station={station}
+                                onSelect={onSelect}
+                            />
+                        ))}
+                    </LinkSection>
+                    <ActionButton
+                        action="add-to-blob"
+                        onClick={() => onAddToBlob(transfer.id)}
+                    >
+                        Add Station
+                    </ActionButton>
+                    <DeleteTransferButton onClick={() => updateDocument((doc) => deleteTransfer(doc, transfer.id))} />
+                </Fields>
+            );
+        }
         return (
             <Fields onDone={onDone}>
                 {transfer.kind === "thin" ? (
@@ -205,13 +233,7 @@ export default function Inspector({
                         Add Branch
                     </ActionButton>
                 )}
-                <ActionButton
-                    action="delete-transfer"
-                    color="error"
-                    onClick={() => updateDocument((doc) => deleteTransfer(doc, transfer.id))}
-                >
-                    Delete Transfer
-                </ActionButton>
+                <DeleteTransferButton onClick={() => updateDocument((doc) => deleteTransfer(doc, transfer.id))} />
             </Fields>
         );
     }
@@ -238,8 +260,28 @@ export default function Inspector({
     );
 }
 
-/** The bullets a transfer joins, in its order, with their stations. */
-function transferBullets(document: MapDocument, transfer: Transfer): { bullet: Bullet; station: Station }[] {
+function DeleteTransferButton({ onClick }: { onClick: () => void }): JSX.Element {
+    return (
+        <ActionButton
+            action="delete-transfer"
+            color="error"
+            onClick={onClick}
+        >
+            Delete Transfer
+        </ActionButton>
+    );
+}
+
+/** The stations a transfer joins, in its order. */
+function joinedStations(document: MapDocument, transfer: Transfer): Station[] {
+    return transferStations(document, transfer).flatMap((id) => document.stations.find((s) => s.id === id) ?? []);
+}
+
+/** The bullets a transfer between bullets joins, in its order, with their stations. */
+function transferBullets(
+    document: MapDocument,
+    transfer: ThinTransfer | DottedTransfer,
+): { bullet: Bullet; station: Station }[] {
     return transfer.bullets.flatMap((id) => {
         const bullet = getBullet(document, { kind: "bullet", id });
         const station = bullet && getBulletStation(document, bullet);
@@ -323,9 +365,9 @@ function StationInspector({
                         {transfers.map((transfer) => (
                             <Link
                                 key={transfer.id}
-                                text={transferBullets(document, transfer)
-                                    .filter((joined) => joined.station.id !== station.id)
-                                    .map((joined) => singleLine(joined.station.label.name))
+                                text={joinedStations(document, transfer)
+                                    .filter((joined) => joined.id !== station.id)
+                                    .map((joined) => singleLine(joined.label.name))
                                     .join(", ")}
                                 onClick={() => onSelect({ kind: "transfer", id: transfer.id })}
                             />

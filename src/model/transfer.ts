@@ -1,13 +1,15 @@
 import { v4 as uuidv4 } from "uuid";
+import { BLOB_HALF_WIDTH, CELL_PX } from "../constants/units";
+import { blobSpine } from "./blob";
 import type { MapDocument } from "./document";
 import { getBullet, getBulletStation } from "./elementRef";
 import { bulletPosition } from "./line";
-import { inRowOrColumn, ROUNDING } from "./linePath";
+import { inRowOrColumn, ROUNDING, type LineEnds } from "./linePath";
 import { distance, otherAxis, type Axis, type Point, type Position } from "./point";
-import { bulletPositions, slotAxis, slotPosition } from "./station";
+import { bulletPositions, slotAxis, slotPosition, type Station } from "./station";
 
-/** How a transfer between stations is drawn. Blob transfers are planned. */
-type TransferKind = "thin" | "dotted";
+/** How a transfer between stations is drawn. */
+type TransferKind = "thin" | "dotted" | "blob";
 
 /**
  * The straight part of a transfer that its bullets are joined to, each by a leg
@@ -42,6 +44,7 @@ type DottedTransfer = TransferBase & {
     bend: number;
 };
 
+/** A transfer between single bullets. */
 type TransferBase = {
     /** Stable unique ID (UUID v4), for referring to the transfer across edits. */
     id: string;
@@ -49,22 +52,41 @@ type TransferBase = {
     bullets: string[];
 };
 
+/** A blob transfer: a white shape with a black outline around every bullet of whole stations. */
+type BlobTransfer = {
+    /** Stable unique ID (UUID v4), for referring to the transfer across edits. */
+    id: string;
+    kind: "blob";
+    /** IDs of the stations it joins: two or more, each in no other blob. */
+    stations: string[];
+};
+
 /**
- * A transfer between bullets of different stations. Its ends are the bullets'
- * IDs, not positions, so it follows them when they move. Plain data.
+ * A transfer between different stations. It has the IDs of the bullets or
+ * stations it joins, not positions, so it follows them when they move. Plain data.
  */
-type Transfer = ThinTransfer | DottedTransfer;
+type Transfer = ThinTransfer | DottedTransfer | BlobTransfer;
 
 /** An arc of a circle between two positions. `bend` is as in a `DottedTransfer`. */
 type TransferArc = { from: Position; to: Position; bend: number };
 
 /**
  * Where a transfer runs on the map: for a thin one, strokes, each through its points
- * in order, with its corners to be rounded, and for a dotted one, its arc.
+ * in order, with its corners to be rounded, for a dotted one, its arc, and for a blob, its spine (see `blobSpine`).
  */
-type TransferPath = { kind: "thin"; strokes: Position[][] } | ({ kind: "dotted" } & TransferArc);
+type TransferPath =
+    { kind: "thin"; strokes: Position[][] } | ({ kind: "dotted" } & TransferArc) | { kind: "blob"; spine: LineEnds[] };
 
-export type { DottedTransfer, ThinTransfer, Transfer, TransferArc, TransferKind, TransferPath, TransferTrunk };
+export type {
+    BlobTransfer,
+    DottedTransfer,
+    ThinTransfer,
+    Transfer,
+    TransferArc,
+    TransferKind,
+    TransferPath,
+    TransferTrunk,
+};
 
 /** The most a dotted transfer bends, in degrees, to either side: a half circle. */
 export const MAX_BEND = 90;
@@ -94,13 +116,14 @@ function stationOf(doc: MapDocument, bullet: string): string | undefined {
 }
 
 /**
- * The document with a new transfer added. Unchanged if a bullet of it is
- * missing, two are of the same station, or another transfer already joins all of them.
+ * The document with a new transfer between bullets added. Unchanged if a bullet of it is
+ * missing, two are of the same station, or another such transfer already joins all of them.
  */
-export function addTransfer(doc: MapDocument, transfer: Transfer): MapDocument {
+export function addTransfer(doc: MapDocument, transfer: ThinTransfer | DottedTransfer): MapDocument {
     const stations = transfer.bullets.map((id) => stationOf(doc, id));
     if (stations.includes(undefined) || new Set(stations).size < stations.length) return doc;
-    if (doc.transfers.some((t) => transfer.bullets.every((id) => t.bullets.includes(id)))) return doc;
+    if (doc.transfers.some((t) => t.kind !== "blob" && transfer.bullets.every((id) => t.bullets.includes(id))))
+        return doc;
     return { ...doc, transfers: [...doc.transfers, transfer] };
 }
 
@@ -114,6 +137,24 @@ export function addBranch(doc: MapDocument, id: string, bullet: string): MapDocu
     if (transfer?.kind !== "thin" || station === undefined) return doc;
     if (transfer.bullets.some((b) => stationOf(doc, b) === station)) return doc;
     return replaceTransfer(doc, { ...transfer, bullets: [...transfer.bullets, bullet] });
+}
+
+/**
+ * The document with two stations in one blob transfer. If either is in a blob
+ * already, the other joins it, and if both are, the second's blob becomes part of
+ * the first's. Unchanged if they are in the same one already, are the same station, or one is missing.
+ */
+export function joinInBlob(doc: MapDocument, a: string, b: string): MapDocument {
+    if (a === b || [a, b].some((id) => !doc.stations.some((s) => s.id === id))) return doc;
+    const blobOf = (station: string) =>
+        doc.transfers.find((t): t is BlobTransfer => t.kind === "blob" && t.stations.includes(station));
+    const [first, second] = [blobOf(a), blobOf(b)];
+    if (first && first === second) return doc;
+    const stations = [...(first?.stations ?? [a]), ...(second?.stations ?? [b])];
+    const kept = first ?? second;
+    if (!kept) return { ...doc, transfers: [...doc.transfers, { id: uuidv4(), kind: "blob", stations }] };
+    const joined = replaceTransfer(doc, { ...kept, stations });
+    return first && second ? deleteTransfer(joined, second.id) : joined;
 }
 
 /** The document with a thin transfer's trunk replaced. Unchanged if there is no such transfer. */
@@ -138,18 +179,31 @@ function replaceTransfer(doc: MapDocument, transfer: Transfer): MapDocument {
     return { ...doc, transfers: doc.transfers.map((t) => (t.id === transfer.id ? transfer : t)) };
 }
 
-/** The transfers that join a bullet of the station with this ID. */
+/** The IDs of the stations that a transfer joins, in its order. */
+export function transferStations(doc: MapDocument, transfer: Transfer): string[] {
+    return transfer.kind === "blob" ? transfer.stations : transfer.bullets.flatMap((id) => stationOf(doc, id) ?? []);
+}
+
+/** The transfers that join the station with this ID to others. */
 export function stationTransfers(doc: MapDocument, station: string): Transfer[] {
-    return doc.transfers.filter((t) => t.bullets.some((id) => stationOf(doc, id) === station));
+    return doc.transfers.filter((t) => transferStations(doc, t).includes(station));
 }
 
 /**
  * A document's transfers once the bullets with these IDs are deleted, given the
  * document that still has them. A transfer left with one bullet goes too. One that
  * loses its first bullet keeps its trunk where it is, or on the nearest whole number of cells from its next bullet.
+ * A blob loses the stations that have no bullets left, and goes if it is left with one station.
  */
 export function transfersWithout(doc: MapDocument, deleted: ReadonlySet<string>): Transfer[] {
-    return doc.transfers.flatMap((transfer) => {
+    return doc.transfers.flatMap((transfer): Transfer[] => {
+        if (transfer.kind === "blob") {
+            const stations = transfer.stations.filter((id) =>
+                doc.stations.find((s) => s.id === id)?.bullets.some((b) => !deleted.has(b.id)),
+            );
+            if (stations.length === transfer.stations.length) return [transfer];
+            return stations.length < 2 ? [] : [{ ...transfer, stations }];
+        }
         const bullets = transfer.bullets.filter((id) => !deleted.has(id));
         if (bullets.length === transfer.bullets.length) return [transfer];
         if (bullets.length < 2 || transfer.kind === "dotted") return [];
@@ -283,8 +337,12 @@ export function arcLength({ from, to, bend }: TransferArc): number {
     return distance(from, to) * (bend === 0 ? 1 : angle / Math.sin(angle));
 }
 
-/** Where a transfer runs, or null if one of its bullets is not in the document. */
+/** Where a transfer runs, or null if one of its bullets or stations is not in the document. */
 export function transferPath(doc: MapDocument, transfer: Transfer): TransferPath | null {
+    if (transfer.kind === "blob") {
+        const stations = blobStations(doc, transfer);
+        return stations && { kind: "blob", spine: blobSpine(stations) };
+    }
     const positions = transferPositions(doc, transfer);
     if (!positions) return null;
     if (transfer.kind === "thin") return { kind: "thin", strokes: traceTransfer(positions, transfer.trunk) };
@@ -298,20 +356,31 @@ const ARC_PARTS = 32;
 /** The course of a path as straight parts: strokes, each through its points in order. Corners are sharp. */
 export function pathStrokes(path: TransferPath): Position[][] {
     if (path.kind === "thin") return path.strokes;
+    if (path.kind === "blob") return path.spine.map(({ from, to }) => [from, to]);
     return [Array.from({ length: ARC_PARTS + 1 }, (_, i) => arcPoint(path, i / ARC_PARTS))];
 }
 
-/** How far from the middle of a transfer the pointer may be to pick it, in cells, as it is too thin to hit with ease. */
+/** How far from the middle of a thin or dotted transfer the pointer may be to pick it, in cells, as it is too thin to hit with ease. */
 export const TRANSFER_REACH = 1 / 6;
+
+/** How far a blob goes to each side of its spine, in cells, with its outline. */
+const BLOB_REACH = BLOB_HALF_WIDTH / CELL_PX;
+
+/** A document's transfers in the order they are drawn in: blobs over the others, as those end at a blob's edge. */
+export function transferDrawOrder(doc: MapDocument): Transfer[] {
+    const isBlob = (t: Transfer) => t.kind === "blob";
+    return [...doc.transfers.filter((t) => !isBlob(t)), ...doc.transfers.filter(isBlob)];
+}
 
 /** The transfer drawn at a position on the map, if any; the topmost if there are several. */
 export function transferAt(doc: MapDocument, position: Position): Transfer | undefined {
-    return doc.transfers.findLast((transfer) => {
+    return transferDrawOrder(doc).findLast((transfer) => {
         const path = transferPath(doc, transfer);
+        const reach = transfer.kind === "blob" ? BLOB_REACH : TRANSFER_REACH;
         return (
             path &&
             pathStrokes(path).some((stroke) =>
-                stroke.slice(1).some((to, i) => distanceToSegment(position, stroke[i], to) <= TRANSFER_REACH),
+                stroke.slice(1).some((to, i) => distanceToSegment(position, stroke[i], to) <= reach),
             )
         );
     });
@@ -326,8 +395,14 @@ function distanceToSegment(p: Position, from: Position, to: Position): number {
     return distance(p, { x: from.x + along * dx, y: from.y + along * dy });
 }
 
-/** Where a transfer's bullets are, in their order, or null if one is not in the document. */
-export function transferPositions(doc: MapDocument, transfer: Transfer): Position[] | null {
+/** The stations of a blob, in its order, or null if one is not in the document. */
+function blobStations(doc: MapDocument, { stations: ids }: BlobTransfer): Station[] | null {
+    const stations = ids.flatMap((id) => doc.stations.find((s) => s.id === id) ?? []);
+    return stations.length === ids.length ? stations : null;
+}
+
+/** Where the bullets of a transfer between bullets are, in their order, or null if one is not in the document. */
+export function transferPositions(doc: MapDocument, transfer: ThinTransfer | DottedTransfer): Position[] | null {
     const positions = transfer.bullets.flatMap((id) => bulletPosition(doc, id) ?? []);
     return positions.length === transfer.bullets.length ? positions : null;
 }

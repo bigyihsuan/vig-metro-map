@@ -33,6 +33,10 @@ export const STR_DOTTED_VIA = "Click on an empty cell first to bend it through t
 export const STR_DOTTED_FLIP = "Press F to flip the curve.";
 export const STR_TRANSFER_BRANCH = "Click on a bullet of another station to join it to the transfer.";
 
+export const STR_BLOB_START = "Click on a station to start a blob.";
+export const STR_BLOB_JOIN = "Click on another station to join it to the blob.";
+export const STR_BLOB_NEXT = "Click on an empty cell to start another blob.";
+
 export const STR_BIG_BULLET_START = "Click on a cell to place the big bullet.";
 
 export const STR_STATION_START = "Click on a cell to add the station label.";

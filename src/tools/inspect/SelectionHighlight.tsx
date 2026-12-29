@@ -1,10 +1,19 @@
 import { useId, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import type { JSX } from "react/jsx-runtime";
 import { lineOutlineData } from "../../components/linePathData";
+import BlobShape from "../../components/BlobShape";
 import { StationLabelView } from "../../components/Station";
 import StationAnchorMarker from "../../components/StationAnchorMarker";
 import { transferPathData } from "../../components/transferPathData";
-import { CELL_PX, DOTTED_TRANSFER_WIDTH, LINE_WIDTH, P_PX, THIN_TRANSFER_WIDTH, U_PX } from "../../constants/units";
+import {
+    BLOB_HALF_WIDTH,
+    CELL_PX,
+    DOTTED_TRANSFER_WIDTH,
+    LINE_WIDTH,
+    P_PX,
+    THIN_TRANSFER_WIDTH,
+    U_PX,
+} from "../../constants/units";
 import type { MapDocument } from "../../model/document";
 import { getBullet, getBulletStation, getLine, getStation, getTransfer } from "../../model/elementRef";
 import { linePaths } from "../../model/line";
@@ -60,7 +69,7 @@ function LineHighlight({ path }: { path: LinePath }): JSX.Element {
     );
 }
 
-/** Outlines a transfer between stations, and each bullet it joins. */
+/** Outlines a transfer between stations, and each bullet it joins, unless it is a blob, whose outline goes around them. */
 export function TransferHighlight({
     document,
     transfer,
@@ -70,10 +79,29 @@ export function TransferHighlight({
 }): JSX.Element | null {
     const maskId = useId();
     const path = transferPath(document, transfer);
-    const positions = transferPositions(document, transfer);
-    if (!path || !positions) return null;
-    const d = transferPathData(path);
-    const inner = (path.kind === "thin" ? THIN_TRANSFER_WIDTH : DOTTED_TRANSFER_WIDTH) + GAP_PX * 2;
+    if (!path) return null;
+    const positions = transfer.kind === "blob" ? [] : (transferPositions(document, transfer) ?? []);
+    /** The transfer's shape, and some way around it. */
+    const shape = (color: string, aroundPx: number) => {
+        if (path.kind === "blob") {
+            return (
+                <BlobShape
+                    spine={path.spine}
+                    halfWidthPx={BLOB_HALF_WIDTH + aroundPx}
+                    color={color}
+                />
+            );
+        }
+        const width = path.kind === "thin" ? THIN_TRANSFER_WIDTH : DOTTED_TRANSFER_WIDTH;
+        return (
+            <path
+                d={transferPathData(path)}
+                fill="none"
+                stroke={color}
+                strokeWidth={width + aroundPx * 2}
+            />
+        );
+    };
 
     // Given in full, as the default is measured from the path's box, which has no height or width if it is straight.
     const points = pathStrokes(path).flat();
@@ -87,7 +115,7 @@ export function TransferHighlight({
     };
     return (
         <>
-            {/* Leaves only the edges of a wider stroke, and none of it over the bullets. */}
+            {/* Leaves only the edges of a wider shape, and none of it over the bullets. */}
             <mask
                 id={maskId}
                 maskUnits="userSpaceOnUse"
@@ -97,12 +125,7 @@ export function TransferHighlight({
                     {...area}
                     fill={Color.WHITE}
                 />
-                <path
-                    d={d}
-                    fill="none"
-                    stroke={Color.BLACK}
-                    strokeWidth={inner}
-                />
+                {shape(Color.BLACK, GAP_PX)}
                 {positions.map((p, i) => (
                     <circle
                         key={i}
@@ -113,16 +136,10 @@ export function TransferHighlight({
                     />
                 ))}
             </mask>
-            <path
-                d={d}
-                fill="none"
-                stroke={Color.BLACK}
-                strokeWidth={inner + STROKE_PX * 2}
-                mask={`url(#${maskId})`}
-            />
+            <g mask={`url(#${maskId})`}>{shape(Color.BLACK, GAP_PX + STROKE_PX)}</g>
             {positions.map((position, i) => (
                 <BulletHighlight
-                    key={transfer.bullets[i]}
+                    key={i}
                     position={position}
                 />
             ))}
