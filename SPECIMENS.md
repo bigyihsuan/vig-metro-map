@@ -8,13 +8,10 @@
 
 ![4-5-6](img/specimens/4-5-6.png)
 
-![4-5-6-distant-r-w-n-out-q-f](img/specimens/4-5-6-distant-r-w-n-out-q-f.png)
 
 ![7d-7_diagonal](img/specimens/7d-7_diagonal.png)
 
 ![7d-7_diagonal-close-r-m-f-e](img/specimens/7d-7_diagonal-close-r-m-f-e.png)
-
-![a-c-dist-3-2-dist-e-dist-r-w](img/specimens/a-c-dist-3-2-dist-e-dist-r-w.png)
 
 ![fultonst](img/specimens/fultonst.png)
 
@@ -29,6 +26,18 @@
 ![l-shape-yankee](img/specimens/l-shape-yankee.png)
 
 ![l-shape-4av-9st](img/specimens/l-shape-4av-9st.png)
+
+![transfer-thin-wtc](img/specimens/transfer-thin-wtc.png)
+
+![transfer-thin-14-st](img/specimens/transfer-thin-14-st.png)
+
+![transfer-thin-metro-lorimer](img/specimens/transfer-thin-metro-lorimer.png)
+
+![transfer-thin-dotted-59-st](img/specimens/transfer-thin-dotted-59-st.png)
+
+![transfer-thin-botanic](img/specimens/transfer-thin-botanic.png)
+
+![transfer-thin-ferry](img/specimens/transfer-thin-ferry.png)
 
 ## Tennesine's App Flow
 
