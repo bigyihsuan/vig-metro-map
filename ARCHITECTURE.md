@@ -12,6 +12,7 @@
     - [Stations with multiple bullets: Thick transfers](#stations-with-multiple-bullets-thick-transfers)
     - [Inter-station Transfers](#inter-station-transfers)
       - [Thin transfers](#thin-transfers)
+      - [Dotted transfers](#dotted-transfers)
       - [Placing Transfers](#placing-transfers)
       - [Editing Transfers](#editing-transfers)
   - [Lines](#lines)
@@ -53,7 +54,7 @@ Its JSON representation contains metadata, stations and their bullets, line path
 Elements have stable IDs where they are referenced by other elements; map positions use integer grid coordinates.
 A line is stored as the ID of its [service](#services), its color, its [style](#line-styling), its shape (straight, or a 90- or 45-degree turn and which way it starts), its [layer](#layers), and the IDs of the two bullets it joins,
 so it follows them when they move.
-A [transfer](#inter-station-transfers) is stored as its kind, its trunk, and the IDs of the bullets it joins.
+A [transfer](#inter-station-transfers) is stored as its kind, the IDs of the bullets it joins, and its trunk if it is thin, or its bend if it is dotted.
 Where a bullet is off the grid, its position is worked out from its station's anchor, not stored.
 
 The document is the source of truth: React SVG is rendered from it,
@@ -180,14 +181,14 @@ An inter-station transfer is a line or blob that links together two or more diff
 There are three kinds:
 
 - Thin: A thin `1p` black line that connects two or more bullets, each of a different station.
-- Dotted (planned): A `1p` wide curved dotted black line.
+- Dotted: A `2p` wide curved dotted black line that connects two bullets of different stations.
 - Blob (planned): A white blob with black outline that surrounds all bullets in the stations.
 
 All inter-station transfers by default show all stations' labels.
 Station labels may be hidden in the station transfer inspector (planned).
 
 Transfers are drawn above lines and big bullets, and beneath stations.
-Add transfers by activating the "Add Transfer" tool in the sidebar. The user can then select which transfer to place (planned; for now it places thin ones).
+Add transfers by activating the "Add Transfer" tool in the sidebar, which has a button for each kind of transfer.
 
 #### Thin transfers
 
@@ -207,9 +208,19 @@ The trunk is stored as its direction and how many cells it is from the transfer'
 Moving the first bullet therefore takes the trunk along, and moving another bullet only changes that bullet's leg.
 Rotating all of a transfer's stations by 90, 180 or 270 degrees turns the trunk with them. At other angles it keeps its direction.
 
-A transfer cannot join two bullets of the same station, nor only bullets that another transfer already joins.
+A transfer of any kind cannot join two bullets of the same station, nor only bullets that another transfer already joins.
 A chain of stations (e.g. World Trade Center) is made of several transfers.
 Deleting a bullet takes it out of its transfers, and a transfer left with one bullet is deleted.
+
+#### Dotted transfers
+
+A dotted transfer (e.g. Lexington Av/63 St-59 St, or Junius St-Livonia Av) is an arc of a circle between exactly two bullets. It has no branches.
+
+Its curve is stored as its bend: the angle between the way it leaves its first bullet and the straight line to its second, in whole degrees.
+At 0 it is straight, and at 90, the most to either side, it is a half circle.
+The bend goes by where the bullets are, so the arc keeps its shape when they are moved or rotated, at any angle.
+
+The dots are `2p` in diameter with gaps of about the same width, evenly spaced from just outside one bullet to just outside the other.
 
 #### Placing Transfers
 
@@ -224,6 +235,7 @@ The station transfer inspector may be viewed by inspecting any station that has 
 or by inspecting the transfer itself on the map.
 
 It allows the user to change the trunk's direction, which also puts the trunk back on the first bullet, and to move the trunk by one cell at a time.
+For a dotted transfer, it has a slider for the bend instead, and no button to add a branch.
 It lists the bullets that the transfer joins, and has buttons to add a branch and to delete the transfer.
 
 ## Lines
@@ -500,9 +512,9 @@ The user may exit this flow at any time before the first bullet is added, and it
 
 #### Add Transfer
 
-The Add Transfer tool adds [thin transfers](#thin-transfers) between stations.
+The Add Transfer tool adds [thin](#thin-transfers) and [dotted](#dotted-transfers) transfers between stations.
 
-1. The user activates the tool.
+1. The user activates the tool, with the button of the kind of transfer to add. The other button switches to the other kind.
 2. The user clicks on a bullet to start a transfer there. A ghost of the transfer follows the cursor.
 3. Optionally, the user clicks on an empty cell to run the trunk through it, such as to go around other bullets.
    The first leg goes horizontally or vertically, whichever way the cell is farther. Clicking another cell runs the trunk through that one instead.
@@ -516,6 +528,15 @@ To add a branch, the user clicks on a transfer instead of either bullet: on the 
 The branch meets the trunk at a right angle, wherever on the transfer the user clicks.
 A transfer that already joins the first bullet's station cannot be joined again, so clicking on it runs the trunk through that cell, as on an empty one.
 The transfer's inspector also has an Add Branch button for this, which returns to the inspector once the branch is added.
+
+A dotted transfer is added in the same way, except:
+
+- By default it leaves its first bullet horizontally or vertically, the way a thin transfer would, but bends by at most 50 degrees.
+  Where that would bend it by less than 20 degrees, such as between bullets in the same row or column, it bends by 50 degrees instead:
+  below bullets that are side by side, and to the right of bullets that are above each other.
+- Clicking an empty cell bends it to run through that cell, as nearly as whole degrees and a half circle allow.
+- Pressing F bends it to the other side.
+- Clicking on a transfer does not make a branch.
 
 ### Services
 

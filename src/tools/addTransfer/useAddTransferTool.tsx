@@ -1,6 +1,10 @@
 import { useState } from "react";
 import { TransferView } from "../../components/Transfer";
 import {
+    STR_DOTTED_END,
+    STR_DOTTED_FLIP,
+    STR_DOTTED_START,
+    STR_DOTTED_VIA,
     STR_FLIP,
     STR_TRANSFER_BRANCH,
     STR_TRANSFER_END,
@@ -13,13 +17,18 @@ import { cellAt, type Point, type Position } from "../../model/point";
 import {
     addBranch,
     addTransfer,
+    bendThrough,
+    createDottedTransfer,
     createTransfer,
+    defaultBend,
     defaultTrunk,
     flipTrunk,
     traceTransfer,
     transferAt,
     transferPositions,
     trunkThrough,
+    type TransferKind,
+    type TransferPath,
     type TransferTrunk,
 } from "../../model/transfer";
 import { BulletHighlight, TransferHighlight } from "../inspect/SelectionHighlight";
@@ -30,6 +39,8 @@ import useFlipKey from "../useFlipKey";
 type Start = { kind: "bullet" | "transfer"; id: string };
 
 type AddTransferOptions = {
+    /** Kind of transfer to add. */
+    kind: TransferKind;
     /**
      * ID of the transfer to add a branch to, when its inspector starts the tool.
      * Adding it then leaves the tool. Null starts with nothing picked.
@@ -47,13 +58,16 @@ type AddTransferOptions = {
  * The flip key turns it the other way. Clicking a transfer instead of either bullet
  * joins the other bullet to it as a branch. The tool stays active for the next
  * transfer, unless a transfer's inspector started it.
+ *
+ * A dotted transfer is added in the same way, but is an arc, which the cell clicked in between and the flip
+ * key bend instead (see `defaultBend` and `bendThrough`), and has no branches.
  */
 export default function useAddTransferTool(
     { active, document, updateDocument, hoverPosition }: ToolContext,
-    { branchOf, onExit }: AddTransferOptions,
+    { kind, branchOf, onExit }: AddTransferOptions,
 ): ToolController {
     const [picked, setPicked] = useState<Start | null>(null);
-    /** The cell the trunk of the transfer in progress is to run through, if one was clicked. */
+    /** The cell the transfer in progress is to run through, if one was clicked. */
     const [via, setVia] = useState<Point | null>(null);
     /** Whether the transfer in progress turns the other way than it would by itself. */
     const [flipped, setFlipped] = useState(false);
@@ -63,7 +77,9 @@ export default function useAddTransferTool(
         setVia(null);
         setFlipped(false);
     };
-    if (!active && (picked || via || flipped)) reset();
+    // A transfer may have been picked for a branch before the kind was changed.
+    const stale = !active || (kind === "dotted" && picked?.kind === "transfer");
+    if (stale && (picked || via || flipped)) reset();
 
     const start: Start | null = picked ?? (branchOf === null ? null : { kind: "transfer", id: branchOf });
     useFlipKey(active && start?.kind === "bullet", setFlipped);
@@ -71,9 +87,12 @@ export default function useAddTransferTool(
     if (!active) return {};
 
     const hovered = hoverPosition ? bulletAt(document, hoverPosition) : undefined;
-    /** The transfer at a position, unless a bullet covers it. */
-    const uncoveredTransferAt = (position: Position) =>
-        bulletAt(document, position) ? undefined : transferAt(document, position);
+    /** The transfer at a position that may get a branch, unless a bullet covers it. */
+    const uncoveredTransferAt = (position: Position) => {
+        if (kind !== "thin" || bulletAt(document, position)) return undefined;
+        const at = transferAt(document, position);
+        return at?.kind === "thin" ? at : undefined;
+    };
 
     if (!start) {
         return {
@@ -83,12 +102,14 @@ export default function useAddTransferTool(
                 if (bullet) setPicked({ kind: "bullet", id: bullet.id });
                 else if (existing) setPicked({ kind: "transfer", id: existing.id });
             },
-            hint: [STR_TRANSFER_START],
+            hint: [kind === "thin" ? STR_TRANSFER_START : STR_DOTTED_START],
             cursor: hovered || (hoverPosition && uncoveredTransferAt(hoverPosition)) ? "pointer" : undefined,
         };
     }
 
-    const transfer = getTransfer(document, start);
+    const existing = getTransfer(document, start);
+    /** The transfer that was clicked first, if one was. */
+    const transfer = existing?.kind === "thin" ? existing : undefined;
     const startPosition = start.kind === "bullet" ? bulletPosition(document, start.id) : null;
 
     /** The trunk with the next bullet at this position; `id` is the bullet's, if there is one. */
@@ -99,11 +120,22 @@ export default function useAddTransferTool(
         return flipped ? flipTrunk(trunk) : trunk;
     };
 
+    /** The bend with the next bullet at this position; `id` is the bullet's, if there is one. */
+    const bendTo = (to: Position, id?: string): number => {
+        const bend =
+            startPosition && via ? bendThrough(startPosition, to, via) : defaultBend(document, start.id, to, id);
+        // Adding 0 turns -0 into 0.
+        return flipped ? -bend + 0 : bend;
+    };
+
     /** The change that joins the bullet with this ID, or null if it cannot be joined. */
     const joining = (id: string) => {
         const to = bulletPosition(document, id);
         if (!to) return null;
-        const added = createTransfer(start.id, id, trunkTo(to, id));
+        const added =
+            kind === "thin"
+                ? createTransfer(start.id, id, trunkTo(to, id))
+                : createDottedTransfer(start.id, id, bendTo(to, id));
         const join = (doc: typeof document) =>
             start.kind === "transfer" ? addBranch(doc, start.id, id) : addTransfer(doc, added);
         return join(document) === document ? null : join;
@@ -142,19 +174,30 @@ export default function useAddTransferTool(
     const end = joined ? bulletPosition(document, joined.id) : hoverPosition && cellAt(hoverPosition);
     const from = transfer ? transferPositions(document, transfer) : startPosition && [startPosition];
     /** The transfer as it would be with the pointer here. */
-    const ghostPath = () => {
+    const ghostPath = (): TransferPath | null => {
         if (branchTarget && startPosition) {
             const joinedTo = transferPositions(document, branchTarget);
-            return joinedTo && traceTransfer([...joinedTo, startPosition], branchTarget.trunk);
+            return (
+                joinedTo && {
+                    kind: "thin",
+                    strokes: traceTransfer([...joinedTo, startPosition], branchTarget.trunk),
+                }
+            );
         }
-        return from && end && traceTransfer([...from, end], trunkTo(end, joined?.id));
+        if (!from || !end) return null;
+        if (kind === "dotted") return { kind, from: from[0], to: end, bend: bendTo(end, joined?.id) };
+        return { kind, strokes: traceTransfer([...from, end], trunkTo(end, joined?.id)) };
     };
     const ghost = ghostPath();
     /** The transfer that gets the branch, whichever was clicked first. */
     const branching = transfer ?? branchTarget;
+    const newHint =
+        kind === "thin"
+            ? [STR_TRANSFER_END, STR_TRANSFER_VIA, STR_FLIP]
+            : [STR_DOTTED_END, STR_DOTTED_VIA, STR_DOTTED_FLIP];
     return {
         onCellClick,
-        hint: transfer ? [STR_TRANSFER_BRANCH] : [STR_TRANSFER_END, STR_TRANSFER_VIA, STR_FLIP],
+        hint: transfer ? [STR_TRANSFER_BRANCH] : newHint,
         cursor: joined || branchTarget ? "pointer" : hovered ? "not-allowed" : "crosshair",
         gridLayer: (
             <>

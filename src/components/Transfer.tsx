@@ -1,10 +1,10 @@
 import type { JSX } from "react/jsx-runtime";
 import { Color } from "../constants/colors";
-import { CELL_PX, THIN_TRANSFER_WIDTH } from "../constants/units";
+import { CELL_PX, DOTTED_TRANSFER_WIDTH, THIN_TRANSFER_WIDTH } from "../constants/units";
 import type { MapDocument } from "../model/document";
 import { elementRefProps, type ElementRef } from "../model/elementRef";
 import { TRANSFER_REACH, transferPath, type TransferPath } from "../model/transfer";
-import { transferPathData } from "./transferPathData";
+import { transferDots, transferPathData } from "./transferPathData";
 
 const GHOST_OPACITY = 0.4;
 /** Width of the area that takes clicks for a transfer, as it is too thin to hit with ease. */
@@ -18,18 +18,31 @@ type TransferViewProps = {
     elementRef?: ElementRef;
 };
 
-/** Renders a thin transfer in world coordinates. Its ends are at the centers of its bullets, to be covered by them. */
+/** Renders a transfer in world coordinates. The ends of a thin one are at the centers of its bullets, to be covered by them. */
 export function TransferView({ path, ghost = false, elementRef }: TransferViewProps): JSX.Element {
     const d = transferPathData(path);
     return (
         <>
-            <path
-                d={d}
-                fill="none"
-                stroke={Color.BLACK}
-                strokeWidth={THIN_TRANSFER_WIDTH}
-                opacity={ghost ? GHOST_OPACITY : undefined}
-            />
+            <g opacity={ghost ? GHOST_OPACITY : undefined}>
+                {path.kind === "thin" ? (
+                    <path
+                        d={d}
+                        fill="none"
+                        stroke={Color.BLACK}
+                        strokeWidth={THIN_TRANSFER_WIDTH}
+                    />
+                ) : (
+                    transferDots(path).map((dot, i) => (
+                        <circle
+                            key={i}
+                            cx={dot.x * CELL_PX}
+                            cy={dot.y * CELL_PX}
+                            r={DOTTED_TRANSFER_WIDTH / 2}
+                            fill={Color.BLACK}
+                        />
+                    ))
+                )}
+            </g>
             {elementRef && (
                 <path
                     d={d}

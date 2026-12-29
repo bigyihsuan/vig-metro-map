@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { transferPathData } from "../components/transferPathData";
-import { CELL_PX } from "../constants/units";
+import { transferDots, transferPathData } from "../components/transferPathData";
+import { CELL_PX, DOTTED_TRANSFER_WIDTH, U_PX } from "../constants/units";
 import { createBulletAppearance } from "./bullet";
 import { createMapDocument, deleteBullet, deleteStation, type MapDocument } from "./document";
 import { elementExists } from "./elementRef";
@@ -10,9 +10,16 @@ import { createStation } from "./station";
 import {
     addBranch,
     addTransfer,
+    arcLength,
+    arcPoint,
+    bendThrough,
+    createDottedTransfer,
     createTransfer,
+    defaultBend,
     defaultTrunk,
     deleteTransfer,
+    setTransferBend,
+    setTransferTrunk,
     stationTransfers,
     traceTransfer,
     transferAt,
@@ -39,7 +46,10 @@ const above: TransferTrunk = { axis: "horizontal", offset: -1 };
 const transfer = createTransfer(w, e, above);
 const pair = addTransfer(stations, transfer);
 const branched = addBranch(pair, transfer.id, l);
-const pathOf = (doc: MapDocument) => transferPath(doc, doc.transfers[0]);
+const pathOf = (doc: MapDocument) => {
+    const path = transferPath(doc, doc.transfers[0]);
+    return path?.kind === "thin" ? path.strokes : undefined;
+};
 
 describe("traceTransfer", () => {
     it("is one straight stroke between bullets in a row or column", () => {
@@ -79,13 +89,13 @@ describe("transferPathData", () => {
     const numbers = (d: string) => d.replace(/-?\d+(\.\d+)?/g, (n) => `${Number(n) / CELL_PX}`);
 
     it("rounds a corner within its own cell", () => {
-        const d = transferPathData([[p(0, 0), p(3, 0), p(3, 2)]]);
+        const d = transferPathData({ kind: "thin", strokes: [[p(0, 0), p(3, 0), p(3, 2)]] });
         expect(numbers(d)).toMatch(/^M 0 0 L 2.5 0 A 0.5 0.5 0 0 \S+ 3 0.5 L 3 2$/);
         expect(d).toContain("0 0 1");
     });
 
     it("rounds two corners less where they share a short part", () => {
-        const d = transferPathData([[p(0, 0), p(0, 2), p(0.5, 2), p(0.5, 4)]]);
+        const d = transferPathData({ kind: "thin", strokes: [[p(0, 0), p(0, 2), p(0.5, 2), p(0.5, 4)]] });
         expect(d.match(/A \S+/g)).toEqual([`A ${CELL_PX / 4}`, `A ${CELL_PX / 4}`]);
     });
 });
@@ -202,5 +212,124 @@ describe("trunkThrough", () => {
         expect(trunkThrough(p(2, 0), p(2, -1), false)).toEqual(above);
         expect(trunkThrough(p(2, 0), p(5, 1), false)).toEqual({ axis: "vertical", offset: 3 });
         expect(trunkThrough(p(2, 0), p(5, 1), true)).toEqual({ axis: "horizontal", offset: 1 });
+    });
+});
+
+describe("dotted transfers", () => {
+    const dotted = createDottedTransfer(w, e, 30);
+    const doc = addTransfer(stations, dotted);
+    const near = (at: { x: number; y: number }, x: number, y: number) => {
+        expect(at.x).toBeCloseTo(x);
+        expect(at.y).toBeCloseTo(y);
+    };
+
+    it("run along an arc, clockwise if the bend is positive", () => {
+        const half = { from: p(0, 0), to: p(4, 0), bend: 90 };
+        near(arcPoint(half, 0), 0, 0);
+        near(arcPoint(half, 0.5), 2, -2);
+        near(arcPoint(half, 1), 4, 0);
+        near(arcPoint({ ...half, bend: -90 }, 0.5), 2, 2);
+        near(arcPoint({ ...half, bend: 0 }, 0.25), 1, 0);
+        expect(arcLength(half)).toBeCloseTo(2 * Math.PI);
+        expect(arcLength({ ...half, bend: 0 })).toBe(4);
+        expect(transferPathData({ kind: "dotted", ...half })).toMatch(/^M 0 0 A \S+ \S+ 0 0 1 /);
+        expect(transferPathData({ kind: "dotted", ...half, bend: -90 })).toMatch(/^M 0 0 A \S+ \S+ 0 0 0 /);
+    });
+
+    it("bend through a cell, up to a half circle", () => {
+        expect(bendThrough(p(0, 0), p(4, 0), p(2, -2))).toBe(90);
+        expect(bendThrough(p(0, 0), p(4, 0), p(2, 2))).toBe(-90);
+        expect(bendThrough(p(0, 0), p(4, 0), p(2, 0))).toBe(0);
+        expect(bendThrough(p(0, 0), p(4, 0), p(2, -5))).toBe(90);
+        expect(bendThrough(p(0, 0), p(4, 0), p(4, 0))).toBe(0);
+        // Whichever way the ends are from each other, some point of the arc is close to the cell.
+        for (const [from, to, cell] of [
+            [p(0, 0), p(-6, 1), p(-3, 2)],
+            [p(0, 0), p(-6, -1), p(-3, -2)],
+            [p(1, 1), p(4, 8), p(1, 4)],
+        ]) {
+            const arc = { from, to, bend: bendThrough(from, to, cell) };
+            const gaps = Array.from({ length: 201 }, (_, i) => arcPoint(arc, i / 200)).map((q) =>
+                Math.hypot(q.x - cell.x, q.y - cell.y),
+            );
+            expect(Math.min(...gaps)).toBeLessThan(0.05);
+        }
+    });
+
+    it("space their dots evenly between the edges of the bullets", () => {
+        const dots = transferDots({ from: p(0, 0), to: p(4, 0), bend: 0 });
+        const margin = (U_PX / 2 + DOTTED_TRANSFER_WIDTH) / CELL_PX;
+        near(dots[0], margin, 0);
+        near(dots[dots.length - 1], 4 - margin, 0);
+        const steps = dots.slice(1).map((dot, i) => dot.x - dots[i].x);
+        for (const step of steps) expect(step).toBeCloseTo(steps[0]);
+        expect(transferDots({ from: p(0, 0), to: p(1, 0), bend: 0 })).toEqual([p(0.5, 0)]);
+    });
+
+    it("leave the end of a station along its row by default, as at 59 St", () => {
+        const column = stationAt("Q", [0, 0], [0, 1]);
+        const row = stationAt("4", [3, 6], [4, 6]);
+        const map = createMapDocument([column, row]);
+        const [f, four] = [column.bullets[1].id, row.bullets[0].id];
+        const bend = defaultBend(map, f, p(3, 6), four);
+        expect(bend).toBe(-31);
+        // Nearly straight down at first.
+        const first = arcPoint({ from: p(0, 1), to: p(3, 6), bend }, 0.01);
+        expect(Math.abs(first.x) / (first.y - 1)).toBeLessThan(0.05);
+    });
+
+    it("bend fully by default between bullets side by side, below them whichever is first, as at Junius St", () => {
+        const [three, livonia] = [stationAt("3", [0, 0]), stationAt("L", [5, 0])];
+        const map = createMapDocument([three, livonia]);
+        const [from, to] = [three.bullets[0].id, livonia.bullets[0].id];
+        expect(defaultBend(map, from, p(5, 0), to)).toBe(-50);
+        expect(defaultBend(map, to, p(0, 0), from)).toBe(50);
+        expect(arcPoint({ from: p(0, 0), to: p(5, 0), bend: -50 }, 0.5).y).toBeGreaterThan(1);
+        expect(arcPoint({ from: p(5, 0), to: p(0, 0), bend: 50 }, 0.5).y).toBeGreaterThan(1);
+        // To the right of bullets above each other, down or up.
+        for (const end of [p(0, 5), p(0, -5)]) {
+            const bend = defaultBend(map, from, end);
+            expect(Math.abs(bend)).toBe(50);
+            expect(arcPoint({ from: p(0, 0), to: end, bend }, 0.5).x).toBeGreaterThan(1);
+        }
+    });
+
+    it("leave vertically from a lone bullet by default, as near as the full bend allows, in every direction", () => {
+        const lone = stationAt("O", [0, 0]);
+        const map = createMapDocument([lone]);
+        for (const [x, y] of [
+            [3, 5],
+            [-3, 5],
+            [3, -5],
+            [-3, -5],
+        ]) {
+            const bend = defaultBend(map, lone.bullets[0].id, p(x, y));
+            expect(Math.abs(bend)).toBe(31);
+            const first = arcPoint({ from: p(0, 0), to: p(x, y), bend }, 0.01);
+            expect(Math.abs(first.x / first.y)).toBeLessThan(0.05);
+        }
+        expect(Math.abs(defaultBend(map, lone.bullets[0].id, p(6, 2)))).toBe(50);
+        expect(
+            arcPoint({ from: p(0, 0), to: p(6, 2), bend: defaultBend(map, lone.bullets[0].id, p(6, 2)) }, 0.5).y,
+        ).toBeGreaterThan(1);
+    });
+
+    it("are added and picked like thin ones, but have a bend and no branches", () => {
+        expect(doc.transfers).toEqual([dotted]);
+        expect(addTransfer(doc, transfer)).toBe(doc);
+        expect(addBranch(doc, dotted.id, l)).toBe(doc);
+        expect(setTransferBend(doc, dotted.id, -10).transfers).toEqual([{ ...dotted, bend: -10 }]);
+        expect(setTransferTrunk(doc, dotted.id, above)).toBe(doc);
+        expect(setTransferBend(pair, transfer.id, 10)).toBe(pair);
+        const middleOf = arcPoint({ from: p(2, 0), to: p(9, 0), bend: 30 }, 0.5);
+        expect(transferAt(doc, middleOf)).toBe(dotted);
+        expect(transferAt(doc, p(5.5, 0))).toBeUndefined();
+    });
+
+    it("are deleted with either bullet, and keep their bend when turned", () => {
+        expect(deleteStation(doc, west.id).transfers).toEqual([]);
+        expect(deleteStation(doc, middle.id).transfers).toEqual([dotted]);
+        const ids = new Set([west.id, middle.id, east.id]);
+        for (const steps of [1, 2, 4]) expect(rotateStations(doc, ids, p(0, 0), steps)?.transfers).toEqual([dotted]);
     });
 });

@@ -6,7 +6,7 @@ import { STRAIGHT, type LineShape } from "./linePath";
 import type { Point } from "./point";
 import type { Service } from "./service";
 import { isValidStationName, type LabelAlign, type Station, type StationLabel } from "./station";
-import type { Transfer, TransferKind } from "./transfer";
+import { MAX_BEND, type Transfer, type TransferKind } from "./transfer";
 
 /**
  * The oldest schema version that can still be opened. Version 10 only added
@@ -15,7 +15,8 @@ import type { Transfer, TransferKind } from "./transfer";
  * none if they do not say, version 13 the styles of lines and services, which
  * are solid if they do not say, version 14 the IDs of services and the services
  * of lines, version 15 the bullet shapes of services, which are circles if they
- * do not say, and version 16 the transfers between stations, of which there are none if there is no list. Services without an ID get a new one, and lines that do not say belong to
+ * do not say, version 16 the transfers between stations, of which there are none if there is
+ * no list, and version 17 dotted transfers. Services without an ID get a new one, and lines that do not say belong to
  * the service whose symbol both their bullets have, as they did before, so documents
  * of version 9 are valid as they are.
  */
@@ -97,6 +98,9 @@ export function parseDocument(text: string): MapDocument {
         const joined = new Set(transfer.bullets.map((id) => owners.get(id)));
         if (joined.size < 2 || joined.size < transfer.bullets.length) {
             fail(path, "must be two or more bullets, each of a different station");
+        }
+        if (transfer.kind === "dotted" && transfer.bullets.length > 2) {
+            fail(path, "must be exactly two bullets for a dotted transfer");
         }
     }
     return doc;
@@ -206,11 +210,19 @@ function parseService(value: unknown, path: string): Service {
 
 function parseTransfer(value: unknown, path: string): Transfer {
     const transfer = record(value, path);
+    const id = nonEmptyString(transfer.id, `${path}.id`);
+    const kind = oneOf<TransferKind>(transfer.kind, `${path}.kind`, ["thin", "dotted"]);
+    const bullets = list(transfer.bullets, `${path}.bullets`, nonEmptyString);
+    if (kind === "dotted") {
+        const bend = integer(transfer.bend, `${path}.bend`);
+        if (Math.abs(bend) > MAX_BEND) fail(`${path}.bend`, `must be from -${MAX_BEND} to ${MAX_BEND}`);
+        return { id, kind, bullets, bend };
+    }
     const trunk = record(transfer.trunk, `${path}.trunk`);
     return {
-        id: nonEmptyString(transfer.id, `${path}.id`),
-        kind: oneOf<TransferKind>(transfer.kind, `${path}.kind`, ["thin"]),
-        bullets: list(transfer.bullets, `${path}.bullets`, nonEmptyString),
+        id,
+        kind,
+        bullets,
         trunk: {
             axis: oneOf(trunk.axis, `${path}.trunk.axis`, ["horizontal", "vertical"]),
             offset: integer(trunk.offset, `${path}.trunk.offset`),

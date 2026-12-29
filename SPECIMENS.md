@@ -39,6 +39,8 @@
 
 ![transfer-thin-ferry](img/specimens/transfer-thin-ferry.png)
 
+![transfer-dotted-3l](img/specimens/transfer-dotted-3l.png)
+
 ## Tennesine's App Flow
 
 ### Stations

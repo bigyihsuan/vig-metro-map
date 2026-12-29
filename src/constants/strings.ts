@@ -27,6 +27,10 @@ export const STR_TRANSFER_START = "Click on a bullet to start a transfer, or on 
 export const STR_TRANSFER_END =
     "Click on a bullet of another station to end the transfer, or on a transfer to join it as a branch.";
 export const STR_TRANSFER_VIA = "Click on an empty cell first to route it through there.";
+export const STR_DOTTED_START = "Click on a bullet to start a dotted transfer.";
+export const STR_DOTTED_END = "Click on a bullet of another station to end the dotted transfer.";
+export const STR_DOTTED_VIA = "Click on an empty cell first to bend it through there.";
+export const STR_DOTTED_FLIP = "Press F to flip the curve.";
 export const STR_TRANSFER_BRANCH = "Click on a bullet of another station to join it to the transfer.";
 
 export const STR_BIG_BULLET_START = "Click on a cell to place the big bullet.";

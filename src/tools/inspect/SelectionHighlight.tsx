@@ -4,7 +4,7 @@ import { lineOutlineData } from "../../components/linePathData";
 import { StationLabelView } from "../../components/Station";
 import StationAnchorMarker from "../../components/StationAnchorMarker";
 import { transferPathData } from "../../components/transferPathData";
-import { CELL_PX, LINE_WIDTH, P_PX, THIN_TRANSFER_WIDTH, U_PX } from "../../constants/units";
+import { CELL_PX, DOTTED_TRANSFER_WIDTH, LINE_WIDTH, P_PX, THIN_TRANSFER_WIDTH, U_PX } from "../../constants/units";
 import type { MapDocument } from "../../model/document";
 import { getBullet, getBulletStation, getLine, getStation, getTransfer } from "../../model/elementRef";
 import { linePaths } from "../../model/line";
@@ -12,7 +12,7 @@ import type { LinePath } from "../../model/linePath";
 import type { Position } from "../../model/point";
 import type { Selection } from "../../model/selection";
 import { bulletPositions, slotPosition, type Station, type StationLabel } from "../../model/station";
-import { transferPath, transferPositions, type Transfer } from "../../model/transfer";
+import { pathStrokes, transferPath, transferPositions, type Transfer } from "../../model/transfer";
 import { Color } from "../../constants/colors";
 import LabelAnchor from "../addStation/LabelAnchor";
 
@@ -73,10 +73,10 @@ export function TransferHighlight({
     const positions = transferPositions(document, transfer);
     if (!path || !positions) return null;
     const d = transferPathData(path);
-    const inner = THIN_TRANSFER_WIDTH + GAP_PX * 2;
+    const inner = (path.kind === "thin" ? THIN_TRANSFER_WIDTH : DOTTED_TRANSFER_WIDTH) + GAP_PX * 2;
 
     // Given in full, as the default is measured from the path's box, which has no height or width if it is straight.
-    const points = path.flat();
+    const points = pathStrokes(path).flat();
     const [xs, ys] = [points.map((p) => p.x), points.map((p) => p.y)];
     const [left, top] = [Math.min(...xs) - 1, Math.min(...ys) - 1];
     const area = {

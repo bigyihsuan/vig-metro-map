@@ -99,15 +99,16 @@ function turnLines(doc: MapDocument, ids: ReadonlySet<string>, steps: number): M
 }
 
 /**
- * The document with the transfers whose bullets are all in the group turned with it, by
+ * The document with the thin transfers whose bullets are all in the group turned with it, by
  * whole right angles. After an odd number of eighths they run as they did, as they cannot run diagonally.
+ * Dotted transfers need no change, as their bend goes by where their bullets are.
  */
 function turnTransfers(doc: MapDocument, ids: ReadonlySet<string>, steps: number): MapDocument {
     const eighths = mod(steps, STEPS_PER_TURN);
     if (eighths % 2 === 1) return doc;
     const bullets = new Set(doc.stations.filter((s) => ids.has(s.id)).flatMap((s) => s.bullets.map((b) => b.id)));
     const transfers = doc.transfers.map((transfer) =>
-        transfer.bullets.every((id) => bullets.has(id))
+        transfer.kind === "thin" && transfer.bullets.every((id) => bullets.has(id))
             ? { ...transfer, trunk: turnTrunk(transfer.trunk, eighths / 2) }
             : transfer,
     );

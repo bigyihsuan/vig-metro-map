@@ -1,7 +1,7 @@
-import { CELL_PX } from "../constants/units";
+import { CELL_PX, DOTTED_TRANSFER_WIDTH, U_PX } from "../constants/units";
 import { direction, ROUNDING } from "../model/linePath";
 import { distance, type Position } from "../model/point";
-import type { TransferPath } from "../model/transfer";
+import { arcLength, arcPoint, type TransferArc, type TransferPath } from "../model/transfer";
 
 /** Radius of a transfer's corners, in cells. At one half, a corner turns within its own cell. */
 const CORNER_RADIUS = 0.5;
@@ -11,7 +11,28 @@ const at = (p: Position) => `${p.x * CELL_PX} ${p.y * CELL_PX}`;
 
 /** SVG path data, in world pixels, for the middle of a transfer between stations. */
 export function transferPathData(path: TransferPath): string {
-    return path.map(strokeData).join(" ");
+    if (path.kind === "thin") return path.strokes.map(strokeData).join(" ");
+    const { from, to, bend } = path;
+    if (bend === 0) return `M ${at(from)} L ${at(to)}`;
+    const r = (distance(from, to) / 2 / Math.sin((Math.abs(bend) * Math.PI) / 180)) * CELL_PX;
+    return `M ${at(from)} A ${r} ${r} 0 0 ${bend > 0 ? 1 : 0} ${at(to)}`;
+}
+
+/** From the center of one dot to that of the next, in cells: the gaps are as wide as the dots, as on the MTA map. */
+const DOT_SPACING = (DOTTED_TRANSFER_WIDTH * 2) / CELL_PX;
+/** From the center of a bullet to that of the nearest dot, in cells: clear of the bullet by half a dot. */
+const DOT_MARGIN = (U_PX / 2 + DOTTED_TRANSFER_WIDTH) / CELL_PX;
+
+/**
+ * The centers of a dotted transfer's dots, in cells: evenly spaced from just outside
+ * one bullet to just outside the other. One halfway if there is no room for more.
+ */
+export function transferDots(arc: TransferArc): Position[] {
+    const length = arcLength(arc);
+    const room = length - DOT_MARGIN * 2;
+    const gaps = Math.round(room / DOT_SPACING);
+    if (gaps < 1) return [arcPoint(arc, 0.5)];
+    return Array.from({ length: gaps + 1 }, (_, i) => arcPoint(arc, (DOT_MARGIN + (room * i) / gaps) / length));
 }
 
 /** One stroke through points, each of its corners a right angle, rounded by a quarter circle. */

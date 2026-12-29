@@ -35,8 +35,15 @@ import type { MoveSubject } from "../../model/move";
 import type { Selection } from "../../model/selection";
 import { getService, serviceAppearance, serviceTooltip, type Service } from "../../model/service";
 import { isValidStationName, type LabelAlign, type Station } from "../../model/station";
-import { deleteTransfer, setTransferTrunk, stationTransfers, type Transfer } from "../../model/transfer";
+import {
+    deleteTransfer,
+    setTransferBend,
+    setTransferTrunk,
+    stationTransfers,
+    type Transfer,
+} from "../../model/transfer";
 import type { ToolContext } from "../tool";
+import BendField from "./BendField";
 import LayerField from "./LayerField";
 import TrunkField from "./TrunkField";
 
@@ -169,10 +176,17 @@ export default function Inspector({
         if (!transfer) return null;
         return (
             <Fields onDone={onDone}>
-                <TrunkField
-                    trunk={transfer.trunk}
-                    onChange={(trunk) => updateDocument((doc) => setTransferTrunk(doc, transfer.id, trunk))}
-                />
+                {transfer.kind === "thin" ? (
+                    <TrunkField
+                        trunk={transfer.trunk}
+                        onChange={(trunk) => updateDocument((doc) => setTransferTrunk(doc, transfer.id, trunk))}
+                    />
+                ) : (
+                    <BendField
+                        bend={transfer.bend}
+                        onChange={(bend) => updateDocument((doc) => setTransferBend(doc, transfer.id, bend))}
+                    />
+                )}
                 <LinkSection label="Bullets">
                     {transferBullets(document, transfer).map(({ bullet, station }) => (
                         <BulletLink
@@ -183,12 +197,14 @@ export default function Inspector({
                         />
                     ))}
                 </LinkSection>
-                <ActionButton
-                    action="add-branch"
-                    onClick={() => onAddBranch(transfer.id)}
-                >
-                    Add Branch
-                </ActionButton>
+                {transfer.kind === "thin" && (
+                    <ActionButton
+                        action="add-branch"
+                        onClick={() => onAddBranch(transfer.id)}
+                    >
+                        Add Branch
+                    </ActionButton>
+                )}
                 <ActionButton
                     action="delete-transfer"
                     color="error"

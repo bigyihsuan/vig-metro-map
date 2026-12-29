@@ -18,6 +18,7 @@ import { type MapDocument } from "./model/document";
 import type { MoveSubject } from "./model/move";
 import { cellAt, type Position } from "./model/point";
 import { stationsSelection, type Selection } from "./model/selection";
+import type { TransferKind } from "./model/transfer";
 import useAddBigBulletTool from "./tools/addBigBullet/useAddBigBulletTool";
 import useAddBulletTool, { type AddBulletTarget } from "./tools/addBullet/useAddBulletTool";
 import useAddStationTool from "./tools/addStation/useAddStationTool";
@@ -58,6 +59,8 @@ export default function App(): JSX.Element {
     const [anchorStation, setAnchorStation] = useState<string | null>(null);
     /** Transfer the Add Transfer tool adds a branch to: the one whose inspector started it, if any. */
     const [branchOf, setBranchOf] = useState<string | null>(null);
+    /** Kind of transfer the Add Transfer tool adds. */
+    const [transferKind, setTransferKind] = useState<TransferKind>("thin");
     /** ID of the service the Service tool edits and draws, and Add Big Bullet adds to: the one clicked in the sidebar. */
     const [serviceId, setServiceId] = useState<string | null>(null);
 
@@ -126,6 +129,8 @@ export default function App(): JSX.Element {
             onOpenService: openService,
             onAddBranch: (transfer) => {
                 setBranchOf(transfer);
+                // Only thin transfers have branches.
+                setTransferKind("thin");
                 setActiveTool(Tool.ADD_TRANSFER);
             },
             returnTo: inspectorReturn(),
@@ -139,6 +144,7 @@ export default function App(): JSX.Element {
             onLabelPlaced: (label) => addBulletsTo({ station: uuidv4(), label }),
         }),
         [Tool.ADD_TRANSFER]: useAddTransferTool(toolContext(Tool.ADD_TRANSFER), {
+            kind: transferKind,
             branchOf,
             onExit: () => setActiveTool(Tool.INSPECT),
         }),
@@ -206,6 +212,13 @@ export default function App(): JSX.Element {
         setRotateGroup([]);
         setBranchOf(null);
         setActiveTool((t) => (t === tool ? Tool.INSPECT : tool));
+    };
+
+    /** The button of the other kind switches the active tool to it, rather than leaving the tool. */
+    const toggleTransferTool = (kind: TransferKind) => {
+        if (activeTool === Tool.ADD_TRANSFER && kind !== transferKind) setBranchOf(null);
+        else toggleTool(Tool.ADD_TRANSFER);
+        setTransferKind(kind);
     };
 
     const addNewService = () => {
@@ -297,16 +310,30 @@ export default function App(): JSX.Element {
                         </ToggleButton>
                     </SidebarSection>
                     <SidebarSection label="Transfers">
-                        <ToggleButton
-                            value={Tool.ADD_TRANSFER}
-                            selected={activeTool === Tool.ADD_TRANSFER}
-                            onChange={() => toggleTool(Tool.ADD_TRANSFER)}
-                            size="small"
+                        <ToggleButtonGroup
+                            exclusive
                             fullWidth
-                            color="primary"
+                            aria-label="Add transfer"
                         >
-                            Add Transfer
-                        </ToggleButton>
+                            <ToggleButton
+                                value="thin"
+                                selected={activeTool === Tool.ADD_TRANSFER && transferKind === "thin"}
+                                onChange={() => toggleTransferTool("thin")}
+                                size="small"
+                                color="primary"
+                            >
+                                Add Thin
+                            </ToggleButton>
+                            <ToggleButton
+                                value="dotted"
+                                selected={activeTool === Tool.ADD_TRANSFER && transferKind === "dotted"}
+                                onChange={() => toggleTransferTool("dotted")}
+                                size="small"
+                                color="primary"
+                            >
+                                Add Dotted
+                            </ToggleButton>
+                        </ToggleButtonGroup>
                     </SidebarSection>
                     <SidebarSection label="Services">
                         {mapDocument.services
