@@ -281,19 +281,22 @@ export default function App(): JSX.Element {
                         </ToggleButton>
                     </SidebarSection>
                     <SidebarSection label="Services">
-                        {mapDocument.services.map((s) => (
-                            <Tooltip
-                                key={s.id}
-                                title={serviceTooltip(s)}
-                            >
-                                <IconButton onClick={() => openService(s.id)}>
-                                    <BulletIcon
-                                        bullet={serviceAppearance(s)}
-                                        size={U_PX / 2}
-                                    />
-                                </IconButton>
-                            </Tooltip>
-                        ))}
+                        {mapDocument.services
+                            // String.localeCompare might be too slow to run on every re-render: https://stackoverflow.com/q/14677060/8143168
+                            .toSorted((a, b) => a.symbol.localeCompare(b.symbol))
+                            .map((s) => (
+                                <Tooltip
+                                    key={s.id}
+                                    title={serviceTooltip(s)}
+                                >
+                                    <IconButton onClick={() => openService(s.id)}>
+                                        <BulletIcon
+                                            bullet={serviceAppearance(s)}
+                                            size={U_PX / 2}
+                                        />
+                                    </IconButton>
+                                </Tooltip>
+                            ))}
                         <Tooltip title="Add service">
                             <IconButton onClick={addNewService}>
                                 <BulletIcon
