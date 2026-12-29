@@ -305,6 +305,8 @@ A group of buttons changes the layer, from left to right:
 A line that is alone on the top layer cannot be moved further up, nor one alone on the bottom layer further down;
 those buttons are disabled.
 
+If the line belongs to a [service](#services), its inspector includes a link that opens the service's dialog.
+
 ##### Selecting a group
 
 Shift-clicking a bullet or a station label adds its whole station to a group selection,

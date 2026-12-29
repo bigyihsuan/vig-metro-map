@@ -35,7 +35,7 @@ import { FormControlLabel, IconButton, Stack, Switch, ToggleButtonGroup, Tooltip
 import BulletIcon from "./components/BulletIcon";
 import { createBulletAppearance } from "./model/bullet";
 import { U_PX } from "./constants/units";
-import { addService, createNewService, isSameBigBullet } from "./model/service";
+import { addService, createNewService, isSameBigBullet, serviceTooltip } from "./model/service";
 
 /** Kept outside the component so the sidebar does not re-measure it on every render. */
 const APP_TITLE = <AppTitle />;
@@ -90,6 +90,12 @@ export default function App(): JSX.Element {
         }
     };
 
+    /** Opens a service's dialog over the sidebar, to edit it and draw its lines. */
+    const openService = (id: string) => {
+        setServiceId(id);
+        setActiveTool(Tool.SERVICE);
+    };
+
     // Every tool's hook runs on every render (hooks cannot be conditional);
     // each one does nothing while it is not the active tool.
     const addBulletsTo = (target: AddBulletTarget) => {
@@ -111,6 +117,7 @@ export default function App(): JSX.Element {
                 setAnchorStation(station);
                 setActiveTool(Tool.MOVE_ANCHOR);
             },
+            onOpenService: openService,
             returnTo: inspectorReturn(),
         }),
         [Tool.ADD_BULLET]: useAddBulletTool(toolContext(Tool.ADD_BULLET), {
@@ -183,12 +190,6 @@ export default function App(): JSX.Element {
         setMoveFrom(null);
         setRotateGroup([]);
         setActiveTool((t) => (t === tool ? Tool.INSPECT : tool));
-    };
-
-    /** Opens a service's dialog over the sidebar, to edit it and draw its lines. */
-    const openService = (id: string) => {
-        setServiceId(id);
-        setActiveTool(Tool.SERVICE);
     };
 
     const addNewService = () => {
@@ -283,7 +284,7 @@ export default function App(): JSX.Element {
                         {mapDocument.services.map((s) => (
                             <Tooltip
                                 key={s.id}
-                                title={s.name || s.symbol || "Blank service"}
+                                title={serviceTooltip(s)}
                             >
                                 <IconButton onClick={() => openService(s.id)}>
                                     <BulletIcon

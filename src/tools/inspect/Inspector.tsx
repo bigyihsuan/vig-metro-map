@@ -17,7 +17,7 @@ import Fields from "../../components/Fields";
 import LabelAlignField from "../../components/LabelAlignField";
 import LineStyleField from "../../components/LineStyleField";
 import { singleLine } from "../../constants/strings";
-import type { Bullet } from "../../model/bullet";
+import { createBulletAppearance, type Bullet } from "../../model/bullet";
 import { deleteStation, type MapDocument } from "../../model/document";
 import {
     alignStationLabel,
@@ -32,6 +32,7 @@ import {
 import { moveLineLayer, recolorLine, setLineStyle } from "../../model/line";
 import type { MoveSubject } from "../../model/move";
 import type { Selection } from "../../model/selection";
+import { getService, serviceTooltip, type Service } from "../../model/service";
 import { isValidStationName, type LabelAlign, type Station } from "../../model/station";
 import type { ToolContext } from "../tool";
 import LayerField from "./LayerField";
@@ -55,6 +56,8 @@ type InspectorProps = {
     onRotate: (stations: readonly string[]) => void;
     /** Starts the Move Anchor tool for the station with this ID. */
     onMoveAnchor: (station: string) => void;
+    /** Opens the dialog of the service with this ID. */
+    onOpenService: (service: string) => void;
 };
 
 /**
@@ -72,6 +75,7 @@ export default function Inspector({
     onMove,
     onRotate,
     onMoveAnchor,
+    onOpenService,
 }: InspectorProps): JSX.Element | null {
     if (selected.kind === "stations") {
         const stations = document.stations.filter((s) => selected.stations.includes(s.id));
@@ -126,6 +130,7 @@ export default function Inspector({
     if (selected.kind === "line") {
         const line = getLine(document, selected);
         if (!line) return null;
+        const service = line.service === null ? undefined : getService(document, line.service);
         return (
             <Fields onDone={onDone}>
                 <ColorField
@@ -141,6 +146,14 @@ export default function Inspector({
                     canMove={(move) => moveLineLayer(document, line.id, move) !== document}
                     onMove={(move) => updateDocument((doc) => moveLineLayer(doc, line.id, move))}
                 />
+                {service && (
+                    <LinkSection label="Service">
+                        <ServiceLink
+                            service={service}
+                            onOpen={onOpenService}
+                        />
+                    </LinkSection>
+                )}
             </Fields>
         );
     }
@@ -339,7 +352,7 @@ type LinkProps = {
     onClick: () => void;
 };
 
-/** One row of a LinkSection: opens another element's inspector. */
+/** One row of a LinkSection: opens another element's inspector, or a service's dialog. */
 function Link({ icon, text, onClick }: LinkProps): JSX.Element {
     return (
         // Marked as an action so Enter on it follows the link instead of closing the dialog.
@@ -366,6 +379,22 @@ function StationLink({ station, onSelect }: { station: Station; onSelect: (ref: 
         <Link
             text={singleLine(station.label.name)}
             onClick={() => onSelect({ kind: "stationLabel", station: station.id })}
+        />
+    );
+}
+
+function ServiceLink({ service, onOpen }: { service: Service; onOpen: (service: string) => void }): JSX.Element {
+    const { id, symbol, color } = service;
+    return (
+        <Link
+            icon={
+                <BulletIcon
+                    bullet={createBulletAppearance({ x: 0, y: 0 }, symbol, { color })}
+                    size={LINK_ICON_PX}
+                />
+            }
+            text={serviceTooltip(service)}
+            onClick={() => onOpen(id)}
         />
     );
 }

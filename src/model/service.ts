@@ -93,6 +93,10 @@ export function addService(doc: MapDocument, service: Service): MapDocument {
     return getService(doc, service.id) ? doc : { ...doc, services: [...doc.services, service] };
 }
 
+export function serviceTooltip(service: Service): string {
+    return service.name || service.symbol || "Blank service";
+}
+
 /** Diameter of a big bullet, in units of `u`, the diameter of a station's bullet. */
 export const BIG_BULLET_DIAMETER = 2.125;
 

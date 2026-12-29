@@ -32,6 +32,8 @@ type InspectOptions = {
     onRotate: (stations: readonly string[]) => void;
     /** Starts the Move Anchor tool for the station with this ID. */
     onMoveAnchor: (station: string) => void;
+    /** Opens the dialog of the service with this ID. */
+    onOpenService: (service: string) => void;
     /**
      * What to select while another tool is active, to show its inspector when
      * Inspect comes back, such as the station the Add Bullet tool is adding
@@ -50,11 +52,12 @@ type InspectOptions = {
  * link in the dialog to a joined element (a bullet's station, a station's
  * bullets, a group's stations), switches to it. A station's dialog starts the
  * Add Bullet and Move Anchor tools for it; a station's or a group's starts Move and Rotate for it.
+ * A line's dialog links to the dialog of its service, which is the Service tool's.
  * A station's dialog also starts Move for its label alone, and deletes the station, once the user confirms it in a pop-up.
  */
 export default function useInspectTool(
     { active, document, updateDocument, modifiers }: ToolContext,
-    { onAddBullet, onMove, onRotate, onMoveAnchor, returnTo }: InspectOptions,
+    { onAddBullet, onMove, onRotate, onMoveAnchor, onOpenService, returnTo }: InspectOptions,
 ): ToolController {
     const [selected, setSelected] = useState<Selection | null>(null);
 
@@ -130,6 +133,7 @@ export default function useInspectTool(
                     onMove={onMove}
                     onRotate={onRotate}
                     onMoveAnchor={onMoveAnchor}
+                    onOpenService={onOpenService}
                     onDone={close}
                 />
             ),
