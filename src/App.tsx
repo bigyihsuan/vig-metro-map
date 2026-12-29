@@ -13,6 +13,7 @@ import LinesView from "./components/Line";
 import Sidebar, { SidebarSection } from "./components/Sidebar";
 import ToolHint from "./components/ToolHint";
 import StationView from "./components/Station";
+import TransfersView from "./components/Transfer";
 import { type MapDocument } from "./model/document";
 import type { MoveSubject } from "./model/move";
 import { cellAt, type Position } from "./model/point";
@@ -20,6 +21,7 @@ import { stationsSelection, type Selection } from "./model/selection";
 import useAddBigBulletTool from "./tools/addBigBullet/useAddBigBulletTool";
 import useAddBulletTool, { type AddBulletTarget } from "./tools/addBullet/useAddBulletTool";
 import useAddStationTool from "./tools/addStation/useAddStationTool";
+import useAddTransferTool from "./tools/addTransfer/useAddTransferTool";
 import useDeleteTool from "./tools/delete/useDeleteTool";
 import useInspectTool from "./tools/inspect/useInspectTool";
 import useMoveTool from "./tools/move/useMoveTool";
@@ -54,6 +56,8 @@ export default function App(): JSX.Element {
     const [rotateGroup, setRotateGroup] = useState<readonly string[]>([]);
     /** Station the Move Anchor tool works on: the one whose inspector started it. */
     const [anchorStation, setAnchorStation] = useState<string | null>(null);
+    /** Transfer the Add Transfer tool adds a branch to: the one whose inspector started it, if any. */
+    const [branchOf, setBranchOf] = useState<string | null>(null);
     /** ID of the service the Service tool edits and draws, and Add Big Bullet adds to: the one clicked in the sidebar. */
     const [serviceId, setServiceId] = useState<string | null>(null);
 
@@ -72,8 +76,8 @@ export default function App(): JSX.Element {
 
     /**
      * What Inspect selects once the active tool is done: the station bullets
-     * were added to, whatever started a move, the group that was turned, or
-     * the station whose anchor was moved. Other tools return to no selection.
+     * were added to, whatever started a move, the group that was turned,
+     * the station whose anchor was moved, or the transfer a branch was added to. Other tools return to no selection.
      */
     const inspectorReturn = (): Selection | null => {
         switch (activeTool) {
@@ -85,6 +89,8 @@ export default function App(): JSX.Element {
                 return stationsSelection(rotateGroup);
             case Tool.MOVE_ANCHOR:
                 return stationsSelection(anchorStation ? [anchorStation] : []);
+            case Tool.ADD_TRANSFER:
+                return branchOf === null ? null : { kind: "transfer", id: branchOf };
             default:
                 return null;
         }
@@ -118,6 +124,10 @@ export default function App(): JSX.Element {
                 setActiveTool(Tool.MOVE_ANCHOR);
             },
             onOpenService: openService,
+            onAddBranch: (transfer) => {
+                setBranchOf(transfer);
+                setActiveTool(Tool.ADD_TRANSFER);
+            },
             returnTo: inspectorReturn(),
         }),
         [Tool.ADD_BULLET]: useAddBulletTool(toolContext(Tool.ADD_BULLET), {
@@ -127,6 +137,10 @@ export default function App(): JSX.Element {
         // A new station's label comes first, then its bullets.
         [Tool.ADD_STATION]: useAddStationTool(toolContext(Tool.ADD_STATION), {
             onLabelPlaced: (label) => addBulletsTo({ station: uuidv4(), label }),
+        }),
+        [Tool.ADD_TRANSFER]: useAddTransferTool(toolContext(Tool.ADD_TRANSFER), {
+            branchOf,
+            onExit: () => setActiveTool(Tool.INSPECT),
         }),
         [Tool.SERVICE]: useServiceTool(toolContext(Tool.SERVICE), {
             serviceId,
@@ -180,6 +194,7 @@ export default function App(): JSX.Element {
     const openDocument = (doc: MapDocument) => {
         setMoveFrom(null);
         setRotateGroup([]);
+        setBranchOf(null);
         setActiveTool(Tool.INSPECT);
         setMapDocument(doc);
     };
@@ -189,6 +204,7 @@ export default function App(): JSX.Element {
         // Started from the sidebar, a tool belongs to no inspector.
         setMoveFrom(null);
         setRotateGroup([]);
+        setBranchOf(null);
         setActiveTool((t) => (t === tool ? Tool.INSPECT : tool));
     };
 
@@ -280,6 +296,18 @@ export default function App(): JSX.Element {
                             Add Station
                         </ToggleButton>
                     </SidebarSection>
+                    <SidebarSection label="Transfers">
+                        <ToggleButton
+                            value={Tool.ADD_TRANSFER}
+                            selected={activeTool === Tool.ADD_TRANSFER}
+                            onChange={() => toggleTool(Tool.ADD_TRANSFER)}
+                            size="small"
+                            fullWidth
+                            color="primary"
+                        >
+                            Add Transfer
+                        </ToggleButton>
+                    </SidebarSection>
                     <SidebarSection label="Services">
                         {mapDocument.services
                             // String.localeCompare might be too slow to run on every re-render: https://stackoverflow.com/q/14677060/8143168
@@ -334,6 +362,10 @@ export default function App(): JSX.Element {
                                     />
                                 )),
                         )}
+                        <TransfersView
+                            document={active.preview ?? mapDocument}
+                            inspectable={activeTool === Tool.INSPECT || activeTool === Tool.DELETE}
+                        />
                         {mapDocument.stations
                             .filter((station) => !active.hiddenStations?.includes(station.id))
                             .map((station) => (

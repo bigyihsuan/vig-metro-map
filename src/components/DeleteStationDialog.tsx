@@ -22,14 +22,18 @@ export default function DeleteStationDialog({
     onDelete,
     onCancel,
 }: DeleteStationDialogProps): JSX.Element {
-    const lineCount = document.lines.length - deleteStation(document, station.id).lines.length;
+    const without = deleteStation(document, station.id);
+    const lineCount = document.lines.length - without.lines.length;
+    const transferCount = document.transfers.length - without.transfers.length;
+    const connected =
+        countOf(lineCount, "line") + (transferCount > 0 ? ` and ${countOf(transferCount, "transfer")}` : "");
     return (
         <ConfirmDeleteDialog
             open={open}
             onDelete={onDelete}
             onCancel={onCancel}
         >
-            {`This deletes ${singleLine(station.label.name)}, with its ${countOf(station.bullets.length, "bullet")} and the ${countOf(lineCount, "line")} connected to it.`}
+            {`This deletes ${singleLine(station.label.name)}, with its ${countOf(station.bullets.length, "bullet")} and the ${connected} connected to it.`}
         </ConfirmDeleteDialog>
     );
 }

@@ -8,7 +8,7 @@ import type { BigBulletRef } from "../model/service";
  * Editor tools, selectable from the sidebar, except Add Bullet, which a
  * station's inspector starts, as it does Move Anchor. An inspector can also start Move and Rotate for
  * its station or group. Service is started by a service in the sidebar's list,
- * and its dialog starts Add Big Bullet. Editor state, not map content.
+ * and its dialog starts Add Big Bullet. A transfer's inspector starts Add Transfer to add a branch. Editor state, not map content.
  * Exactly one tool is active. Inspect is the default: deselecting any other
  * tool returns to it, except Add Big Bullet, which returns to Service.
  */
@@ -16,6 +16,7 @@ export const Tool = {
     INSPECT: "inspect",
     ADD_BULLET: "addBullet",
     ADD_STATION: "addStation",
+    ADD_TRANSFER: "addTransfer",
     SERVICE: "service",
     ADD_BIG_BULLET: "addBigBullet",
     MOVE: "move",
@@ -60,8 +61,8 @@ export type ToolController = {
     /** A big bullet the tool draws itself in `gridLayer`, left out likewise. */
     hiddenBigBullet?: BigBulletRef;
     /**
-     * The document as it would be with the tool's change in progress. Lines are
-     * drawn from it, so that they stay joined to bullets the tool is moving.
+     * The document as it would be with the tool's change in progress. Lines and
+     * transfers are drawn from it, so that they stay joined to bullets the tool is moving.
      */
     preview?: MapDocument | null;
     /** SVG content drawn in grid space, above the document's own content. */

@@ -1,6 +1,6 @@
 import type { JSX } from "react/jsx-runtime";
 import { Color } from "../constants/colors";
-import { CELL_PX, P_PX, U_PX } from "../constants/units";
+import { CELL_PX, THIN_TRANSFER_WIDTH, U_PX } from "../constants/units";
 import { elementRefProps, type ElementRef } from "../model/elementRef";
 import {
     bulletPositions,
@@ -19,8 +19,6 @@ const LABEL_LINE_HEIGHT = LABEL_FONT_SIZE * 1.2;
 const GHOST_OPACITY = 0.4;
 /** Width of the thick transfer bar joining a station's bullets. */
 const TRANSFER_BAR_PX = U_PX / 2;
-/** Width of the thin transfer line across a gap between a station's bullets. */
-const THIN_TRANSFER_PX = P_PX;
 
 type StationLabelViewProps = {
     label: StationLabel;
@@ -129,7 +127,7 @@ export default function StationView({ station, inspectable = false, ghost }: Sta
                         x2={to.x * CELL_PX}
                         y2={to.y * CELL_PX}
                         stroke={Color.BLACK}
-                        strokeWidth={thin ? THIN_TRANSFER_PX : TRANSFER_BAR_PX}
+                        strokeWidth={thin ? THIN_TRANSFER_WIDTH : TRANSFER_BAR_PX}
                         strokeLinecap="butt"
                     />
                 ))}

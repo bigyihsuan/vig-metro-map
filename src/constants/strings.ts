@@ -15,13 +15,19 @@ export const STR_ROTATE_START_SHIFT = "Shift-click to add or remove stations.";
 export const STR_ROTATE_PIVOT = "Click on a cell to set the pivot point.";
 export const STR_ROTATE_DURING = "Click on a cell to place.";
 
-export const STR_DELETE_START = "Click on a bullet, big bullet, line or station label to delete it.";
+export const STR_DELETE_START = "Click on a bullet, big bullet, line, transfer or station label to delete it.";
 export const STR_DELETE_BLOCKED = "This bullet holds its station's shape together, so it cannot be deleted.";
 
 export const STR_SERVICE_START = "Click on a bullet to start a line of this service.";
 export const STR_SERVICE_END =
     "Click on another bullet to end the line. Bullets it is drawn over take the service's symbol.";
-export const STR_SERVICE_FLIP = "Press F to flip the turn.";
+export const STR_FLIP = "Press F to flip the turn.";
+
+export const STR_TRANSFER_START = "Click on a bullet to start a transfer, or on a transfer to add a branch to it.";
+export const STR_TRANSFER_END =
+    "Click on a bullet of another station to end the transfer, or on a transfer to join it as a branch.";
+export const STR_TRANSFER_VIA = "Click on an empty cell first to route it through there.";
+export const STR_TRANSFER_BRANCH = "Click on a bullet of another station to join it to the transfer.";
 
 export const STR_BIG_BULLET_START = "Click on a cell to place the big bullet.";
 

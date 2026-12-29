@@ -6,6 +6,7 @@ import { STRAIGHT, type LineShape } from "./linePath";
 import type { Point } from "./point";
 import type { Service } from "./service";
 import { isValidStationName, type LabelAlign, type Station, type StationLabel } from "./station";
+import type { Transfer, TransferKind } from "./transfer";
 
 /**
  * The oldest schema version that can still be opened. Version 10 only added
@@ -13,8 +14,8 @@ import { isValidStationName, type LabelAlign, type Station, type StationLabel } 
  * layer if they have none, version 12 the big bullets of services, which have
  * none if they do not say, version 13 the styles of lines and services, which
  * are solid if they do not say, version 14 the IDs of services and the services
- * of lines, and version 15 the bullet shapes of services, which are circles if they
- * do not say. Services without an ID get a new one, and lines that do not say belong to
+ * of lines, version 15 the bullet shapes of services, which are circles if they
+ * do not say, and version 16 the transfers between stations, of which there are none if there is no list. Services without an ID get a new one, and lines that do not say belong to
  * the service whose symbol both their bullets have, as they did before, so documents
  * of version 9 are valid as they are.
  */
@@ -34,7 +35,8 @@ export function serializeDocument(doc: MapDocument): string {
  * The document in the text of a JSON file. Throws a `DocumentParseError` that
  * says where the problem is if the text is not JSON, is of another schema
  * version, lacks something or has a value of the wrong kind, repeats an ID, or
- * has a line to a missing bullet or of a missing service. Properties that are
+ * has a line to a missing bullet or of a missing service, or a transfer that does
+ * not join bullets of different stations. Properties that are
  * not part of a document are dropped.
  */
 export function parseDocument(text: string): MapDocument {
@@ -66,12 +68,14 @@ export function parseDocument(text: string): MapDocument {
         return services.find((s) => s.symbol === symbol)?.id ?? null;
     };
     const lines = list(root.lines, "lines", (value, path) => parseLine(value, path, serviceBetween));
-    const doc: MapDocument = { version: MAP_DOCUMENT_VERSION, stations, lines, services };
+    const transfers = root.transfers === undefined ? [] : list(root.transfers, "transfers", parseTransfer);
+    const doc: MapDocument = { version: MAP_DOCUMENT_VERSION, stations, lines, services, transfers };
 
     requireUnique(doc.stations, "stations", "id");
     requireUnique(bullets, "bullets", "id");
     requireUnique(doc.lines, "lines", "id");
     requireUnique(doc.services, "services", "id");
+    requireUnique(doc.transfers, "transfers", "id");
 
     const serviceIds = new Set(services.map((s) => s.id));
     for (const [i, line] of doc.lines.entries()) {
@@ -81,6 +85,18 @@ export function parseDocument(text: string): MapDocument {
         if (line.from === line.to) fail(`lines[${i}]`, "must join two different bullets");
         if (line.service !== null && !serviceIds.has(line.service)) {
             fail(`lines[${i}].service`, "must be null or the ID of a service in the document");
+        }
+    }
+
+    const owners = new Map(bullets.map((b) => [b.id, b.station]));
+    for (const [i, transfer] of doc.transfers.entries()) {
+        const path = `transfers[${i}].bullets`;
+        for (const [j, id] of transfer.bullets.entries()) {
+            if (!owners.has(id)) fail(`${path}[${j}]`, "must be the ID of a bullet in the document");
+        }
+        const joined = new Set(transfer.bullets.map((id) => owners.get(id)));
+        if (joined.size < 2 || joined.size < transfer.bullets.length) {
+            fail(path, "must be two or more bullets, each of a different station");
         }
     }
     return doc;
@@ -186,6 +202,20 @@ function parseService(value: unknown, path: string): Service {
     return service.name === undefined
         ? { id, symbol, color, bigBullets, lineStyle, bulletShape }
         : { id, symbol, color, name: string(service.name, `${path}.name`), bigBullets, lineStyle, bulletShape };
+}
+
+function parseTransfer(value: unknown, path: string): Transfer {
+    const transfer = record(value, path);
+    const trunk = record(transfer.trunk, `${path}.trunk`);
+    return {
+        id: nonEmptyString(transfer.id, `${path}.id`),
+        kind: oneOf<TransferKind>(transfer.kind, `${path}.kind`, ["thin"]),
+        bullets: list(transfer.bullets, `${path}.bullets`, nonEmptyString),
+        trunk: {
+            axis: oneOf(trunk.axis, `${path}.trunk.axis`, ["horizontal", "vertical"]),
+            offset: integer(trunk.offset, `${path}.trunk.offset`),
+        },
+    };
 }
 
 function parsePoint(value: unknown, path: string): Point {

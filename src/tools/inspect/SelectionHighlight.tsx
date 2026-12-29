@@ -1,16 +1,18 @@
-import { useLayoutEffect, useRef, useState, type ReactNode } from "react";
+import { useId, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import type { JSX } from "react/jsx-runtime";
 import { lineOutlineData } from "../../components/linePathData";
 import { StationLabelView } from "../../components/Station";
 import StationAnchorMarker from "../../components/StationAnchorMarker";
-import { CELL_PX, LINE_WIDTH, P_PX, U_PX } from "../../constants/units";
+import { transferPathData } from "../../components/transferPathData";
+import { CELL_PX, LINE_WIDTH, P_PX, THIN_TRANSFER_WIDTH, U_PX } from "../../constants/units";
 import type { MapDocument } from "../../model/document";
-import { getBullet, getBulletStation, getLine, getStation } from "../../model/elementRef";
+import { getBullet, getBulletStation, getLine, getStation, getTransfer } from "../../model/elementRef";
 import { linePaths } from "../../model/line";
 import type { LinePath } from "../../model/linePath";
 import type { Position } from "../../model/point";
 import type { Selection } from "../../model/selection";
 import { bulletPositions, slotPosition, type Station, type StationLabel } from "../../model/station";
+import { transferPath, transferPositions, type Transfer } from "../../model/transfer";
 import { Color } from "../../constants/colors";
 import LabelAnchor from "../addStation/LabelAnchor";
 
@@ -55,6 +57,76 @@ function LineHighlight({ path }: { path: LinePath }): JSX.Element {
             d={lineOutlineData(path, LINE_WIDTH / 2 + GAP_PX + STROKE_PX / 2)}
             {...stroke}
         />
+    );
+}
+
+/** Outlines a transfer between stations, and each bullet it joins. */
+export function TransferHighlight({
+    document,
+    transfer,
+}: {
+    document: MapDocument;
+    transfer: Transfer;
+}): JSX.Element | null {
+    const maskId = useId();
+    const path = transferPath(document, transfer);
+    const positions = transferPositions(document, transfer);
+    if (!path || !positions) return null;
+    const d = transferPathData(path);
+    const inner = THIN_TRANSFER_WIDTH + GAP_PX * 2;
+
+    // Given in full, as the default is measured from the path's box, which has no height or width if it is straight.
+    const points = path.flat();
+    const [xs, ys] = [points.map((p) => p.x), points.map((p) => p.y)];
+    const [left, top] = [Math.min(...xs) - 1, Math.min(...ys) - 1];
+    const area = {
+        x: left * CELL_PX,
+        y: top * CELL_PX,
+        width: (Math.max(...xs) + 1 - left) * CELL_PX,
+        height: (Math.max(...ys) + 1 - top) * CELL_PX,
+    };
+    return (
+        <>
+            {/* Leaves only the edges of a wider stroke, and none of it over the bullets. */}
+            <mask
+                id={maskId}
+                maskUnits="userSpaceOnUse"
+                {...area}
+            >
+                <rect
+                    {...area}
+                    fill={Color.WHITE}
+                />
+                <path
+                    d={d}
+                    fill="none"
+                    stroke={Color.BLACK}
+                    strokeWidth={inner}
+                />
+                {positions.map((p, i) => (
+                    <circle
+                        key={i}
+                        cx={p.x * CELL_PX}
+                        cy={p.y * CELL_PX}
+                        r={U_PX / 2 + GAP_PX}
+                        fill={Color.BLACK}
+                    />
+                ))}
+            </mask>
+            <path
+                d={d}
+                fill="none"
+                stroke={Color.BLACK}
+                strokeWidth={inner + STROKE_PX * 2}
+                mask={`url(#${maskId})`}
+            />
+            {positions.map((position, i) => (
+                <BulletHighlight
+                    key={transfer.bullets[i]}
+                    position={position}
+                />
+            ))}
+        </>
     );
 }
 
@@ -156,6 +228,17 @@ export default function SelectionHighlight({
         const line = getLine(document, selected);
         const path = line && linePaths(document).get(line.id);
         return path && <LineHighlight path={path} />;
+    }
+    if (selected.kind === "transfer") {
+        const transfer = getTransfer(document, selected);
+        return (
+            transfer && (
+                <TransferHighlight
+                    document={document}
+                    transfer={transfer}
+                />
+            )
+        );
     }
     const bullet = getBullet(document, selected);
     const station = bullet && getBulletStation(document, bullet);

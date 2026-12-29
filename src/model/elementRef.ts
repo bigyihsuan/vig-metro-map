@@ -2,6 +2,7 @@ import type { Bullet } from "./bullet";
 import type { MapDocument } from "./document";
 import type { Line } from "./line";
 import type { LabelAlign, Station } from "./station";
+import type { Transfer } from "./transfer";
 
 /**
  * Points at one clickable element of a map document by its ID, so it stays
@@ -14,7 +15,9 @@ type ElementRef =
     /** The label of the station with this ID. */
     | { kind: "stationLabel"; station: string }
     /** A line. */
-    | { kind: "line"; id: string };
+    | { kind: "line"; id: string }
+    /** A transfer between stations. */
+    | { kind: "transfer"; id: string };
 
 export type { ElementRef };
 
@@ -72,6 +75,11 @@ export function getLine(doc: MapDocument, ref: ElementRef): Line | undefined {
     return ref.kind === "line" ? doc.lines.find((line) => line.id === ref.id) : undefined;
 }
 
+/** The transfer a ref points at, or undefined if it points at no transfer. */
+export function getTransfer(doc: MapDocument, ref: ElementRef): Transfer | undefined {
+    return ref.kind === "transfer" ? doc.transfers.find((t) => t.id === ref.id) : undefined;
+}
+
 /** The station that owns a bullet, or undefined if it is not in the document. */
 export function getBulletStation(doc: MapDocument, bullet: Bullet): Station | undefined {
     return doc.stations.find((s) => s.id === bullet.station);
@@ -79,7 +87,7 @@ export function getBulletStation(doc: MapDocument, bullet: Bullet): Station | un
 
 /** Whether the element a ref points at exists in the document. */
 export function elementExists(doc: MapDocument, ref: ElementRef): boolean {
-    return (getStation(doc, ref) ?? getBullet(doc, ref) ?? getLine(doc, ref)) !== undefined;
+    return (getStation(doc, ref) ?? getBullet(doc, ref) ?? getLine(doc, ref) ?? getTransfer(doc, ref)) !== undefined;
 }
 
 /**

@@ -2,9 +2,10 @@ import { splitLines, type Line } from "./line";
 import { cellAt, distance, type Position } from "./point";
 import type { Service } from "./service";
 import { bulletPositions, isValidStation, slotPosition, type Station } from "./station";
+import { transfersWithout, type Transfer } from "./transfer";
 
 /** Schema version of the map document. Bump when its JSON shape changes. */
-export const MAP_DOCUMENT_VERSION = 15;
+export const MAP_DOCUMENT_VERSION = 16;
 
 /**
  * The editable map: the single source of truth that the SVG is rendered
@@ -24,12 +25,19 @@ type MapDocument = {
     lines: Line[];
     /** Services, which lines belong to by ID. They hold a symbol, a line color and style, a bullet shape, and big bullets. */
     services: Service[];
+    /** Transfers between bullets of different stations, drawn over the lines and beneath the stations. */
+    transfers: Transfer[];
 };
 
 export type { MapDocument };
 
-export function createMapDocument(stations: Station[] = [], lines: Line[] = [], services: Service[] = []): MapDocument {
-    return { version: MAP_DOCUMENT_VERSION, stations, lines, services };
+export function createMapDocument(
+    stations: Station[] = [],
+    lines: Line[] = [],
+    services: Service[] = [],
+    transfers: Transfer[] = [],
+): MapDocument {
+    return { version: MAP_DOCUMENT_VERSION, stations, lines, services, transfers };
 }
 
 /** Bullets closer than this, in cells, overlap. Just under 1, to forgive rounding. */
@@ -57,8 +65,8 @@ export function placeStation(doc: MapDocument, station: Station): MapDocument | 
 }
 
 /**
- * The document without the station with this ID, its bullets, and the lines
- * that start or end at them. Unchanged if there is no such station.
+ * The document without the station with this ID, its bullets, the lines
+ * that start or end at them, and their part in transfers (see `transfersWithout`). Unchanged if there is no such station.
  */
 export function deleteStation(doc: MapDocument, id: string): MapDocument {
     const station = doc.stations.find((s) => s.id === id);
@@ -68,6 +76,7 @@ export function deleteStation(doc: MapDocument, id: string): MapDocument {
         ...doc,
         stations: doc.stations.filter((s) => s !== station),
         lines: doc.lines.filter((line) => !bullets.has(line.from) && !bullets.has(line.to)),
+        transfers: transfersWithout(doc, bullets),
     };
 }
 
@@ -78,8 +87,8 @@ export function deleteLine(doc: MapDocument, id: string): MapDocument {
 }
 
 /**
- * The document without the bullet with this ID, and the lines that start or
- * end at it. Null if its station cannot do without it: it is the only bullet,
+ * The document without the bullet with this ID, the lines that start or
+ * end at it, and its part in transfers (see `transfersWithout`). Null if its station cannot do without it: it is the only bullet,
  * the others would not make a line or L shape, or they would overlap another
  * station's bullets. Unchanged if there is no such bullet.
  *
@@ -92,7 +101,7 @@ export function deleteBullet(doc: MapDocument, id: string): MapDocument | null {
     const without = withoutBullet(station, id);
     if (!without) return null;
     const lines = doc.lines.filter((line) => line.from !== id && line.to !== id);
-    return placeStation({ ...doc, lines }, without);
+    return placeStation({ ...doc, lines, transfers: transfersWithout(doc, new Set([id])) }, without);
 }
 
 /** A station without one of its bullets, or null if the others make no valid station. */

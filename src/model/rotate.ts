@@ -3,6 +3,7 @@ import { reverseShape } from "./linePath";
 import { transformStations } from "./move";
 import { distance, type Point, type Position } from "./point";
 import { bulletPositions, isDiagonalStation, type Station } from "./station";
+import { turnTrunk } from "./transfer";
 
 /** Eighth-turns (45 degrees each) in a full turn. */
 const STEPS_PER_TURN = 8;
@@ -58,7 +59,7 @@ function ringCell(t: number, r: number): Point {
  * the pivot (see `rotatePoint`), and its bullets turn about the anchor, exactly
  * 45 degrees a step at the same distance. Labels do not turn: each keeps its
  * offset from its station's anchor, moving as far as the anchor does. Lines
- * between the stations turn with them, as far as they can (see `turnLines`).
+ * and transfers between the stations turn with them, as far as they can (see `turnLines` and `turnTransfers`).
  * A whole number of turns changes nothing.
  */
 export function rotateStations(
@@ -69,7 +70,9 @@ export function rotateStations(
 ): MapDocument | null {
     if (mod(steps, STEPS_PER_TURN) === 0) return doc;
     // The lines first, so that they are divided at the bullets on their new way.
-    return transformStations(turnLines(doc, ids, steps), ids, (station) => turnStation(station, pivot, steps));
+    return transformStations(turnTransfers(turnLines(doc, ids, steps), ids, steps), ids, (station) =>
+        turnStation(station, pivot, steps),
+    );
 }
 
 /**
@@ -93,6 +96,22 @@ function turnLines(doc: MapDocument, ids: ReadonlySet<string>, steps: number): M
             : line,
     );
     return { ...doc, lines };
+}
+
+/**
+ * The document with the transfers whose bullets are all in the group turned with it, by
+ * whole right angles. After an odd number of eighths they run as they did, as they cannot run diagonally.
+ */
+function turnTransfers(doc: MapDocument, ids: ReadonlySet<string>, steps: number): MapDocument {
+    const eighths = mod(steps, STEPS_PER_TURN);
+    if (eighths % 2 === 1) return doc;
+    const bullets = new Set(doc.stations.filter((s) => ids.has(s.id)).flatMap((s) => s.bullets.map((b) => b.id)));
+    const transfers = doc.transfers.map((transfer) =>
+        transfer.bullets.every((id) => bullets.has(id))
+            ? { ...transfer, trunk: turnTrunk(transfer.trunk, eighths / 2) }
+            : transfer,
+    );
+    return { ...doc, transfers };
 }
 
 /** A station turned about a pivot, without regard to what is in the way. */

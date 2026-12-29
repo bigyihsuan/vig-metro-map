@@ -25,6 +25,7 @@ import {
     getBulletStation,
     getLine,
     getStation,
+    getTransfer,
     renameStation,
     replaceBullet,
     type ElementRef,
@@ -34,8 +35,10 @@ import type { MoveSubject } from "../../model/move";
 import type { Selection } from "../../model/selection";
 import { getService, serviceAppearance, serviceTooltip, type Service } from "../../model/service";
 import { isValidStationName, type LabelAlign, type Station } from "../../model/station";
+import { deleteTransfer, setTransferTrunk, stationTransfers, type Transfer } from "../../model/transfer";
 import type { ToolContext } from "../tool";
 import LayerField from "./LayerField";
+import TrunkField from "./TrunkField";
 
 /** Size of the bullet icons in link rows. */
 const LINK_ICON_PX = 24;
@@ -58,6 +61,8 @@ type InspectorProps = {
     onMoveAnchor: (station: string) => void;
     /** Opens the dialog of the service with this ID. */
     onOpenService: (service: string) => void;
+    /** Starts adding a branch to the transfer with this ID. */
+    onAddBranch: (transfer: string) => void;
 };
 
 /**
@@ -76,6 +81,7 @@ export default function Inspector({
     onRotate,
     onMoveAnchor,
     onOpenService,
+    onAddBranch,
 }: InspectorProps): JSX.Element | null {
     if (selected.kind === "stations") {
         const stations = document.stations.filter((s) => selected.stations.includes(s.id));
@@ -158,6 +164,42 @@ export default function Inspector({
         );
     }
 
+    if (selected.kind === "transfer") {
+        const transfer = getTransfer(document, selected);
+        if (!transfer) return null;
+        return (
+            <Fields onDone={onDone}>
+                <TrunkField
+                    trunk={transfer.trunk}
+                    onChange={(trunk) => updateDocument((doc) => setTransferTrunk(doc, transfer.id, trunk))}
+                />
+                <LinkSection label="Bullets">
+                    {transferBullets(document, transfer).map(({ bullet, station }) => (
+                        <BulletLink
+                            key={bullet.id}
+                            bullet={bullet}
+                            text={singleLine(station.label.name)}
+                            onSelect={onSelect}
+                        />
+                    ))}
+                </LinkSection>
+                <ActionButton
+                    action="add-branch"
+                    onClick={() => onAddBranch(transfer.id)}
+                >
+                    Add Branch
+                </ActionButton>
+                <ActionButton
+                    action="delete-transfer"
+                    color="error"
+                    onClick={() => updateDocument((doc) => deleteTransfer(doc, transfer.id))}
+                >
+                    Delete Transfer
+                </ActionButton>
+            </Fields>
+        );
+    }
+
     const bullet = getBullet(document, selected);
     if (!bullet) return null;
     const station = getBulletStation(document, bullet);
@@ -178,6 +220,15 @@ export default function Inspector({
             )}
         </Fields>
     );
+}
+
+/** The bullets a transfer joins, in its order, with their stations. */
+function transferBullets(document: MapDocument, transfer: Transfer): { bullet: Bullet; station: Station }[] {
+    return transfer.bullets.flatMap((id) => {
+        const bullet = getBullet(document, { kind: "bullet", id });
+        const station = bullet && getBulletStation(document, bullet);
+        return station ? [{ bullet, station }] : [];
+    });
 }
 
 type StationInspectorProps = {
@@ -216,6 +267,7 @@ function StationInspector({
     const [name, setName] = useState(station.label.name);
     const valid = isValidStationName(name);
     const [deleting, setDeleting] = useState(false);
+    const transfers = stationTransfers(document, station.id);
 
     return (
         <>
@@ -250,6 +302,20 @@ function StationInspector({
                         />
                     ))}
                 </LinkSection>
+                {transfers.length > 0 && (
+                    <LinkSection label="Transfers">
+                        {transfers.map((transfer) => (
+                            <Link
+                                key={transfer.id}
+                                text={transferBullets(document, transfer)
+                                    .filter((joined) => joined.station.id !== station.id)
+                                    .map((joined) => singleLine(joined.station.label.name))
+                                    .join(", ")}
+                                onClick={() => onSelect({ kind: "transfer", id: transfer.id })}
+                            />
+                        ))}
+                    </LinkSection>
+                )}
                 <ActionButton
                     action="add-bullet"
                     onClick={onAddBullet}
@@ -398,7 +464,14 @@ function ServiceLink({ service, onOpen }: { service: Service; onOpen: (service: 
     );
 }
 
-function BulletLink({ bullet, onSelect }: { bullet: Bullet; onSelect: (ref: ElementRef) => void }): JSX.Element {
+type BulletLinkProps = {
+    bullet: Bullet;
+    /** What to call it, if not by its symbol. */
+    text?: string;
+    onSelect: (ref: ElementRef) => void;
+};
+
+function BulletLink({ bullet, text, onSelect }: BulletLinkProps): JSX.Element {
     return (
         <Link
             icon={
@@ -407,7 +480,7 @@ function BulletLink({ bullet, onSelect }: { bullet: Bullet; onSelect: (ref: Elem
                     size={LINK_ICON_PX}
                 />
             }
-            text={bullet.symbol === "" ? "No symbol" : `${bullet.symbol} bullet`}
+            text={text ?? (bullet.symbol === "" ? "No symbol" : `${bullet.symbol} bullet`)}
             onClick={() => onSelect({ kind: "bullet", id: bullet.id })}
         />
     );

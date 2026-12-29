@@ -1,12 +1,13 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { LineGhost } from "../../components/Line";
-import { STR_SERVICE_END, STR_SERVICE_FLIP, STR_SERVICE_START } from "../../constants/strings";
+import { STR_FLIP, STR_SERVICE_END, STR_SERVICE_START } from "../../constants/strings";
 import { bulletAt, bulletPosition, linePaths, snapToBullet, turn45Start, turnStart } from "../../model/line";
 import { otherLeg, STRAIGHT, traceLine, type LineShape } from "../../model/linePath";
 import { otherAxis, type Point, type Position } from "../../model/point";
 import { bulletsBlankedWith, deleteService, drawServiceLine, editService, getService } from "../../model/service";
 import { BulletHighlight } from "../inspect/SelectionHighlight";
 import type { ToolContext, ToolController } from "../tool";
+import useFlipKey from "../useFlipKey";
 import DeleteServiceDialog from "./DeleteServiceDialog";
 import ServiceEditor from "./ServiceEditor";
 
@@ -18,14 +19,6 @@ type ServiceOptions = {
     /** Leaves the tool. */
     onExit: () => void;
 };
-
-/** Key that flips the turn being drawn. */
-const FLIP_KEY = "f";
-
-/** Whether a key pressed with this element focused types into it. */
-function isTextField(target: EventTarget | null): boolean {
-    return target instanceof HTMLElement && target.closest("input, textarea, [contenteditable]") !== null;
-}
 
 /**
  * Service tool, for the service clicked in the sidebar: shows a dialog over the
@@ -59,15 +52,7 @@ export default function useServiceTool(
     if (!active && deleting) setDeleting(false);
 
     const canFlip = active && startId !== null && lineKind !== "straight" && !deleting;
-    useEffect(() => {
-        if (!canFlip) return;
-        const onKeyDown = (e: KeyboardEvent) => {
-            if (e.key.toLowerCase() !== FLIP_KEY || e.repeat || e.ctrlKey || e.metaKey || e.altKey) return;
-            if (!isTextField(e.target)) setFlipped((f) => !f);
-        };
-        window.addEventListener("keydown", onKeyDown);
-        return () => window.removeEventListener("keydown", onKeyDown);
-    }, [canFlip]);
+    useFlipKey(canFlip, setFlipped);
 
     const service = serviceId === null ? undefined : getService(document, serviceId);
     if (!active || !service) return {};
@@ -165,7 +150,7 @@ export default function useServiceTool(
     };
     return {
         onCellClick,
-        hint: canFlip ? [STR_SERVICE_END, STR_SERVICE_FLIP] : [STR_SERVICE_END],
+        hint: canFlip ? [STR_SERVICE_END, STR_FLIP] : [STR_SERVICE_END],
         cursor: end ? "pointer" : hovered ? "not-allowed" : "crosshair",
         gridLayer: (
             <>

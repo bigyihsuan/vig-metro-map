@@ -5,6 +5,7 @@ import { DocumentParseError, parseDocument, serializeDocument } from "./document
 import { createLine } from "./line";
 import { createService } from "./service";
 import { createStation, createStationLabel } from "./station";
+import { createTransfer } from "./transfer";
 
 const a = createStation(
     createStationLabel("One\nTwo", { x: -2, y: 0 }, { horizontal: "right", vertical: "top" }),
@@ -27,6 +28,7 @@ const map = createMapDocument(
         { ...A, bigBullets: [{ x: -4, y: 0 }], lineStyle: "striped", bulletShape: "diamond" },
         { id: "c", symbol: "C", color: "#007EC5", bigBullets: [], lineStyle: "solid", bulletShape: "circle" },
     ],
+    [createTransfer(a.bullets[0].id, b.bullets[0].id, { axis: "horizontal", offset: -2 })],
 );
 
 /** The map's JSON with the value at a path replaced, or removed if it is undefined. */
@@ -99,6 +101,10 @@ describe("parseDocument", () => {
         }
     });
 
+    it("gives documents without transfers, as before version 16, none", () => {
+        expect(parseDocument(withValue(["transfers"], undefined))).toEqual({ ...map, transfers: [] });
+    });
+
     it("leaves lines that say they have no service without one", () => {
         expect(parseDocument(withValue(["lines", 0, "service"], null)).lines[0].service).toBeNull();
     });
@@ -131,6 +137,12 @@ describe("parseDocument", () => {
         [["services", 0, "bigBullets", 0, "x"], 0.5, "services[0].bigBullets[0].x must be a whole number"],
         [["services", 1, "id"], A.id, "Two services have the same id"],
         [["lines", 0, "service"], "missing", "lines[0].service must be null or the ID of a service"],
+        [["transfers", 0, "kind"], "thick", "transfers[0].kind must be one of"],
+        [["transfers", 0, "trunk", "axis"], "diagonal", "transfers[0].trunk.axis must be one of"],
+        [["transfers", 0, "trunk", "offset"], 0.5, "transfers[0].trunk.offset must be a whole number"],
+        [["transfers", 0, "bullets", 1], "missing", "transfers[0].bullets[1] must be the ID of a bullet"],
+        [["transfers", 0, "bullets"], [a.bullets[0].id], "transfers[0].bullets must be two or more"],
+        [["transfers", 0, "bullets", 1], a.bullets[1].id, "transfers[0].bullets must be two or more"],
     ])("rejects %j being %j", (path, value, message) => {
         expect(() => parseDocument(withValue(path, value))).toThrow(message);
     });

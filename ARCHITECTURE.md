@@ -11,6 +11,7 @@
     - [Station Label](#station-label)
     - [Stations with multiple bullets: Thick transfers](#stations-with-multiple-bullets-thick-transfers)
     - [Inter-station Transfers](#inter-station-transfers)
+      - [Thin transfers](#thin-transfers)
       - [Placing Transfers](#placing-transfers)
       - [Editing Transfers](#editing-transfers)
   - [Lines](#lines)
@@ -35,6 +36,7 @@
     - [Map Elements](#map-elements)
       - [Add Bullet](#add-bullet)
       - [Add Station](#add-station)
+      - [Add Transfer](#add-transfer)
     - [Services](#services)
       - [Turns](#turns)
       - [Big Bullets](#big-bullets)
@@ -51,13 +53,15 @@ Its JSON representation contains metadata, stations and their bullets, line path
 Elements have stable IDs where they are referenced by other elements; map positions use integer grid coordinates.
 A line is stored as the ID of its [service](#services), its color, its [style](#line-styling), its shape (straight, or a 90- or 45-degree turn and which way it starts), its [layer](#layers), and the IDs of the two bullets it joins,
 so it follows them when they move.
+A [transfer](#inter-station-transfers) is stored as its kind, its trunk, and the IDs of the bullets it joins.
 Where a bullet is off the grid, its position is worked out from its station's anchor, not stored.
 
 The document is the source of truth: React SVG is rendered from it,
 and the standalone SVG exporter uses the same document rather than serializing the current viewport.
 Viewport pan and zoom are editor state, not map content.
 The app imports and exports the document as a JSON file. Importing checks the whole file first,
-and rejects it if it is malformed, is of a schema version it cannot read, or has lines to missing bullets or of missing services.
+and rejects it if it is malformed, is of a schema version it cannot read, or has lines to missing bullets or of missing services,
+or transfers that do not join bullets of different stations.
 In files from before services had IDs, a line belongs to the service whose symbol both its bullets have.
 Samples are such files too, in `src/sample/`.
 Autosaving to local storage is planned, as are the image exports:
@@ -171,28 +175,56 @@ Instead of the thick black line, a thin `1p`-wide black line is drawn instead, s
 
 ### Inter-station Transfers
 
-An inter-station transfer is a line or blob that links together two or more differently-named stations.
+An inter-station transfer is a line or blob that links together two or more different stations, which may share a name (e.g. 14 St).
 
 There are three kinds:
 
-- Thin: A thin `1p` black line that connects two bullets between stations.
-- Dotted: A `1p` wide curved dotted black line.
-- Blob: A white blob with black outline that surrounds all bullets in the stations.
+- Thin: A thin `1p` black line that connects two or more bullets, each of a different station.
+- Dotted (planned): A `1p` wide curved dotted black line.
+- Blob (planned): A white blob with black outline that surrounds all bullets in the stations.
 
 All inter-station transfers by default show all stations' labels.
-Station labels may be hidden in the station transfer inspector.
+Station labels may be hidden in the station transfer inspector (planned).
 
-Add transfers by activating the "Add Transfer" tool in the sidebar. The user can then select which transfer to place.
+Transfers are drawn above lines and big bullets, and beneath stations.
+Add transfers by activating the "Add Transfer" tool in the sidebar. The user can then select which transfer to place (planned; for now it places thin ones).
+
+#### Thin transfers
+
+A thin transfer consists only of horizontal and vertical lines.
+It has a trunk, which is one straight line, and each of its bullets is joined to the trunk by a leg at a right angle to it.
+A bullet that is on the trunk needs no leg. This covers every shape on the MTA map:
+
+- Straight: both bullets are on the trunk (e.g. Whitehall St-South Ferry).
+- L: one bullet is on the trunk, and the other has a leg (e.g. Franklin Av-Botanic Garden).
+- U: the trunk goes around what is between the bullets, and both have a leg on the same side of it (e.g. 14 St-6 Av).
+- Branches: every bullet after the first two has a leg off the same trunk (e.g. the L at 14 St-6 Av).
+
+Where the end of the trunk turns into a leg, the corner is a quarter circle of radius `1/2` cell, so that it turns within one tile.
+It is smaller where there is no room for that. Where a branch meets the trunk between its ends, it is a T with sharp corners.
+
+The trunk is stored as its direction and how many cells it is from the transfer's first bullet.
+Moving the first bullet therefore takes the trunk along, and moving another bullet only changes that bullet's leg.
+Rotating all of a transfer's stations by 90, 180 or 270 degrees turns the trunk with them. At other angles it keeps its direction.
+
+A transfer cannot join two bullets of the same station, nor only bullets that another transfer already joins.
+A chain of stations (e.g. World Trade Center) is made of several transfers.
+Deleting a bullet takes it out of its transfers, and a transfer left with one bullet is deleted.
 
 #### Placing Transfers
 
-Thin and Dotted transfers link between bullets; when these are selected the user clicks between bullets to create the transfer.
+Thin and Dotted transfers link between bullets; when these are selected the user clicks between bullets to create the transfer
+(see [Add Transfer](#add-transfer)).
 
 Blob transfers work on entire stations; the user clicks similar to stations, but the transfer works on all bullets of the station.
 
 #### Editing Transfers
 
-The station transfer inspector may be viewed by inspecting any station that has the transfer, then clicking the transfer listing in the sidebar.
+The station transfer inspector may be viewed by inspecting any station that has the transfer, then clicking the transfer listing in the sidebar,
+or by inspecting the transfer itself on the map.
+
+It allows the user to change the trunk's direction, which also puts the trunk back on the first bullet, and to move the trunk by one cell at a time.
+It lists the bullets that the transfer joins, and has buttons to add a branch and to delete the transfer.
 
 ## Lines
 
@@ -289,7 +321,7 @@ Presing Escape, clicking the tool button again, or clicking the cancel button, w
 
 Inspect is the default tool. When no tools are selected, the Inspect tool is selected.
 The Inspect tool allows the user to view and edit properties of clickable elements.
-All non-tile elements on the map are clickable (bullets, station labels, and lines).
+All non-tile elements on the map are clickable (bullets, station labels, lines, and transfers).
 When clicked, a dialog appears over the sidebar that shows various properties (_except_ for position) of the inspected element.
 (If the sidebar is closed, the dialog forces the sidebar open. When the dialog is closed, it closes the sidebar with it.)
 The dialog allows for changing the shown properties, shows changes to the element live.
@@ -305,9 +337,9 @@ It includes a link to the station that owns the bullet.
 
 Inspecting a station allows the user to edit its label and its text anchor.
 It includes buttons to add more bullets, move the entire station, move only its label, rotate the station bullets, and move the anchor (for diagonal stations).
-A list of bullets that the station owns is included.
+A list of bullets that the station owns is included, and one of its transfers, if it has any.
 It also has a button for deleting the station. A pop-up asks the user to confirm, saying how much is deleted.
-Deleting a station deletes its bullets, and every line that starts or ends at one of them.
+Deleting a station deletes its bullets, every line that starts or ends at one of them, and their part in transfers.
 
 ##### Inspecting Lines
 
@@ -422,7 +454,7 @@ The delete tool deletes elements from the map.
 
 1. The user activates the tool.
 2. The user clicks on an element to delete it:
-    - Clicking a line deletes it. Its bullets stay.
+    - Clicking a line or a transfer deletes it. Its bullets stay.
     - Clicking a [big bullet](#big-bullets) deletes it. Its service stays.
     - Clicking a bullet deletes it, and every line that starts or ends at it.
       The station's anchor stays where it is, unless the station's new shape has no place for it there;
@@ -465,6 +497,25 @@ The Add Station tool adds a station to the document.
 1. Exiting the Add Bullet tool completes the station and opens the station's inspector.
 
 The user may exit this flow at any time before the first bullet is added, and it will discard the station.
+
+#### Add Transfer
+
+The Add Transfer tool adds [thin transfers](#thin-transfers) between stations.
+
+1. The user activates the tool.
+2. The user clicks on a bullet to start a transfer there. A ghost of the transfer follows the cursor.
+3. Optionally, the user clicks on an empty cell to run the trunk through it, such as to go around other bullets.
+   The first leg goes horizontally or vertically, whichever way the cell is farther. Clicking another cell runs the trunk through that one instead.
+4. The user clicks on a bullet of another station to end the transfer. The tool stays active for the next transfer.
+
+Pressing F flips the transfer to turn the other way.
+Without a cell to run through, a transfer is straight if its bullets are in the same row or column, and an L otherwise.
+The L leaves the end of a station's row of bullets along the row, and other bullets of the row across it, so that it does not run over the station.
+
+To add a branch, the user clicks on a transfer instead of either bullet: on the transfer and then the bullet to join to it, or the other way around.
+The branch meets the trunk at a right angle, wherever on the transfer the user clicks.
+A transfer that already joins the first bullet's station cannot be joined again, so clicking on it runs the trunk through that cell, as on an empty one.
+The transfer's inspector also has an Add Branch button for this, which returns to the inspector once the branch is added.
 
 ### Services
 

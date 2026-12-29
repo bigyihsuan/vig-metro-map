@@ -6,10 +6,11 @@ import { elementRefAt, getBullet, getBulletStation } from "../../model/elementRe
 import { bulletAt } from "../../model/line";
 import type { Point, Position } from "../../model/point";
 import { bigBulletAt, deleteBigBullet } from "../../model/service";
+import { deleteTransfer } from "../../model/transfer";
 import type { ToolContext, ToolController } from "../tool";
 
 /**
- * Delete tool: clicking a bullet, a line or a service's big bullet deletes it, and clicking a station
+ * Delete tool: clicking a bullet, a line, a transfer or a service's big bullet deletes it, and clicking a station
  * label deletes the station, once the user confirms it in a pop-up. A
  * station's only bullet stands for the station, so clicking it asks the same.
  * A bullet its station cannot do without (see `deleteBullet`) stays, which the
@@ -44,6 +45,9 @@ export default function useDeleteTool({
                 return;
             case "line":
                 updateDocument((doc) => deleteLine(doc, ref.id));
+                return;
+            case "transfer":
+                updateDocument((doc) => deleteTransfer(doc, ref.id));
                 return;
             case "bullet": {
                 const bullet = getBullet(document, ref);
