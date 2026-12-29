@@ -5,8 +5,8 @@ import { addBigBullet, canPlaceBigBullet, getService } from "../../model/service
 import type { ToolContext, ToolController } from "../tool";
 
 type AddBigBulletOptions = {
-    /** Symbol of the service whose big bullet to add, set by the service's dialog that starts the tool. */
-    symbol: string | null;
+    /** ID of the service whose big bullet to add, set by the service's dialog that starts the tool. */
+    serviceId: string | null;
     /** Leaves the tool, back to the service's dialog. */
     onExit: () => void;
 };
@@ -19,14 +19,14 @@ type AddBigBulletOptions = {
  */
 export default function useAddBigBulletTool(
     { active, document, updateDocument, hoverCell }: ToolContext,
-    { symbol, onExit }: AddBigBulletOptions,
+    { serviceId, onExit }: AddBigBulletOptions,
 ): ToolController {
-    const service = symbol === null ? undefined : getService(document, symbol);
+    const service = serviceId === null ? undefined : getService(document, serviceId);
     if (!active || !service) return {};
 
     const onCellClick = (cell: Point) => {
         if (!canPlaceBigBullet(document, cell)) return;
-        updateDocument((doc) => addBigBullet(doc, service.symbol, cell));
+        updateDocument((doc) => addBigBullet(doc, service.id, cell));
         onExit();
     };
 

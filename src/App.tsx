@@ -54,8 +54,8 @@ export default function App(): JSX.Element {
     const [rotateGroup, setRotateGroup] = useState<readonly string[]>([]);
     /** Station the Move Anchor tool works on: the one whose inspector started it. */
     const [anchorStation, setAnchorStation] = useState<string | null>(null);
-    /** Symbol of the service the Service tool edits and draws, and Add Big Bullet adds to: the one clicked in the sidebar. */
-    const [serviceSymbol, setServiceSymbol] = useState<string | null>(null);
+    /** ID of the service the Service tool edits and draws, and Add Big Bullet adds to: the one clicked in the sidebar. */
+    const [serviceId, setServiceId] = useState<string | null>(null);
 
     const [showGrid, toggleShowGrid] = useToggle(true);
 
@@ -122,13 +122,12 @@ export default function App(): JSX.Element {
             onLabelPlaced: (label) => addBulletsTo({ station: uuidv4(), label }),
         }),
         [Tool.SERVICE]: useServiceTool(toolContext(Tool.SERVICE), {
-            symbol: serviceSymbol,
-            onSymbolChange: setServiceSymbol,
+            serviceId,
             onAddBigBullet: () => setActiveTool(Tool.ADD_BIG_BULLET),
             onExit: () => setActiveTool(Tool.INSPECT),
         }),
         [Tool.ADD_BIG_BULLET]: useAddBigBulletTool(toolContext(Tool.ADD_BIG_BULLET), {
-            symbol: serviceSymbol,
+            serviceId,
             onExit: () => setActiveTool(Tool.SERVICE),
         }),
         [Tool.MOVE]: useMoveTool(toolContext(Tool.MOVE), {
@@ -187,15 +186,15 @@ export default function App(): JSX.Element {
     };
 
     /** Opens a service's dialog over the sidebar, to edit it and draw its lines. */
-    const openService = (symbol: string) => {
-        setServiceSymbol(symbol);
+    const openService = (id: string) => {
+        setServiceId(id);
         setActiveTool(Tool.SERVICE);
     };
 
     const addNewService = () => {
         const service = createNewService(mapDocument);
         setMapDocument((doc) => addService(doc, service));
-        openService(service.symbol);
+        openService(service.id);
     };
 
     return (
@@ -283,10 +282,10 @@ export default function App(): JSX.Element {
                     <SidebarSection label="Services">
                         {mapDocument.services.map((s) => (
                             <Tooltip
-                                key={s.symbol}
+                                key={s.id}
                                 title={s.name || s.symbol || "Blank service"}
                             >
-                                <IconButton onClick={() => openService(s.symbol)}>
+                                <IconButton onClick={() => openService(s.id)}>
                                     <BulletIcon
                                         bullet={createBulletAppearance({ x: 0, y: 0 }, s.symbol, { color: s.color })}
                                         size={U_PX / 2}
@@ -319,13 +318,13 @@ export default function App(): JSX.Element {
                         />
                         {mapDocument.services.flatMap((service) =>
                             service.bigBullets
-                                .map((point) => ({ service: service.symbol, point }))
+                                .map((point) => ({ service: service.id, point }))
                                 .filter(
                                     (ref) => !active.hiddenBigBullet || !isSameBigBullet(ref, active.hiddenBigBullet),
                                 )
                                 .map(({ point }) => (
                                     <BigBulletView
-                                        key={`${service.symbol} ${point.x},${point.y}`}
+                                        key={`${service.id} ${point.x},${point.y}`}
                                         service={service}
                                         point={point}
                                     />

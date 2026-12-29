@@ -15,16 +15,17 @@ const a = createStation(
 const b = createStation(createStationLabel("Three", { x: 9, y: 5 }), [
     createBulletAppearance({ x: 8, y: 5 }, "A", { color: "#007ec5" }),
 ]);
+const A = createService("A", "#007ec5", "8 Av");
 const map = createMapDocument(
     [a, b],
     [
-        createLine(a.bullets[0], b.bullets[0], { kind: "turn", first: "vertical" }),
+        { ...createLine(a.bullets[0], b.bullets[0], { kind: "turn", first: "vertical" }), service: A.id },
         { ...createLine(a.bullets[1], b.bullets[0]), layer: -2, lineStyle: "striped" },
         createLine(b.bullets[0], a.bullets[0], { kind: "turn45", first: "diagonal" }),
     ],
     [
-        { ...createService("A", "#007ec5", "8 Av"), bigBullets: [{ x: -4, y: 0 }], lineStyle: "striped" },
-        { symbol: "C", color: "#007EC5", bigBullets: [], lineStyle: "solid" },
+        { ...A, bigBullets: [{ x: -4, y: 0 }], lineStyle: "striped" },
+        { id: "c", symbol: "C", color: "#007EC5", bigBullets: [], lineStyle: "solid" },
     ],
 );
 
@@ -80,6 +81,28 @@ describe("parseDocument", () => {
         expect(services[0]).toEqual({ ...map.services[0], lineStyle: "solid" });
     });
 
+    it("gives services without an ID, as before version 14, a new one", () => {
+        const { services } = parseDocument(withValue(["services", 1, "id"], undefined));
+        expect(services[1]).toEqual({ ...map.services[1], id: expect.stringMatching(/^[0-9a-f-]{36}$/) as string });
+    });
+
+    it("puts lines without a service, as before version 14, in the one whose symbol both bullets have", () => {
+        // Both ends of the first line are A, but the second one's differ.
+        for (const [i, service] of [A.id, null].entries()) {
+            const { lines } = parseDocument(withValue(["lines", i, "service"], undefined));
+            expect(lines[i]).toEqual({ ...map.lines[i], service });
+        }
+    });
+
+    it("leaves lines that say they have no service without one", () => {
+        expect(parseDocument(withValue(["lines", 0, "service"], null)).lines[0].service).toBeNull();
+    });
+
+    it("allows services to share a symbol", () => {
+        const { services } = parseDocument(withValue(["services", 1, "symbol"], "A"));
+        expect(services.map((s) => s.symbol)).toEqual(["A", "A"]);
+    });
+
     it.each<[(string | number)[], unknown, string]>([
         [["lines"], undefined, "lines must be a list"],
         [["stations", 1, "bullets"], [], "stations[1].bullets must have at least one bullet"],
@@ -100,7 +123,8 @@ describe("parseDocument", () => {
         [["lines", 1, "to"], a.bullets[1].id, "lines[1] must join two different bullets"],
         [["services", 0, "bigBullets"], {}, "services[0].bigBullets must be a list"],
         [["services", 0, "bigBullets", 0, "x"], 0.5, "services[0].bigBullets[0].x must be a whole number"],
-        [["services", 1, "symbol"], "A", "Two services have the same symbol"],
+        [["services", 1, "id"], A.id, "Two services have the same id"],
+        [["lines", 0, "service"], "missing", "lines[0].service must be null or the ID of a service"],
     ])("rejects %j being %j", (path, value, message) => {
         expect(() => parseDocument(withValue(path, value))).toThrow(message);
     });

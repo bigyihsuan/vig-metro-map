@@ -16,8 +16,6 @@ const LABEL_BULLET_PX = 20;
 
 type ServiceEditorProps = {
     service: Service;
-    /** Whether the service may have this symbol. */
-    isSymbolFree: (symbol: string) => boolean;
     onChange: (service: Service) => void;
     /** Kind of line being drawn. Not a property of the service. */
     lineKind: LineShape["kind"];
@@ -33,11 +31,10 @@ type ServiceEditorProps = {
 /**
  * A service's editable properties. The name, color and line style change live; the symbol
  * changes on leaving its field or the dialog, since a half-typed symbol
- * could match the bullets of another service. Also chooses the kind of line to draw for it.
+ * could divide lines at bullets that happen to match it. Also chooses the kind of line to draw for it.
  */
 export default function ServiceEditor({
     service,
-    isSymbolFree,
     onChange,
     lineKind,
     onLineKindChange,
@@ -46,17 +43,13 @@ export default function ServiceEditor({
     onDelete,
 }: ServiceEditorProps): JSX.Element {
     const [symbol, setSymbol] = useState(service.symbol);
-    const free = isSymbolFree(symbol);
 
     const commitSymbol = () => {
-        if (free && symbol !== service.symbol) onChange({ ...service, symbol });
+        if (symbol !== service.symbol) onChange({ ...service, symbol });
     };
 
     return (
-        <Fields
-            onDone={onDone}
-            doneDisabled={!free}
-        >
+        <Fields onDone={onDone}>
             <TextField
                 label="Symbol"
                 size="small"
@@ -64,8 +57,7 @@ export default function ServiceEditor({
                 // Selected, so typing replaces it, such as a new service's placeholder.
                 onFocus={(e) => e.target.select()}
                 value={symbol}
-                error={!free}
-                helperText={free ? "0-2 characters" : "Another service has this symbol"}
+                helperText="0-2 characters"
                 onChange={(e) => {
                     if (isValidSymbol(e.target.value)) setSymbol(e.target.value);
                 }}

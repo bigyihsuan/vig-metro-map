@@ -4,25 +4,15 @@ import { STR_SERVICE_END, STR_SERVICE_FLIP, STR_SERVICE_START } from "../../cons
 import { bulletAt, bulletPosition, linePaths, snapToBullet, turn45Start, turnStart } from "../../model/line";
 import { otherLeg, STRAIGHT, traceLine, type LineShape } from "../../model/linePath";
 import { otherAxis, type Point, type Position } from "../../model/point";
-import {
-    canChangeSymbol,
-    deleteService,
-    drawServiceLine,
-    editService,
-    getService,
-    serviceBullets,
-    type Service,
-} from "../../model/service";
+import { bulletsBlankedWith, deleteService, drawServiceLine, editService, getService } from "../../model/service";
 import { BulletHighlight } from "../inspect/SelectionHighlight";
 import type { ToolContext, ToolController } from "../tool";
 import DeleteServiceDialog from "./DeleteServiceDialog";
 import ServiceEditor from "./ServiceEditor";
 
 type ServiceOptions = {
-    /** Symbol of the service to edit and draw. */
-    symbol: string | null;
-    /** Called when the user changes the service's symbol, which is what identifies it. */
-    onSymbolChange: (symbol: string) => void;
+    /** ID of the service to edit and draw. */
+    serviceId: string | null;
     /** Starts the Add Big Bullet tool for the service. */
     onAddBigBullet: () => void;
     /** Leaves the tool. */
@@ -51,7 +41,7 @@ function isTextField(target: EventTarget | null): boolean {
  */
 export default function useServiceTool(
     { active, document, updateDocument, hoverPosition }: ToolContext,
-    { symbol, onSymbolChange, onAddBigBullet, onExit }: ServiceOptions,
+    { serviceId, onAddBigBullet, onExit }: ServiceOptions,
 ): ToolController {
     /** ID of the bullet the line in progress starts at. */
     const [startId, setStartId] = useState<string | null>(null);
@@ -79,7 +69,7 @@ export default function useServiceTool(
         return () => window.removeEventListener("keydown", onKeyDown);
     }, [canFlip]);
 
-    const service = symbol === null ? undefined : getService(document, symbol);
+    const service = serviceId === null ? undefined : getService(document, serviceId);
     if (!active || !service) return {};
 
     /** The shape of a line from the starting bullet to the one with this ID, or to the pointer if there is none yet. */
@@ -119,19 +109,13 @@ export default function useServiceTool(
         setStartId(null);
     };
 
-    const onChange = (next: Service) => {
-        updateDocument((doc) => editService(doc, service.symbol, next));
-        if (next.symbol !== service.symbol) onSymbolChange(next.symbol);
-    };
-
     const sidebarPanel = {
         title: "Service",
         onClose: onExit,
         content: (
             <ServiceEditor
                 service={service}
-                isSymbolFree={(next) => canChangeSymbol(document, service.symbol, next)}
-                onChange={onChange}
+                onChange={(next) => updateDocument((doc) => editService(doc, next))}
                 lineKind={lineKind}
                 onLineKindChange={setLineKind}
                 onAddBigBullet={onAddBigBullet}
@@ -141,17 +125,16 @@ export default function useServiceTool(
         ),
     };
 
-    const without = deleteService(document, service.symbol);
+    const without = deleteService(document, service.id);
     // Always rendered, so the pop-up can animate closed.
     const overlay = (
         <DeleteServiceDialog
             open={deleting}
             service={service}
             lines={document.lines.length - without.lines.length}
-            // Those of a service with no symbol have none to lose.
-            bullets={service.symbol === "" ? 0 : serviceBullets(document, service.symbol).length}
+            bullets={bulletsBlankedWith(document, service).length}
             onDelete={() => {
-                updateDocument((doc) => deleteService(doc, service.symbol));
+                updateDocument((doc) => deleteService(doc, service.id));
                 onExit();
             }}
             onCancel={() => setDeleting(false)}

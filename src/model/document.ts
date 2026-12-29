@@ -4,7 +4,7 @@ import type { Service } from "./service";
 import { bulletPositions, isValidStation, slotPosition, type Station } from "./station";
 
 /** Schema version of the map document. Bump when its JSON shape changes. */
-export const MAP_DOCUMENT_VERSION = 13;
+export const MAP_DOCUMENT_VERSION = 14;
 
 /**
  * The editable map: the single source of truth that the SVG is rendered
@@ -22,7 +22,7 @@ type MapDocument = {
     stations: Station[];
     /** Lines between bullets, drawn beneath the stations by layer, and in this order within one. */
     lines: Line[];
-    /** Services, which links together bullet symbol to its line color, and hold their big bullets. */
+    /** Services, which lines belong to by ID. They hold a symbol, a line color and style, and big bullets. */
     services: Service[];
 };
 

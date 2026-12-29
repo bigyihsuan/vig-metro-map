@@ -29,6 +29,8 @@ import { bulletPositions, isDiagonalStation, slotAxis, slotPosition } from "./st
 type Line = {
     /** Stable unique ID (UUID v4), for referring to the line across edits. */
     id: string;
+    /** ID of the service the line belongs to, or null if it belongs to none. */
+    service: string | null;
     /** Hex color. */
     color: string;
     /** ID of the bullet the line starts at. */
@@ -54,14 +56,23 @@ export const DEFAULT_LINE_STYLE: LineStyle = "solid";
 /** The layer lines are on unless they are moved to another. Layers may go below it. */
 export const DEFAULT_LAYER = 0;
 
-/** A line between two bullets, to begin with in the color of the one it starts at, on the default layer. */
+/** A line between two bullets, to begin with in the color of the one it starts at, on the default layer and of no service. */
 export function createLine(
     from: Bullet,
     to: Bullet,
     shape: LineShape = STRAIGHT,
     lineStyle: LineStyle = DEFAULT_LINE_STYLE,
 ): Line {
-    return { id: uuidv4(), color: from.color, from: from.id, to: to.id, shape, layer: DEFAULT_LAYER, lineStyle };
+    return {
+        id: uuidv4(),
+        service: null,
+        color: from.color,
+        from: from.id,
+        to: to.id,
+        shape,
+        layer: DEFAULT_LAYER,
+        lineStyle,
+    };
 }
 
 /**
@@ -108,7 +119,7 @@ export function splitLines(doc: MapDocument, stations: ReadonlySet<string>): Map
 
 /**
  * The document with the lines already joining each two consecutive bullets on
- * a line's way given the line's color and style, and the shape of its part between them.
+ * a line's way given the line's service, color and style, and the shape of its part between them.
  * The line itself need not be in the document. Unchanged if they have them already.
  */
 export function restyleAlong(doc: MapDocument, line: Line): MapDocument {
@@ -118,9 +129,11 @@ export function restyleAlong(doc: MapDocument, line: Line): MapDocument {
         const part = parts.find((p) => joins(l, p.from, p.to));
         if (!part) return l;
         const shape = part.from === l.from ? part.shape : reverseShape(part.shape);
-        if (l.color === line.color && l.lineStyle === line.lineStyle && sameShape(l.shape, shape)) return l;
+        const { service, color, lineStyle } = line;
+        const same = l.service === service && l.color === color && l.lineStyle === lineStyle;
+        if (same && sameShape(l.shape, shape)) return l;
         changed = true;
-        return { ...l, color: line.color, lineStyle: line.lineStyle, shape };
+        return { ...l, service, color, lineStyle, shape };
     });
     return changed ? { ...doc, lines } : doc;
 }

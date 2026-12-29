@@ -1,6 +1,7 @@
+import { v4 as uuidv4 } from "uuid";
 import { Color } from "../constants/colors";
 import { CELL_PX, U_PX } from "../constants/units";
-import { isValidSymbol, type Bullet } from "./bullet";
+import type { Bullet } from "./bullet";
 import type { MapDocument } from "./document";
 import { getBullet, replaceBullet } from "./elementRef";
 import {
@@ -18,10 +19,12 @@ import { distance, type Point, type Position } from "./point";
 import { bulletPositions } from "./station";
 
 /**
- * A mapping of a symbol to its line color. The symbol identifies the service,
- * so no two services in a document share one.
+ * A service: the symbol, color and style that its lines are drawn with. Its ID
+ * identifies it, so services may share a symbol, such as a local and an express.
  */
 type Service = {
+    /** Stable unique ID (UUID v4), for referring to the service across edits. */
+    id: string;
     /**
      * Symbol of the bullet of this service.
      */
@@ -46,23 +49,24 @@ type Service = {
     lineStyle: LineStyle;
 };
 
-/** Points at one big bullet, by its service's symbol and the cell it is on. Editor state, not map content. */
+/** Points at one big bullet, by its service's ID and the cell it is on. Editor state, not map content. */
 type BigBulletRef = { service: string; point: Point };
 
 export type { BigBulletRef, Service };
 
+/** A service with no big bullets, and a new UUID v4. */
 export function createService(
     symbol: string,
     color: string,
     name: string = "",
     lineStyle: LineStyle = DEFAULT_LINE_STYLE,
 ): Service {
-    return { symbol, color, name, bigBullets: [], lineStyle };
+    return { id: uuidv4(), symbol, color, name, bigBullets: [], lineStyle };
 }
 
-/** The service with this symbol, or undefined if there is none. */
-export function getService(doc: MapDocument, symbol: string): Service | undefined {
-    return doc.services.find((s) => s.symbol === symbol);
+/** The service with this ID, or undefined if there is none. */
+export function getService(doc: MapDocument, id: string): Service | undefined {
+    return doc.services.find((s) => s.id === id);
 }
 
 /** Symbols offered to new services, in order: one character, then two. */
@@ -84,14 +88,9 @@ export function createNewService(doc: MapDocument): Service {
     return createService(symbol, Color.BLACK);
 }
 
-/** The document with a service added after the others. Unchanged if another one has its symbol. */
+/** The document with a service added after the others. Unchanged if it is already there. */
 export function addService(doc: MapDocument, service: Service): MapDocument {
-    return getService(doc, service.symbol) ? doc : { ...doc, services: [...doc.services, service] };
-}
-
-/** Whether the service with symbol `symbol` may have its symbol changed to `next`: no other service has it. */
-export function canChangeSymbol(doc: MapDocument, symbol: string, next: string): boolean {
-    return isValidSymbol(next) && (next === symbol || !getService(doc, next));
+    return getService(doc, service.id) ? doc : { ...doc, services: [...doc.services, service] };
 }
 
 /** Diameter of a big bullet, in units of `u`, the diameter of a station's bullet. */
@@ -112,11 +111,11 @@ export function canPlaceBigBullet(doc: MapDocument, cell: Point): boolean {
 }
 
 /**
- * The document with a big bullet of the service with this symbol on a cell.
+ * The document with a big bullet of the service with this ID on a cell.
  * Unchanged if there is no such service, or if the big bullet may not go there.
  */
-export function addBigBullet(doc: MapDocument, symbol: string, cell: Point): MapDocument {
-    const i = doc.services.findIndex((s) => s.symbol === symbol);
+export function addBigBullet(doc: MapDocument, id: string, cell: Point): MapDocument {
+    const i = doc.services.findIndex((s) => s.id === id);
     if (i === -1 || !canPlaceBigBullet(doc, cell)) return doc;
     const service = doc.services[i];
     return { ...doc, services: doc.services.with(i, { ...service, bigBullets: [...service.bigBullets, cell] }) };
@@ -126,7 +125,7 @@ export function addBigBullet(doc: MapDocument, symbol: string, cell: Point): Map
 export function bigBulletAt(doc: MapDocument, p: Position): BigBulletRef | undefined {
     for (const service of doc.services) {
         const point = service.bigBullets.find((q) => distance(p, q) <= BIG_BULLET_DISTANCE / 2);
-        if (point) return { service: service.symbol, point };
+        if (point) return { service: service.id, point };
     }
     return undefined;
 }
@@ -141,7 +140,7 @@ export function isSameBigBullet(a: BigBulletRef, b: BigBulletRef): boolean {
  * it already is changes nothing and is allowed.
  */
 export function moveBigBullet(doc: MapDocument, ref: BigBulletRef, to: Point): MapDocument | null {
-    const i = doc.services.findIndex((s) => s.symbol === ref.service);
+    const i = doc.services.findIndex((s) => s.id === ref.service);
     if (i === -1) return null;
     const service = doc.services[i];
     const j = service.bigBullets.findIndex((p) => isSameBigBullet(ref, { service: ref.service, point: p }));
@@ -159,7 +158,7 @@ export function moveBigBullet(doc: MapDocument, ref: BigBulletRef, to: Point): M
 
 /** The document without a big bullet. Unchanged if it is not in the document. */
 export function deleteBigBullet(doc: MapDocument, ref: BigBulletRef): MapDocument {
-    const i = doc.services.findIndex((s) => s.symbol === ref.service);
+    const i = doc.services.findIndex((s) => s.id === ref.service);
     if (i === -1) return doc;
     const service = doc.services[i];
     const bigBullets = service.bigBullets.filter((point) => !isSameBigBullet(ref, { service: ref.service, point }));
@@ -168,42 +167,43 @@ export function deleteBigBullet(doc: MapDocument, ref: BigBulletRef): MapDocumen
 }
 
 /**
- * The document with the service whose symbol is `symbol` replaced by `next`,
- * and the map changed to match: a new color or line style goes to the service's lines, and a
+ * The document with the service of the same ID replaced by `next`, and the map
+ * changed to match: a new color or line style goes to the service's lines, and a
  * new symbol to its bullets, which then divide any lines of that symbol they are on.
- * Unchanged if there is no such service, or if another one has the new symbol.
+ * Unchanged if there is no such service.
  */
-export function editService(doc: MapDocument, symbol: string, next: Service): MapDocument {
-    const i = doc.services.findIndex((s) => s.symbol === symbol);
-    if (i === -1 || !canChangeSymbol(doc, symbol, next.symbol)) return doc;
+export function editService(doc: MapDocument, next: Service): MapDocument {
+    const i = doc.services.findIndex((s) => s.id === next.id);
+    if (i === -1) return doc;
 
-    const { color, lineStyle } = doc.services[i];
-    const lines = serviceLines(doc, symbol);
+    const service = doc.services[i];
+    const lines = serviceLines(doc, service.id);
     let out: MapDocument = { ...doc, services: doc.services.with(i, next) };
-    if (next.color !== color) out = changeLines(out, lines, { color: next.color });
-    if (next.lineStyle !== lineStyle) out = changeLines(out, lines, { lineStyle: next.lineStyle });
-    if (next.symbol === symbol) return out;
+    if (next.color !== service.color) out = changeLines(out, lines, { color: next.color });
+    if (next.lineStyle !== service.lineStyle) out = changeLines(out, lines, { lineStyle: next.lineStyle });
+    if (next.symbol === service.symbol) return out;
 
-    return relabelBullets(out, serviceBullets(doc, symbol), next.symbol);
+    return relabelBullets(out, serviceBullets(doc, service), next.symbol);
 }
 
 /**
- * The document without the service with this symbol, its lines and its big
- * bullets. The bullets of stations stay, with no symbol. Unchanged if there is no such service.
+ * The document without the service with this ID, its lines and its big bullets.
+ * The bullets of stations stay, but some lose their symbol (see
+ * `bulletsBlankedWith`). Unchanged if there is no such service.
  */
-export function deleteService(doc: MapDocument, symbol: string): MapDocument {
-    if (!getService(doc, symbol)) return doc;
-    const deleted = new Set(serviceLines(doc, symbol));
-    const lines = doc.lines.filter((line) => !deleted.has(line));
-    const services = doc.services.filter((s) => s.symbol !== symbol);
-    return relabelBullets({ ...doc, lines, services }, serviceBullets(doc, symbol), "");
+export function deleteService(doc: MapDocument, id: string): MapDocument {
+    const service = getService(doc, id);
+    if (!service) return doc;
+    const lines = doc.lines.filter((line) => line.service !== id);
+    const services = doc.services.filter((s) => s !== service);
+    return relabelBullets({ ...doc, lines, services }, bulletsBlankedWith(doc, service), "");
 }
 
 /**
  * The document with a line of a service drawn between the bullets with these
  * IDs. They and every bullet its straight parts pass exactly through the center of take
  * the service's symbol, so `addLine` divides the line at each of them.
- * Parts of the way whose bullets a line already joins keep it, in the service's color and line style and the new shape.
+ * Parts of the way whose bullets a line already joins keep it, but it becomes the service's, in its color and line style and the new shape.
  * Unchanged if the service already runs that way, or if the bullets are missing or the same.
  */
 export function drawServiceLine(
@@ -216,26 +216,42 @@ export function drawServiceLine(
     const from = getBullet(doc, { kind: "bullet", id: fromId });
     const to = getBullet(doc, { kind: "bullet", id: toId });
     if (!from || !to || from === to) return doc;
-    const line = { ...createLine(from, to, shape, service.lineStyle), color: service.color };
+    const line = { ...createLine(from, to, shape, service.lineStyle), service: service.id, color: service.color };
     const drawn = addLine(relabelBullets(doc, bulletsOnWay(doc, fromId, toId, shape), service.symbol), line);
     return restyleAlong(drawn, line);
 }
 
 /**
- * The bullets of the service with this symbol. A blank bullet may just not have
- * its symbol yet, so a service with no symbol has only those that its lines join.
+ * The bullets of a service: those with its symbol that its lines join, and the
+ * loose ones with its symbol, unless they could as well be another service's
+ * with the same symbol. A blank bullet may just not have its symbol yet, so a
+ * service with no symbol has no loose ones.
  */
-export function serviceBullets(doc: MapDocument, symbol: string): Bullet[] {
-    const joined = new Set(serviceLines(doc, symbol).flatMap((line) => [line.from, line.to]));
-    return doc.stations
-        .flatMap((s) => s.bullets)
-        .filter((b) => b.symbol === symbol && (symbol !== "" || joined.has(b.id)));
+function serviceBullets(doc: MapDocument, { id, symbol }: Service): Bullet[] {
+    const joined = lineBullets(serviceLines(doc, id));
+    const ownsLoose = symbol !== "" && !doc.services.some((s) => s.id !== id && s.symbol === symbol);
+    return doc.stations.flatMap((s) => s.bullets).filter((b) => b.symbol === symbol && (ownsLoose || joined.has(b.id)));
 }
 
-/** The lines of the service with this symbol: those whose bullets both have it. */
-function serviceLines(doc: MapDocument, symbol: string): Line[] {
-    const ids = new Set(doc.stations.flatMap((s) => s.bullets.filter((b) => b.symbol === symbol).map((b) => b.id)));
-    return doc.lines.filter((line) => ids.has(line.from) && ids.has(line.to));
+/**
+ * The bullets that lose their symbol when a service is deleted: its own, less
+ * those that lines of another service with the same symbol also join.
+ */
+export function bulletsBlankedWith(doc: MapDocument, service: Service): Bullet[] {
+    if (service.symbol === "") return [];
+    const namesakes = doc.services.filter((s) => s.id !== service.id && s.symbol === service.symbol);
+    const kept = lineBullets(namesakes.flatMap((s) => serviceLines(doc, s.id)));
+    return serviceBullets(doc, service).filter((b) => !kept.has(b.id));
+}
+
+/** The lines of the service with this ID. */
+function serviceLines(doc: MapDocument, id: string): Line[] {
+    return doc.lines.filter((line) => line.service === id);
+}
+
+/** The IDs of the bullets that these lines join. */
+function lineBullets(lines: readonly Line[]): Set<string> {
+    return new Set(lines.flatMap((line) => [line.from, line.to]));
 }
 
 /** The document with these bullets given a symbol, dividing the lines they are then on. */

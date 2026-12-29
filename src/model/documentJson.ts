@@ -1,3 +1,4 @@
+import { v4 as uuidv4 } from "uuid";
 import { BulletShape, isValidSymbol, type Bullet } from "./bullet";
 import { MAP_DOCUMENT_VERSION, type MapDocument } from "./document";
 import { DEFAULT_LAYER, DEFAULT_LINE_STYLE, type Line, type LineStyle } from "./line";
@@ -10,8 +11,11 @@ import { isValidStationName, type LabelAlign, type Station, type StationLabel } 
  * The oldest schema version that can still be opened. Version 10 only added
  * 45-degree turns, version 11 the layers of lines, which are on the default
  * layer if they have none, version 12 the big bullets of services, which have
- * none if they do not say, and version 13 the styles of lines and services, which
- * are solid if they do not say, so documents of version 9 are valid as they are.
+ * none if they do not say, version 13 the styles of lines and services, which
+ * are solid if they do not say, and version 14 the IDs of services and the services
+ * of lines. Services without an ID get a new one, and lines that do not say belong to
+ * the service whose symbol both their bullets have, as they did before, so documents
+ * of version 9 are valid as they are.
  */
 const OLDEST_VERSION = 9;
 
@@ -28,9 +32,9 @@ export function serializeDocument(doc: MapDocument): string {
 /**
  * The document in the text of a JSON file. Throws a `DocumentParseError` that
  * says where the problem is if the text is not JSON, is of another schema
- * version, lacks something or has a value of the wrong kind, repeats an ID or a
- * service's symbol, or has a line to a missing bullet. Properties that are not
- * part of a document are dropped.
+ * version, lacks something or has a value of the wrong kind, repeats an ID, or
+ * has a line to a missing bullet or of a missing service. Properties that are
+ * not part of a document are dropped.
  */
 export function parseDocument(text: string): MapDocument {
     let json: unknown;
@@ -50,25 +54,33 @@ export function parseDocument(text: string): MapDocument {
         );
     }
 
-    const doc: MapDocument = {
-        version: MAP_DOCUMENT_VERSION,
-        stations: list(root.stations, "stations", parseStation),
-        lines: list(root.lines, "lines", parseLine),
-        services: list(root.services, "services", parseService),
+    const stations = list(root.stations, "stations", parseStation);
+    const services = list(root.services, "services", parseService);
+    const bullets = stations.flatMap((s) => s.bullets);
+    const symbols = new Map(bullets.map((b) => [b.id, b.symbol]));
+    /** The service of a line that does not say, by the symbol of its bullets. */
+    const serviceBetween = (from: string, to: string): string | null => {
+        const symbol = symbols.get(from);
+        if (symbol !== symbols.get(to)) return null;
+        return services.find((s) => s.symbol === symbol)?.id ?? null;
     };
+    const lines = list(root.lines, "lines", (value, path) => parseLine(value, path, serviceBetween));
+    const doc: MapDocument = { version: MAP_DOCUMENT_VERSION, stations, lines, services };
 
-    const bullets = doc.stations.flatMap((s) => s.bullets);
     requireUnique(doc.stations, "stations", "id");
     requireUnique(bullets, "bullets", "id");
     requireUnique(doc.lines, "lines", "id");
-    requireUnique(doc.services, "services", "symbol");
+    requireUnique(doc.services, "services", "id");
 
-    const bulletIds = new Set(bullets.map((b) => b.id));
+    const serviceIds = new Set(services.map((s) => s.id));
     for (const [i, line] of doc.lines.entries()) {
         for (const end of ["from", "to"] as const) {
-            if (!bulletIds.has(line[end])) fail(`lines[${i}].${end}`, "must be the ID of a bullet in the document");
+            if (!symbols.has(line[end])) fail(`lines[${i}].${end}`, "must be the ID of a bullet in the document");
         }
         if (line.from === line.to) fail(`lines[${i}]`, "must join two different bullets");
+        if (line.service !== null && !serviceIds.has(line.service)) {
+            fail(`lines[${i}].service`, "must be null or the ID of a service in the document");
+        }
     }
     return doc;
 }
@@ -119,13 +131,23 @@ function parseBullet(value: unknown, path: string): Bullet {
     };
 }
 
-function parseLine(value: unknown, path: string): Line {
+/** `serviceBetween` gives the service of a line that does not say, from the IDs of its bullets. */
+function parseLine(value: unknown, path: string, serviceBetween: (from: string, to: string) => string | null): Line {
     const line = record(value, path);
+    const from = nonEmptyString(line.from, `${path}.from`);
+    const to = nonEmptyString(line.to, `${path}.to`);
+    const service =
+        line.service === undefined
+            ? serviceBetween(from, to)
+            : line.service === null
+              ? null
+              : nonEmptyString(line.service, `${path}.service`);
     return {
         id: nonEmptyString(line.id, `${path}.id`),
+        service,
         color: parseColor(line.color, `${path}.color`),
-        from: nonEmptyString(line.from, `${path}.from`),
-        to: nonEmptyString(line.to, `${path}.to`),
+        from,
+        to,
         shape: parseShape(line.shape, `${path}.shape`),
         layer: line.layer === undefined ? DEFAULT_LAYER : integer(line.layer, `${path}.layer`),
         lineStyle: parseLineStyle(line.lineStyle, `${path}.lineStyle`),
@@ -146,14 +168,15 @@ function parseShape(value: unknown, path: string): LineShape {
 
 function parseService(value: unknown, path: string): Service {
     const service = record(value, path);
+    const id = service.id === undefined ? uuidv4() : nonEmptyString(service.id, `${path}.id`);
     const symbol = parseSymbol(service.symbol, `${path}.symbol`);
     const color = parseColor(service.color, `${path}.color`);
     const bigBullets =
         service.bigBullets === undefined ? [] : list(service.bigBullets, `${path}.bigBullets`, parsePoint);
     const lineStyle = parseLineStyle(service.lineStyle, `${path}.lineStyle`);
     return service.name === undefined
-        ? { symbol, color, bigBullets, lineStyle }
-        : { symbol, color, name: string(service.name, `${path}.name`), bigBullets, lineStyle };
+        ? { id, symbol, color, bigBullets, lineStyle }
+        : { id, symbol, color, name: string(service.name, `${path}.name`), bigBullets, lineStyle };
 }
 
 function parsePoint(value: unknown, path: string): Point {

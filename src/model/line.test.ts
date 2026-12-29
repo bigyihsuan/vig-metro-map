@@ -315,6 +315,7 @@ describe("setLineStyle", () => {
 const layered = (...layers: number[]) =>
     layers.map((layer, i): Line => ({
         id: `${i}`,
+        service: null,
         color: "#000000",
         from: `${i}a`,
         to: `${i}b`,
@@ -387,6 +388,7 @@ describe("joinedLines", () => {
     it("groups lines that meet, even through a later line", () => {
         const line = (from: string, to: string): Line => ({
             id: from + to,
+            service: null,
             color: "#000000",
             from,
             to,

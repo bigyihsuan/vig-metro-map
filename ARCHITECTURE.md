@@ -47,7 +47,7 @@ The padding unit is defined as `p = u/8 = 6px`.
 The editable map is a versioned, plain-data document.
 Its JSON representation contains metadata, stations and their bullets, line paths, transfers, services and their big bullets, and background tiles.
 Elements have stable IDs where they are referenced by other elements; map positions use integer grid coordinates.
-A line is stored as its color, its [style](#line-styling), its shape (straight, or a 90- or 45-degree turn and which way it starts), its [layer](#layers), and the IDs of the two bullets it joins,
+A line is stored as the ID of its [service](#services), its color, its [style](#line-styling), its shape (straight, or a 90- or 45-degree turn and which way it starts), its [layer](#layers), and the IDs of the two bullets it joins,
 so it follows them when they move.
 Where a bullet is off the grid, its position is worked out from its station's anchor, not stored.
 
@@ -55,7 +55,8 @@ The document is the source of truth: React SVG is rendered from it,
 and the standalone SVG exporter uses the same document rather than serializing the current viewport.
 Viewport pan and zoom are editor state, not map content.
 The app imports and exports the document as a JSON file. Importing checks the whole file first,
-and rejects it if it is malformed, is of a schema version it cannot read, or has lines to missing bullets.
+and rejects it if it is malformed, is of a schema version it cannot read, or has lines to missing bullets or of missing services.
+In files from before services had IDs, a line belongs to the service whose symbol both its bullets have.
 Samples are such files too, in `src/sample/`.
 Autosaving to local storage is planned, as are the image exports:
 PNG export rasterizes the generated SVG, while PDF output uses the browser print dialog.
@@ -448,7 +449,13 @@ The user may exit this flow at any time before the first bullet is added, and it
 
 ### Services
 
-The services list is a mapping of a bullet symbol to its line color.
+A service has a symbol, and the color and style of its lines.
+It is identified by an ID, not by its symbol, so different services may share a symbol, such as a local and an express.
+Each line belongs to the service it was drawn for.
+
+A service's bullets are those with its symbol that its lines join. Bullets with its symbol that its lines do not join
+are also its own, unless another service has the same symbol, or the symbol is empty, as it is then unclear whose they are.
+
 All services that exist in the document are listed in the sidebar.
 
 The "+" bullet at the end of the list adds a new service to the document and opens it as if it was clicked.
@@ -458,12 +465,11 @@ to be replaced by the user.
 When a service is clicked, its properties are shown in the sidebar.
 The user may edit properties of the service:
 
-- Symbol. No two services may have the same symbol.
+- Symbol. Other services may have the same one.
   It changes once the user leaves the field or the dialog, so that half-typed symbols do not change the map.
-  The service's bullets take the new symbol. (If the old symbol was empty, only bullets joined by the service's lines do,
-  as other blank bullets may just not have a symbol yet.)
+  The service's bullets take the new symbol.
 - Full name
-- Color. All of the service's lines, those between two bullets with its symbol, take the new color.
+- Color. All of the service's lines take the new color.
 - Line style: solid or [striped](#striped-lines). All of the service's lines take the new style.
 
 While a service is selected, the user may draw its lines.
@@ -476,14 +482,14 @@ The dialog has a choice of the kind of line to draw: straight, or a 90-degree or
 
 Placing a line overwrites the symbols of its two bullets, and of every bullet its straight parts pass exactly through the center of,
 with the service's symbol, whatever they were before. The line is divided at each of them.
-Parts of the way whose bullets a line already joins keep that line, but it takes the service's color and line style, and the new shape.
+Parts of the way whose bullets a line already joins keep that line, but it becomes the service's, with its color and line style, and the new shape.
 Drawing over a line is therefore how to change it from straight to a turn, or back, or flip it.
 Other lines at a bullet whose symbol was overwritten stay as they are.
 
 The service's dialog has a button for deleting the service. A pop-up asks the user to confirm, saying how much is deleted.
-Deleting a service deletes its lines, those between two bullets with its symbol, whatever their color.
-It goes by symbol and never by color, as services may share a color.
-The service's bullets stay, with their symbol made empty. Other lines at those bullets stay as they are.
+Deleting a service deletes its lines, whatever their color or symbol, as services may share both.
+The service's bullets stay, with their symbol made empty,
+except those that lines of another service with the same symbol also join. Other lines at those bullets stay as they are.
 
 Closing the service's dialog, or exiting the tool in the usual ways, keeps all changes and returns to the Inspect tool.
 
