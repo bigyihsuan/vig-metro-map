@@ -9,7 +9,7 @@ export const BULLET_FONT_FAMILY = "'Inter Variable', sans-serif";
 
 const OUTLINE_PX = P_PX / 2;
 /** Symbol size relative to the bullet's diameter, the same for every shape. */
-const FONT_SCALE = 0.7;
+const FONT_SCALE = 0.85;
 const FONT_WEIGHT = 700;
 const GHOST_OPACITY = 0.4;
 

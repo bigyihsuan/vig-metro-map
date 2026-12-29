@@ -1,26 +1,9 @@
-## Lines
+# TODO
 
-Lines have a *color* and a *bullet*.
-
-The internal representation of a line is a series of vertically/horizontally/diagonally-adjacent dots.
-Lines may cross other lines, both on the same cell and off.
-A line is considered to be curved if the cells forming the line either:
-
-- make an L-shape (i.e. 90 degree turn), or
-- are diagonally adjacent (45 degree turn)
-
-Visually, lines are exactly `1u` in width, with `p/2` white padding on each side.
-The padding of adjacent lines overlap.
-When turning, the innermost line has the following radiuses:
-
-| Turn   | Inner Radius  | Outer Radius  |
-| ------ | ------------- | ------------- |
-| 90 deg | `1/2u = 24px` | `4/3u = 64px` |
-| 45 deg | `2/3u = 32px` | `4/3u = 64px` |
-
-The ends of lines have diameter `1/2u = 24px` (the station bullet is the end of the line).
-
-When multiple lines are parallel, the white padding overlaps, leaving a total gap of `1p`
+- thin line transfers
+- blob transfers
+  - hiding station labels when blob?
+- background tiles
 
 ## Other Rail
 
