@@ -1,5 +1,5 @@
 import type { MapDocument } from "./document";
-import { reverseShape } from "./linePath";
+import { otherLeg, turnHeading, type LineShape } from "./linePath";
 import { transformStations } from "./move";
 import { distance, type Point, type Position } from "./point";
 import { bulletPositions, isDiagonalStation, type Station } from "./station";
@@ -75,27 +75,29 @@ export function rotateStations(
     );
 }
 
-/**
- * The document with the lines that both start and end in the group turned with
- * it: after a quarter turn either way, one that started horizontally starts
- * vertically, and the other way around. After a half turn they start as they
- * did. After an odd number of eighths they do too, as they cannot start diagonally.
- *
- * A 45-degree turn is the other way around: every eighth makes its straight leg
- * diagonal and its diagonal one straight, so after an odd number of them it starts with the other.
- */
+/** The document with the lines that both start and end in the group turned with it (see `turnShape`). */
 function turnLines(doc: MapDocument, ids: ReadonlySet<string>, steps: number): MapDocument {
-    const turned =
-        mod(steps, 2) === 1 ? "turn45" : mod(steps, STEPS_PER_TURN / 2) === STEPS_PER_TURN / 4 ? "turn" : null;
-    if (!turned) return doc;
     const bullets = new Set(doc.stations.filter((s) => ids.has(s.id)).flatMap((s) => s.bullets.map((b) => b.id)));
     const lines = doc.lines.map((line) =>
-        line.shape.kind === turned && bullets.has(line.from) && bullets.has(line.to)
-            ? // Starting on the other axis, or with the other leg, is also what reversing a shape does.
-              { ...line, shape: reverseShape(line.shape) }
-            : line,
+        bullets.has(line.from) && bullets.has(line.to) ? { ...line, shape: turnShape(line.shape, steps) } : line,
     );
     return { ...doc, lines };
+}
+
+/**
+ * A line's shape turned `steps` eighth-turns clockwise. A 90-degree turn starts
+ * along a heading turned as far. Every eighth makes the straight leg of a 45-degree
+ * turn diagonal and its diagonal one straight, so after an odd number of them it starts with the other.
+ */
+function turnShape(shape: LineShape, steps: number): LineShape {
+    switch (shape.kind) {
+        case "straight":
+            return shape;
+        case "turn":
+            return { ...shape, first: turnHeading(shape.first, steps) };
+        case "turn45":
+            return mod(steps, 2) === 1 ? { ...shape, first: otherLeg(shape.first) } : shape;
+    }
 }
 
 /**

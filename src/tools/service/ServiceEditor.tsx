@@ -8,9 +8,8 @@ import ColorField from "../../components/ColorField";
 import Fields from "../../components/Fields";
 import LineStyleField from "../../components/LineStyleField";
 import { isValidSymbol } from "../../model/bullet";
-import type { LineShape } from "../../model/linePath";
 import { serviceAppearance, type Service } from "../../model/service";
-import LineKindField from "./LineKindField";
+import LineKindField, { type LineKind } from "./LineKindField";
 
 /** Size of the bullet in the Add Big Bullet button's label, in CSS px. */
 const LABEL_BULLET_PX = 20;
@@ -19,8 +18,8 @@ type ServiceEditorProps = {
     service: Service;
     onChange: (service: Service) => void;
     /** Kind of line being drawn. Not a property of the service. */
-    lineKind: LineShape["kind"];
-    onLineKindChange: (kind: LineShape["kind"]) => void;
+    lineKind: LineKind;
+    onLineKindChange: (kind: LineKind) => void;
     /** Called when the user presses the Add Big Bullet button. */
     onAddBigBullet: () => void;
     /** Called when the user confirms, with Enter or the Done button. */

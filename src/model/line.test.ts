@@ -6,6 +6,7 @@ import {
     addLine,
     bulletAt,
     createLine,
+    diagonalTurnStart,
     joinedLines,
     lineDrawGroups,
     lineEnds,
@@ -431,5 +432,37 @@ describe("45-degree turns in the document", () => {
         expect(start(lone, { x: 10, y: -5 }, diagonal)).toBe("straight");
         expect(start(lone, { x: 0, y: 10 }, column)).toBe("diagonal");
         expect(start(lone, { x: 0, y: 10 })).toBe("straight");
+    });
+});
+
+describe("90-degree turns with diagonal legs in the document", () => {
+    it("divides at bullets on both legs, leaving one turn", () => {
+        const shape: LineShape = { kind: "turn", first: "falling" };
+        const [start, a, b, end] = [stop(0, 0), stop(2, 2), stop(6, 2), stop(8, 0)];
+        // In the row of its ends, but not on its way.
+        const between = stop(4, 0);
+        const line = createLine(start.bullets[0], end.bullets[0], shape);
+        const out = addLine(createMapDocument([start, a, b, between, end]), line);
+        expect(routes(out)).toEqual(["0,0 - 2,2", "2,2 - 6,2", "6,2 - 8,0"]);
+        expect(out.lines.map((l) => l.shape)).toEqual([STRAIGHT, shape, STRAIGHT]);
+        expect(linePaths(out).get(out.lines[1].id)!.arc!.corner).toEqual({ x: 4, y: 4 });
+    });
+
+    it("starts across the diagonal row it leaves, or else ends across the one it arrives at", () => {
+        const at = (name: string, ...points: [number, number][]) =>
+            createStation(
+                { name, point: { x: 0, y: 0 } },
+                points.map(([x, y]) => createBulletAppearance({ x, y }, "A")),
+            );
+        const falling = at("falling", [0, 0], [1, 1]);
+        const rising = at("rising", [10, 0], [11, -1]);
+        const column = at("column", [20, 0], [20, 1]);
+        const map = createMapDocument([falling, rising, column]);
+        const start = (from: typeof falling, to?: typeof falling) =>
+            diagonalTurnStart(map, from.bullets[0].id, to?.bullets[0].id);
+        expect(start(falling)).toBe("rising");
+        expect(start(rising, falling)).toBe("falling");
+        expect(start(column, rising)).toBe("rising");
+        expect(start(column)).toBe("falling");
     });
 });

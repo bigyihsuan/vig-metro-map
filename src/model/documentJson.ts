@@ -2,7 +2,7 @@ import { v4 as uuidv4 } from "uuid";
 import { BulletShape, isValidSymbol, type Bullet } from "./bullet";
 import { MAP_DOCUMENT_VERSION, type MapDocument } from "./document";
 import { DEFAULT_LAYER, DEFAULT_LINE_STYLE, type Line, type LineStyle } from "./line";
-import { STRAIGHT, type LineShape } from "./linePath";
+import { HEADINGS, STRAIGHT, type LineShape } from "./linePath";
 import type { Point } from "./point";
 import type { Service } from "./service";
 import { isValidStationName, type LabelAlign, type Station, type StationLabel } from "./station";
@@ -16,8 +16,9 @@ import { MAX_BEND, type Transfer, type TransferKind } from "./transfer";
  * are solid if they do not say, version 14 the IDs of services and the services
  * of lines, version 15 the bullet shapes of services, which are circles if they
  * do not say, version 16 the transfers between stations, of which there are none if there is
- * no list, version 17 dotted transfers, version 18 blob ones, and version 19
- * hidden station labels, which are shown if they do not say. Services without an ID get a new one, and lines that do not say belong to
+ * no list, version 17 dotted transfers, version 18 blob ones, version 19
+ * hidden station labels, which are shown if they do not say, and version 20
+ * 90-degree turns with diagonal legs. Services without an ID get a new one, and lines that do not say belong to
  * the service whose symbol both their bullets have, as they did before, so documents
  * of version 9 are valid as they are.
  */
@@ -207,7 +208,7 @@ function parseShape(value: unknown, path: string): LineShape {
     const kind = oneOf<LineShape["kind"]>(shape.kind, `${path}.kind`, ["straight", "turn", "turn45"]);
     if (kind === "straight") return STRAIGHT;
     if (kind === "turn45") return { kind, first: oneOf(shape.first, `${path}.first`, ["straight", "diagonal"]) };
-    return { kind, first: oneOf(shape.first, `${path}.first`, ["horizontal", "vertical"]) };
+    return { kind, first: oneOf(shape.first, `${path}.first`, HEADINGS) };
 }
 
 function parseService(value: unknown, path: string): Service {

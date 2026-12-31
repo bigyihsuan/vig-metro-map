@@ -1,14 +1,23 @@
 import { useState } from "react";
 import { LineGhost } from "../../components/Line";
 import { STR_FLIP, STR_SERVICE_END, STR_SERVICE_START } from "../../constants/strings";
-import { bulletAt, bulletPosition, linePaths, snapToBullet, turn45Start, turnStart } from "../../model/line";
-import { otherLeg, STRAIGHT, traceLine, type LineShape } from "../../model/linePath";
-import { otherAxis, type Point, type Position } from "../../model/point";
+import {
+    bulletAt,
+    bulletPosition,
+    diagonalTurnStart,
+    linePaths,
+    snapToBullet,
+    turn45Start,
+    turnStart,
+} from "../../model/line";
+import { headingAcross, otherLeg, STRAIGHT, traceLine, type LineShape } from "../../model/linePath";
+import type { Point, Position } from "../../model/point";
 import { bulletsBlankedWith, deleteService, drawServiceLine, editService, getService } from "../../model/service";
 import { BulletHighlight } from "../inspect/SelectionHighlight";
 import type { ToolContext, ToolController } from "../tool";
 import useFlipKey from "../useFlipKey";
 import DeleteServiceDialog from "./DeleteServiceDialog";
+import type { LineKind } from "./LineKindField";
 import ServiceEditor from "./ServiceEditor";
 
 type ServiceOptions = {
@@ -26,9 +35,9 @@ type ServiceOptions = {
  * Clicking a bullet starts a line there, drawn translucent out to the pointer;
  * clicking a second one adds the line in the service's color and line style, gives them and
  * every bullet on its way the service's symbol and bullet shape, dividing it there, and starts over for the next line.
- * The dialog has a choice of straight lines, 90-degree turns or 45-degree turns. A straight line snaps to
+ * The dialog has a choice of straight lines, 90-degree turns with straight or diagonal legs, or 45-degree turns. A straight line snaps to
  * the nearest multiple of 45 degrees, and only joins bullets at one (see `snapToBullet`). A turn starts across
- * its station's row of bullets (see `turnStart` and `turn45Start`), until the flip key turns it the other way.
+ * its station's row of bullets (see `turnStart`, `diagonalTurnStart` and `turn45Start`), until the flip key turns it the other way.
  * The dialog also starts the Add Big Bullet tool for the service.
  * The dialog's Delete button deletes the service, once the user confirms it in a pop-up.
  */
@@ -43,7 +52,7 @@ export default function useServiceTool(
     const [deleting, setDeleting] = useState(false);
 
     /** Kind of line to draw. Kept from one line, and one service, to the next. */
-    const [lineKind, setLineKind] = useState<LineShape["kind"]>("straight");
+    const [lineKind, setLineKind] = useState<LineKind>("straight");
     /** Whether the turn in progress starts the other way than it would by itself. */
     const [flipped, setFlipped] = useState(false);
 
@@ -65,8 +74,8 @@ export default function useServiceTool(
             const leg = to ? turn45Start(document, startId, to, id) : "straight";
             return { kind: "turn45", first: flipped ? otherLeg(leg) : leg };
         }
-        const first = turnStart(document, startId, id);
-        return { kind: "turn", first: flipped ? otherAxis(first) : first };
+        const first = (lineKind === "turn" ? turnStart : diagonalTurnStart)(document, startId, id);
+        return { kind: "turn", first: flipped ? headingAcross(first) : first };
     };
     /** The document with the line drawn to the bullet with this ID, or null if it cannot be. */
     const drawnTo = (id: string) => {

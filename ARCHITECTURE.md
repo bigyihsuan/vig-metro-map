@@ -486,11 +486,10 @@ Each station turns as a whole, so it keeps its shape:
 - Its bullets turn about its anchor by exactly 45 degrees a step, staying in the same slots.
 - Its label does not turn: it keeps its offset from the anchor, moving as far as the anchor does.
 
-A [turn](#turns) between two stations of the group turns with them when they turn by 90, 180 or 270 degrees.
-At other angles it would have to start diagonally, so it goes on starting horizontally or vertically as it did.
-So does a turn with only one end in the group.
-A 45-degree turn does turn with them at every angle: at odd multiples of 45 degrees, its straight leg becomes the diagonal one,
-and the other way around.
+A [turn](#turns) between two stations of the group turns with them, at every angle.
+At odd multiples of 45 degrees, its horizontal and vertical legs become diagonal ones, and the other way around.
+So do the legs of a 45-degree turn.
+A turn with only one end in the group goes on starting as it did.
 
 #### Delete
 
@@ -611,7 +610,7 @@ The user may edit properties of the service:
   A station's bullet may be given another shape in its inspector afterwards.
 
 While a service is selected, the user may draw its lines.
-The dialog has a choice of the kind of line to draw: straight, or a 90-degree or 45-degree [turn](#turns).
+The dialog has a choice of the kind of line to draw: straight, a 90-degree [turn](#turns) with horizontal and vertical legs or with diagonal ones, or a 45-degree turn.
 
 1. A toast shows directing the user to click on the starting bullet.
 1. After the user clicks on a bullet, that bullet becomes the starting point. A new toast directs the user to select the second bullet,
@@ -641,14 +640,14 @@ Turns have a start and end point like other segments in a line.
 
 The minimum turn is a "radius" 1 curve (start and end points are diagonally adjacent on the grid).
 
-A 90-degree turn starts horizontally or vertically, and ends at a right angle to that.
+A 90-degree turn starts horizontally, vertically or along either diagonal, and ends at a right angle to that.
 It is a quarter circle with straight legs before and after it for the rest of the way.
 
 A 45-degree turn has a diagonal leg and a straight one, joined by an eighth of a circle.
 The diagonal leg goes all of the shorter way between the bullets, horizontally or vertically,
 and the straight leg goes the rest of the longer way. Either leg may come first.
 
-Both are as tight as they can be:
+They are as tight as they can be:
 
 - A turn has radius 1, the minimum.
 - A turn that goes around another of the same angle, one cell farther out on both legs, has a radius one larger than it.
@@ -656,18 +655,21 @@ Both are as tight as they can be:
 - Where its bullets are too close to its corner for that radius, a turn has the largest radius that fits.
 
 The radius is worked out from the lines on the map, not stored, so it changes as lines beside it are added or removed.
-A turn whose bullets are in the same row or column is drawn straight, until they move apart again.
-So is a 45-degree turn whose bullets are on the same diagonal.
+A turn whose bullets are in the same row or column is drawn straight, until they move apart again,
+unless both of its legs are diagonal. A turn with a diagonal leg is drawn straight when its bullets are on the same diagonal.
 
 A new 90-degree turn starts at a right angle to the row of bullets it leaves, going by the arm its bullet is on in an L-shaped station.
 Where there is no such row (a single bullet on its anchor, the corner of an L, or a diagonal station),
 it starts so that it ends at a right angle to the row it arrives at, or else horizontally.
 
+A new 90-degree turn with diagonal legs does the same in diagonal stations.
+Where neither station is diagonal, it starts along the diagonal that goes down to the right.
+
 A new 45-degree turn follows the same idea: it leaves a diagonal station by its diagonal leg,
 and a horizontal or vertical row by its straight leg, unless that would run along the row.
 Where there is no row to leave, it goes by the row it arrives at, or else starts with the straight leg.
 
-The user can flip either while drawing.
+The user can flip any of them while drawing.
 
 #### Big Bullets
 

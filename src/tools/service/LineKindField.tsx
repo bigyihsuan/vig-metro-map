@@ -5,11 +5,13 @@ import Typography from "@mui/material/Typography";
 import type { JSX } from "react/jsx-runtime";
 import type { LineShape } from "../../model/linePath";
 
-type LineKind = LineShape["kind"];
+/** Kinds of line to draw: the kinds of shape, with 90-degree turns that have diagonal legs apart from the others. */
+export type LineKind = LineShape["kind"] | "diagonalTurn";
 
 const OPTIONS: readonly { kind: LineKind; name: string }[] = [
     { kind: "straight", name: "Straight" },
     { kind: "turn", name: "90° turn" },
+    { kind: "diagonalTurn", name: "90° diagonal" },
     { kind: "turn45", name: "45° turn" },
 ];
 

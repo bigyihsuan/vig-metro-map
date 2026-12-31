@@ -23,6 +23,7 @@ const map = createMapDocument(
         { ...createLine(a.bullets[0], b.bullets[0], { kind: "turn", first: "vertical" }), service: A.id },
         { ...createLine(a.bullets[1], b.bullets[0]), layer: -2, lineStyle: "striped" },
         createLine(b.bullets[0], a.bullets[0], { kind: "turn45", first: "diagonal" }),
+        createLine(a.bullets[1], b.bullets[0], { kind: "turn", first: "rising" }),
     ],
     [
         { ...A, bigBullets: [{ x: -4, y: 0 }], lineStyle: "striped", bulletShape: "diamond" },
@@ -137,6 +138,7 @@ describe("parseDocument", () => {
         [["stations", 0, "bullets", 1, "id"], a.bullets[0].id, "Two bullets have the same id"],
         [["lines", 0, "shape", "kind"], "curl", "lines[0].shape.kind must be one of"],
         [["lines", 0, "shape", "first"], undefined, "lines[0].shape.first must be one of"],
+        [["lines", 0, "shape", "first"], "diagonal", "lines[0].shape.first must be one of"],
         [["lines", 2, "shape", "first"], "horizontal", "lines[2].shape.first must be one of"],
         [["lines", 0, "layer"], 0.5, "lines[0].layer must be a whole number"],
         [["lines", 0, "lineStyle"], "dotted", "lines[0].lineStyle must be one of"],

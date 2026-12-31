@@ -1,5 +1,6 @@
 import { v4 as uuidv4 } from "uuid";
 import type { Bullet, BulletAppearance } from "./bullet";
+import type { Diagonal } from "./linePath";
 import { distance, type Axis, type Point, type Position } from "./point";
 
 /** Which side of a label's text lines up with its cell, horizontally. */
@@ -111,6 +112,21 @@ export function slotAxis(station: StationLayout, slot: Point): Axis | null {
     const inColumn = others.some((p) => p.x === slot.x);
     if (inRow === inColumn) return null;
     return inRow ? "horizontal" : "vertical";
+}
+
+/**
+ * Which diagonal a station's slots run along at one of them, as `slotAxis` does
+ * for a horizontal or vertical station. Null in a station that is not diagonal, and at the corner of an L.
+ */
+export function slotDiagonal(station: StationLayout, slot: Point): Diagonal | null {
+    if (!isDiagonalStation(station)) return null;
+    const others = [...station.bullets.map((b) => b.point), station.anchor]
+        .map((p) => ({ x: p.x - slot.x, y: p.y - slot.y }))
+        .filter((p) => p.x !== 0 || p.y !== 0);
+    const falls = others.some((p) => p.x === p.y);
+    const rises = others.some((p) => p.x === -p.y);
+    if (falls === rises) return null;
+    return falls ? "falling" : "rising";
 }
 
 /** Where a slot of a station is on the map. The anchor's slot is always on its cell. */

@@ -1,17 +1,23 @@
-import { distance, otherAxis, type Axis, type Position } from "./point";
+import { distance, type Axis, type Position } from "./point";
 
 /**
  * How a line gets from one bullet to the other. Plain data.
  *
  * Two bullets have two 90-degree turns between them, so a turn says which
  * way it leaves the bullet the line starts at. It arrives at the other bullet
- * at a right angle to that.
+ * at a right angle to that. They have two more with both legs diagonal.
  *
  * They also have two 45-degree turns between them, each with a diagonal leg and a
  * straight one, horizontal or vertical, whichever way the bullets are farther
  * apart. Such a turn says which of the legs comes first.
  */
-type LineShape = { kind: "straight" } | { kind: "turn"; first: Axis } | { kind: "turn45"; first: Leg };
+type LineShape = { kind: "straight" } | { kind: "turn"; first: Heading } | { kind: "turn45"; first: Leg };
+
+/** A diagonal, as seen on the map from left to right: down along (1, 1), or up along (1, -1). */
+type Diagonal = "falling" | "rising";
+
+/** Which way a straight run goes, in either direction along it. */
+type Heading = Axis | Diagonal;
 
 /** A leg of a 45-degree turn: the horizontal or vertical one, or the diagonal one. */
 type Leg = "straight" | "diagonal";
@@ -38,9 +44,27 @@ type TurnArc = {
  */
 type LinePath = LineEnds & { arc: TurnArc | null };
 
-export type { Leg, LineEnds, LinePath, LineShape, TurnArc };
+export type { Diagonal, Heading, Leg, LineEnds, LinePath, LineShape, TurnArc };
 
 export const STRAIGHT: LineShape = { kind: "straight" };
+
+/** Every heading, each an eighth-turn (45 degrees) clockwise on screen from the one before. */
+export const HEADINGS: readonly Heading[] = ["horizontal", "falling", "vertical", "rising"];
+
+/** A heading turned `steps` eighth-turns (45 degrees each) clockwise; negative steps turn counterclockwise. */
+export function turnHeading(heading: Heading, steps: number): Heading {
+    const n = HEADINGS.length;
+    return HEADINGS[(((HEADINGS.indexOf(heading) + steps) % n) + n) % n];
+}
+
+/** The heading at a right angle to this one. */
+export function headingAcross(heading: Heading): Heading {
+    return turnHeading(heading, 2);
+}
+
+function isDiagonal(heading: Heading): heading is Diagonal {
+    return heading === "falling" || heading === "rising";
+}
 
 /** The other leg of a 45-degree turn. */
 export function otherLeg(leg: Leg): Leg {
@@ -53,7 +77,7 @@ export function reverseShape(shape: LineShape): LineShape {
         case "straight":
             return shape;
         case "turn":
-            return { ...shape, first: otherAxis(shape.first) };
+            return { ...shape, first: headingAcross(shape.first) };
         case "turn45":
             return { ...shape, first: otherLeg(shape.first) };
     }
@@ -68,12 +92,12 @@ export function sameShape(a: LineShape, b: LineShape): boolean {
 /** How far apart, in cells, two coordinates may be and still count as the same. Only forgives rounding. */
 export const ROUNDING = 1e-6;
 
-/** Whether two positions are in the same row or column, so that a turn between them has nothing to turn. */
+/** Whether two positions are in the same row or column, so that a turn from one axis to the other has nothing to turn. */
 export function inRowOrColumn(a: Position, b: Position): boolean {
     return Math.min(Math.abs(a.x - b.x), Math.abs(a.y - b.y)) < ROUNDING;
 }
 
-/** Whether two positions are on a 45-degree line, so that a 45-degree turn between them has nothing to turn. */
+/** Whether two positions are on a 45-degree line, so that a turn with a diagonal leg has nothing to turn. */
 function onDiagonal(a: Position, b: Position): boolean {
     return Math.abs(Math.abs(a.x - b.x) - Math.abs(a.y - b.y)) < ROUNDING;
 }
@@ -100,8 +124,14 @@ export function snapEnd(from: Position, to: Position): Position {
 
 /** Whether a line of this shape between two positions has nothing to turn, so that it is straight. */
 export function runsStraight(from: Position, to: Position, shape: LineShape): boolean {
-    if (shape.kind === "straight" || inRowOrColumn(from, to)) return true;
-    return shape.kind === "turn45" && onDiagonal(from, to);
+    switch (shape.kind) {
+        case "straight":
+            return true;
+        case "turn":
+            return isDiagonal(shape.first) ? onDiagonal(from, to) : inRowOrColumn(from, to);
+        case "turn45":
+            return isSnapped(from, to);
+    }
 }
 
 /** Radius of a turn with no other turn on its inside, in cells: that of a 90-degree one between diagonal neighbors. */
@@ -151,11 +181,21 @@ export function turnFrame(before: Position, corner: Position, after: Position): 
 
 /** Where the two legs of a turn meet. */
 function turnCorner({ from, to }: LineEnds, shape: Exclude<LineShape, { kind: "straight" }>): Position {
-    if (shape.kind === "turn") {
-        return shape.first === "horizontal" ? { x: to.x, y: from.y } : { x: from.x, y: to.y };
-    }
     const dx = to.x - from.x;
     const dy = to.y - from.y;
+    if (shape.kind === "turn") {
+        switch (shape.first) {
+            case "horizontal":
+                return { x: to.x, y: from.y };
+            case "vertical":
+                return { x: from.x, y: to.y };
+            // The way between the ends is so far along one diagonal, and the rest along the other.
+            case "falling":
+                return { x: from.x + (dx + dy) / 2, y: from.y + (dx + dy) / 2 };
+            case "rising":
+                return { x: from.x + (dx - dy) / 2, y: from.y - (dx - dy) / 2 };
+        }
+    }
     // The diagonal leg goes all of the shorter way, and the straight one the rest of the longer way.
     const diagonal = Math.min(Math.abs(dx), Math.abs(dy));
     const [x, y] = [Math.sign(dx) * diagonal, Math.sign(dy) * diagonal];
@@ -170,8 +210,8 @@ function turnCorner({ from, to }: LineEnds, shape: Exclude<LineShape, { kind: "s
  * The path of a line of some shape between two ends.
  *
  * A turn's arc has the given radius, or the largest that fits if that is
- * smaller, with straight legs for the rest of the way. A turn is straight between ends in the
- * same row or column, and so is a 45-degree one between ends on a 45-degree line.
+ * smaller, with straight legs for the rest of the way. It is straight where
+ * there is nothing to turn (see `runsStraight`).
  */
 export function traceLine({ from, to }: LineEnds, shape: LineShape, maxRadius: number = MIN_RADIUS): LinePath {
     if (shape.kind === "straight" || runsStraight(from, to, shape)) return { from, to, arc: null };

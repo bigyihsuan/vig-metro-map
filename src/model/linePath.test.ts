@@ -260,3 +260,58 @@ describe("45-degree turns", () => {
         expect(traceLines([right, around]).map((p) => p.arc!.radius)).toEqual([1, 1]);
     });
 });
+
+describe("90-degree turns with diagonal legs", () => {
+    const FALLING: LineShape = { kind: "turn", first: "falling" };
+    const RISING: LineShape = { kind: "turn", first: "rising" };
+    const near = ({ x, y }: { x: number; y: number }) => ({
+        x: expect.closeTo(x) as number,
+        y: expect.closeTo(y) as number,
+    });
+
+    it("goes along one diagonal and then the other, also between ends in a row or column", () => {
+        const corner = (x: number, y: number, shape: LineShape) =>
+            traceLine({ from: origin, to: { x, y } }, shape).arc!.corner;
+        expect(corner(6, 2, FALLING)).toEqual({ x: 4, y: 4 });
+        expect(corner(6, 2, RISING)).toEqual({ x: 2, y: -2 });
+        expect(corner(-2, 6, FALLING)).toEqual({ x: 2, y: 2 });
+        expect(corner(6, 0, FALLING)).toEqual({ x: 3, y: 3 });
+        expect(corner(0, 6, RISING)).toEqual({ x: -3, y: 3 });
+    });
+
+    it("turns with a quarter circle that meets both legs", () => {
+        const arc = traceLine({ from: origin, to: { x: 6, y: 0 } }, FALLING).arc!;
+        expect(arc.radius).toBeCloseTo(1);
+        expect(arc.clockwise).toBe(false);
+        expect(arc.start).toEqual(near({ x: 3 - Math.SQRT1_2, y: 3 - Math.SQRT1_2 }));
+        expect(arc.end).toEqual(near({ x: 3 + Math.SQRT1_2, y: 3 - Math.SQRT1_2 }));
+    });
+
+    it("has no arc along a diagonal", () => {
+        expect(traceLine({ from: origin, to: { x: 4, y: -4 } }, FALLING).arc).toBeNull();
+        expect(traceLine({ from: origin, to: { x: 4, y: 4 } }, FALLING).arc).toBeNull();
+    });
+
+    it("takes the same way from the other end", () => {
+        const [from, to] = [origin, { x: 6, y: 2 }];
+        const there = traceLine({ from, to }, FALLING).arc!;
+        const back = traceLine({ from: to, to: from }, reverseShape(FALLING)).arc!;
+        expect(back.corner).toEqual(near(there.corner));
+        expect(back.start).toEqual(near(there.end));
+        expect(back.clockwise).toBe(!there.clockwise);
+    });
+
+    it("turns lines side by side around the same center", () => {
+        const line = (k: number) => ({
+            ends: {
+                from: { x: -k * Math.SQRT1_2, y: k * Math.SQRT1_2 },
+                to: { x: 8 + k * Math.SQRT1_2, y: k * Math.SQRT1_2 },
+            },
+            shape: FALLING,
+        });
+        const paths = traceLines([line(1), line(0)]);
+        expect(paths[0].arc!.radius).toBeCloseTo(2);
+        expect(paths[1].arc!.radius).toBeCloseTo(1);
+        expect(center(paths[0])).toEqual(near(center(paths[1])));
+    });
+});

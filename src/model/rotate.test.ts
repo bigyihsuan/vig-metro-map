@@ -150,9 +150,10 @@ describe("turning lines", () => {
         return shape.kind === "turn" ? shape.first : null;
     };
 
-    it("turns a line between two turned stations with them, by right angles", () => {
+    it("turns a line between two turned stations with them, at every step", () => {
         expect([2, 6, -2].map((steps) => first(steps))).toEqual(["vertical", "vertical", "vertical"]);
-        expect([4, 1, 3].map((steps) => first(steps))).toEqual(["horizontal", "horizontal", "horizontal"]);
+        expect(first(4)).toBe("horizontal");
+        expect([1, 3, 5, -1].map((steps) => first(steps))).toEqual(["falling", "rising", "falling", "rising"]);
         for (const steps of [2, 4, 6]) {
             const out = rotateStations(doc, both, origin, steps)!;
             const before = linePaths(doc).get(doc.lines[0].id)!.arc!;

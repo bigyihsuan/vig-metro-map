@@ -3,6 +3,7 @@ import type { Bullet } from "./bullet";
 import type { MapDocument } from "./document";
 import { getBullet, getBulletStation } from "./elementRef";
 import {
+    headingAcross,
     isSnapped,
     otherLeg,
     reverseShape,
@@ -14,13 +15,15 @@ import {
     straightLegs,
     traceLine,
     traceLines,
+    type Diagonal,
+    type Heading,
     type Leg,
     type LineEnds,
     type LinePath,
     type LineShape,
 } from "./linePath";
 import { distance, otherAxis, type Axis, type Position } from "./point";
-import { bulletPositions, isDiagonalStation, slotAxis, slotPosition } from "./station";
+import { bulletPositions, isDiagonalStation, slotAxis, slotDiagonal, slotPosition } from "./station";
 
 /**
  * A line between two bullets, straight or with a turn. Its ends are the bullets' IDs, not
@@ -152,6 +155,17 @@ export function turnStart(doc: MapDocument, fromId: string, toId?: string): Axis
 }
 
 /**
+ * Which diagonal a 90-degree turn with diagonal legs had best start along: as
+ * for `turnStart`, but going by the rows of diagonal stations. The falling one if
+ * neither decides it, as at a horizontal or vertical row, which both diagonals leave alike.
+ */
+export function diagonalTurnStart(doc: MapDocument, fromId: string, toId?: string): Heading {
+    const leaves = bulletDiagonal(doc, fromId);
+    if (leaves) return headingAcross(leaves);
+    return (toId === undefined ? null : bulletDiagonal(doc, toId)) ?? "falling";
+}
+
+/**
  * Which leg of a 45-degree turn from a bullet to a position had best come
  * first: the one that leaves across the row of bullets it starts at, or if there
  * is no such row, so that it ends across the one it arrives at. The straight leg
@@ -187,6 +201,13 @@ function bulletAxis(doc: MapDocument, id: string): Axis | null {
     const bullet = getBullet(doc, { kind: "bullet", id });
     const station = bullet && getBulletStation(doc, bullet);
     return station ? slotAxis(station, bullet.point) : null;
+}
+
+/** Which diagonal the station of the bullet with this ID runs along at the bullet (see `slotDiagonal`). */
+function bulletDiagonal(doc: MapDocument, id: string): Diagonal | null {
+    const bullet = getBullet(doc, { kind: "bullet", id });
+    const station = bullet && getBulletStation(doc, bullet);
+    return station ? slotDiagonal(station, bullet.point) : null;
 }
 
 type PlacedBullet = { bullet: Bullet; position: Position };
