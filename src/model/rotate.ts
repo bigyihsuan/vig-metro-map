@@ -88,6 +88,7 @@ function turnLines(doc: MapDocument, ids: ReadonlySet<string>, steps: number): M
  * A line's shape turned `steps` eighth-turns clockwise. A 90-degree turn starts
  * along a heading turned as far. Every eighth makes the straight leg of a 45-degree
  * turn diagonal and its diagonal one straight, so after an odd number of them it starts with the other.
+ * Both headings of a 135-degree turn turn as far.
  */
 function turnShape(shape: LineShape, steps: number): LineShape {
     switch (shape.kind) {
@@ -97,6 +98,8 @@ function turnShape(shape: LineShape, steps: number): LineShape {
             return { ...shape, first: turnHeading(shape.first, steps) };
         case "turn45":
             return mod(steps, 2) === 1 ? { ...shape, first: otherLeg(shape.first) } : shape;
+        case "turn135":
+            return { ...shape, first: turnHeading(shape.first, steps), last: turnHeading(shape.last, steps) };
     }
 }
 

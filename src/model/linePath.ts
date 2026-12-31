@@ -10,8 +10,14 @@ import { distance, type Axis, type Position } from "./point";
  * They also have two 45-degree turns between them, each with a diagonal leg and a
  * straight one, horizontal or vertical, whichever way the bullets are farther
  * apart. Such a turn says which of the legs comes first.
+ *
+ * A 135-degree turn has a diagonal leg and a straight one too, but doubles back.
+ * There are up to six between two bullets, so it says which way both of its legs run.
  */
-type LineShape = { kind: "straight" } | { kind: "turn"; first: Heading } | { kind: "turn45"; first: Leg };
+type LineShape = { kind: "straight" } | { kind: "turn"; first: Heading } | { kind: "turn45"; first: Leg } | SharpTurn;
+
+/** A 135-degree turn. One of its headings is diagonal, and the other is not. */
+type SharpTurn = { kind: "turn135"; first: Heading; last: Heading };
 
 /** A diagonal, as seen on the map from left to right: down along (1, 1), or up along (1, -1). */
 type Diagonal = "falling" | "rising";
@@ -19,13 +25,13 @@ type Diagonal = "falling" | "rising";
 /** Which way a straight run goes, in either direction along it. */
 type Heading = Axis | Diagonal;
 
-/** A leg of a 45-degree turn: the horizontal or vertical one, or the diagonal one. */
+/** A leg of a 45- or 135-degree turn: the horizontal or vertical one, or the diagonal one. */
 type Leg = "straight" | "diagonal";
 
 /** Where a line's ends are on the map. */
 type LineEnds = { from: Position; to: Position };
 
-/** The curved part of a turn: a quarter circle, or half of that for a 45-degree turn. */
+/** The curved part of a turn: a quarter circle, half of that for a 45-degree turn, or one and a half for a 135-degree one. */
 type TurnArc = {
     start: Position;
     end: Position;
@@ -44,7 +50,7 @@ type TurnArc = {
  */
 type LinePath = LineEnds & { arc: TurnArc | null };
 
-export type { Diagonal, Heading, Leg, LineEnds, LinePath, LineShape, TurnArc };
+export type { Diagonal, Heading, Leg, LineEnds, LinePath, LineShape, SharpTurn, TurnArc };
 
 export const STRAIGHT: LineShape = { kind: "straight" };
 
@@ -62,7 +68,7 @@ export function headingAcross(heading: Heading): Heading {
     return turnHeading(heading, 2);
 }
 
-function isDiagonal(heading: Heading): heading is Diagonal {
+export function isDiagonal(heading: Heading): heading is Diagonal {
     return heading === "falling" || heading === "rising";
 }
 
@@ -80,12 +86,15 @@ export function reverseShape(shape: LineShape): LineShape {
             return { ...shape, first: headingAcross(shape.first) };
         case "turn45":
             return { ...shape, first: otherLeg(shape.first) };
+        case "turn135":
+            return { ...shape, first: shape.last, last: shape.first };
     }
 }
 
 /** Whether two shapes are the same. */
 export function sameShape(a: LineShape, b: LineShape): boolean {
     if (a.kind === "straight" || b.kind === "straight") return a.kind === b.kind;
+    if (a.kind === "turn135" && b.kind === "turn135" && a.last !== b.last) return false;
     return a.kind === b.kind && a.first === b.first;
 }
 
@@ -122,6 +131,24 @@ export function snapEnd(from: Position, to: Position): Position {
     return { x: from.x + along * x, y: from.y + along * y };
 }
 
+/** A step along each heading. */
+const HEADING_STEPS: Record<Heading, Position> = {
+    horizontal: { x: 1, y: 0 },
+    falling: { x: 1, y: 1 },
+    vertical: { x: 0, y: 1 },
+    rising: { x: 1, y: -1 },
+};
+
+/** How far apart two offsets point: zero if they are along the same line. */
+function cross(a: Position, b: Position): number {
+    return a.x * b.y - a.y * b.x;
+}
+
+/** Whether a straight line between two positions runs along a heading. */
+function runsAlong(from: Position, to: Position, heading: Heading): boolean {
+    return Math.abs(cross({ x: to.x - from.x, y: to.y - from.y }, HEADING_STEPS[heading])) < ROUNDING;
+}
+
 /** Whether a line of this shape between two positions has nothing to turn, so that it is straight. */
 export function runsStraight(from: Position, to: Position, shape: LineShape): boolean {
     switch (shape.kind) {
@@ -131,11 +158,21 @@ export function runsStraight(from: Position, to: Position, shape: LineShape): bo
             return isDiagonal(shape.first) ? onDiagonal(from, to) : inRowOrColumn(from, to);
         case "turn45":
             return isSnapped(from, to);
+        case "turn135":
+            return runsAlong(from, to, shape.first) || runsAlong(from, to, shape.last);
     }
 }
 
 /** Radius of a turn with no other turn on its inside, in cells: that of a 90-degree one between diagonal neighbors. */
 const MIN_RADIUS = 1;
+/** The same for a turn sharper than 90 degrees, as measured on the MTA map, where the A turns south of Broad Channel. */
+const MIN_SHARP_RADIUS = 1.75;
+
+/** The radius of a turn with no other turn on its inside, given its `reach` (see `TurnFrame`). */
+function minRadius(reach: number): number {
+    // It is 1 for a 90-degree turn.
+    return reach > 1 + ROUNDING ? MIN_SHARP_RADIUS : MIN_RADIUS;
+}
 
 /** The unit vector from one position toward another. */
 export function direction(from: Position, to: Position): Position {
@@ -162,9 +199,9 @@ type TurnFrame = {
 export function turnFrame(before: Position, corner: Position, after: Position): TurnFrame {
     const d1 = direction(before, corner);
     const d2 = direction(corner, after);
-    const cross = d1.x * d2.y - d1.y * d2.x;
+    const sin = cross(d1, d2);
     const dot = d1.x * d2.x + d1.y * d2.y;
-    const side = Math.sign(cross);
+    const side = Math.sign(sin);
     const n1 = { x: -d1.y * side, y: d1.x * side };
     const n2 = { x: -d2.y * side, y: d2.x * side };
     return {
@@ -174,8 +211,8 @@ export function turnFrame(before: Position, corner: Position, after: Position): 
         n2,
         inside: { x: (n1.x + n2.x) / (1 + dot), y: (n1.y + n2.y) / (1 + dot) },
         // The tangent of half the angle turned by.
-        reach: Math.abs(cross) / (1 + dot),
-        clockwise: cross > 0,
+        reach: Math.abs(sin) / (1 + dot),
+        clockwise: sin > 0,
     };
 }
 
@@ -196,6 +233,11 @@ function turnCorner({ from, to }: LineEnds, shape: Exclude<LineShape, { kind: "s
                 return { x: from.x + (dx - dy) / 2, y: from.y - (dx - dy) / 2 };
         }
     }
+    if (shape.kind === "turn135") {
+        const [first, last] = [HEADING_STEPS[shape.first], HEADING_STEPS[shape.last]];
+        const steps = cross({ x: dx, y: dy }, last) / cross(first, last);
+        return { x: from.x + first.x * steps, y: from.y + first.y * steps };
+    }
     // The diagonal leg goes all of the shorter way, and the straight one the rest of the longer way.
     const diagonal = Math.min(Math.abs(dx), Math.abs(dy));
     const [x, y] = [Math.sign(dx) * diagonal, Math.sign(dy) * diagonal];
@@ -207,18 +249,38 @@ function turnCorner({ from, to }: LineEnds, shape: Exclude<LineShape, { kind: "s
 }
 
 /**
+ * The 135-degree turns between two positions, shortest way first. There are up
+ * to six: of the four pairs of a horizontal or vertical leg and a diagonal one, all but
+ * the one that makes a 45-degree turn, each with either leg first. Pairs
+ * with nothing to turn are left out.
+ */
+export function sharpTurns(from: Position, to: Position): SharpTurn[] {
+    return HEADINGS.flatMap((first) =>
+        [turnHeading(first, 1), turnHeading(first, -1)].flatMap((last) => {
+            const shape: SharpTurn = { kind: "turn135", first, last };
+            if (runsStraight(from, to, shape)) return [];
+            const corner = turnCorner({ from, to }, shape);
+            if (turnFrame(from, corner, to).reach < 1) return [];
+            return [{ shape, length: distance(from, corner) + distance(corner, to) }];
+        }),
+    )
+        .sort((a, b) => (Math.abs(a.length - b.length) < ROUNDING ? 0 : a.length - b.length))
+        .map(({ shape }) => shape);
+}
+
+/**
  * The path of a line of some shape between two ends.
  *
- * A turn's arc has the given radius, or the largest that fits if that is
+ * A turn's arc has the given radius, by default that of a turn on its own, or the largest that fits if that is
  * smaller, with straight legs for the rest of the way. It is straight where
  * there is nothing to turn (see `runsStraight`).
  */
-export function traceLine({ from, to }: LineEnds, shape: LineShape, maxRadius: number = MIN_RADIUS): LinePath {
+export function traceLine({ from, to }: LineEnds, shape: LineShape, maxRadius?: number): LinePath {
     if (shape.kind === "straight" || runsStraight(from, to, shape)) return { from, to, arc: null };
     const corner = turnCorner({ from, to }, shape);
     const { d1, d2, reach, clockwise } = turnFrame(from, corner, to);
     const shortLeg = Math.min(distance(from, corner), distance(corner, to));
-    const radius = Math.min(shortLeg / reach, maxRadius);
+    const radius = Math.min(shortLeg / reach, maxRadius ?? minRadius(reach));
     const length = radius * reach;
     return {
         from,
@@ -237,21 +299,21 @@ export function traceLine({ from, to }: LineEnds, shape: LineShape, maxRadius: n
  * The paths of lines drawn together, in their order.
  *
  * Turns are as tight as they can be while lines side by side stay the same
- * distance apart. A turn with no other just inside it has the minimum radius.
+ * distance apart. A turn with no other just inside it has the minimum radius for its angle.
  * One that goes around another by the same angle, a cell farther out on both legs, has a
  * radius one larger, so that both have the same center.
  */
 export function traceLines(lines: readonly { ends: LineEnds; shape: LineShape }[]): LinePath[] {
     // Turns by where their corner is and which way their inside is from it.
-    const turns = new Map<string, { fits: number; inside: string }[]>();
+    const turns = new Map<string, { fits: number; min: number; inside: string }[]>();
     const keys = lines.map(({ ends, shape }) => {
         const { arc } = traceLine(ends, shape, Infinity);
         if (!arc) return null;
         const { corner } = arc;
-        const { inside } = turnFrame(arc.start, corner, arc.end);
+        const { inside, reach } = turnFrame(arc.start, corner, arc.end);
         const key = turnKey(corner, inside);
         const insideCorner = { x: corner.x + inside.x, y: corner.y + inside.y };
-        const turn = { fits: arc.radius, inside: turnKey(insideCorner, inside) };
+        const turn = { fits: arc.radius, min: minRadius(reach), inside: turnKey(insideCorner, inside) };
         turns.set(key, [...(turns.get(key) ?? []), turn]);
         return key;
     });
@@ -261,11 +323,11 @@ export function traceLines(lines: readonly { ends: LineEnds; shape: LineShape }[
     const radiusAt = (key: string): number => {
         const known = radii.get(key);
         if (known !== undefined) return known;
-        // Turns at the same corner have the same turns on their inside.
-        const { inside } = turns.get(key)![0];
+        // Turns at the same corner have the same angle, and the same turns on their inside.
+        const { min, inside } = turns.get(key)![0];
         const radius = turns.has(inside)
             ? Math.min(radiusAt(inside), Math.max(...turns.get(inside)!.map((t) => t.fits))) + 1
-            : MIN_RADIUS;
+            : min;
         radii.set(key, radius);
         return radius;
     };

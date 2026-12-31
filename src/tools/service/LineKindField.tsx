@@ -1,6 +1,6 @@
 import Box from "@mui/material/Box";
 import ToggleButton from "@mui/material/ToggleButton";
-import ToggleButtonGroup from "@mui/material/ToggleButtonGroup";
+import ToggleButtonGroup, { toggleButtonGroupClasses } from "@mui/material/ToggleButtonGroup";
 import Typography from "@mui/material/Typography";
 import type { JSX } from "react/jsx-runtime";
 import type { LineShape } from "../../model/linePath";
@@ -10,9 +10,10 @@ export type LineKind = LineShape["kind"] | "diagonalTurn";
 
 const OPTIONS: readonly { kind: LineKind; name: string }[] = [
     { kind: "straight", name: "Straight" },
+    { kind: "turn45", name: "45° turn" },
+    { kind: "turn135", name: "135° turn" },
     { kind: "turn", name: "90° turn" },
     { kind: "diagonalTurn", name: "90° diagonal" },
-    { kind: "turn45", name: "45° turn" },
 ];
 
 type LineKindFieldProps = {
@@ -40,7 +41,19 @@ export default function LineKindField({ kind, onChange }: LineKindFieldProps): J
                 value={kind}
                 // Null when the chosen one is clicked again, which changes nothing.
                 onChange={(_e, next: LineKind | null) => next && onChange(next)}
-                sx={{ mt: 0.5 }}
+                // In two rows, as they do not fit in one, so each button gets its own border back.
+                sx={{
+                    mt: 0.5,
+                    display: "grid",
+                    gridTemplateColumns: "repeat(3, 1fr)",
+                    gap: 0.5,
+                    [`& .${toggleButtonGroupClasses.grouped}`]: {
+                        m: 0,
+                        border: 1,
+                        borderColor: "divider",
+                        borderRadius: 1,
+                    },
+                }}
             >
                 {OPTIONS.map((option) => (
                     <ToggleButton

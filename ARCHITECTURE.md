@@ -54,7 +54,7 @@ The padding unit is defined as `p = u/8 = 6px`.
 The editable map is a versioned, plain-data document.
 Its JSON representation contains metadata, stations and their bullets, line paths, transfers, services and their big bullets, and background tiles.
 Elements have stable IDs where they are referenced by other elements; map positions use integer grid coordinates.
-A line is stored as the ID of its [service](#services), its color, its [style](#line-styling), its shape (straight, or a 90- or 45-degree turn and which way it starts), its [layer](#layers), and the IDs of the two bullets it joins,
+A line is stored as the ID of its [service](#services), its color, its [style](#line-styling), its shape (straight, or a 90- or 45-degree turn and which way it starts, or a 135-degree turn and which way both of its legs run), its [layer](#layers), and the IDs of the two bullets it joins,
 so it follows them when they move.
 A [transfer](#inter-station-transfers) is stored as its kind, the IDs of the bullets it joins, and its trunk if it is thin, or its bend if it is dotted.
 A blob is stored as the IDs of the stations it joins instead.
@@ -488,7 +488,7 @@ Each station turns as a whole, so it keeps its shape:
 
 A [turn](#turns) between two stations of the group turns with them, at every angle.
 At odd multiples of 45 degrees, its horizontal and vertical legs become diagonal ones, and the other way around.
-So do the legs of a 45-degree turn.
+So do the legs of a 45- or 135-degree turn.
 A turn with only one end in the group goes on starting as it did.
 
 #### Delete
@@ -610,11 +610,12 @@ The user may edit properties of the service:
   A station's bullet may be given another shape in its inspector afterwards.
 
 While a service is selected, the user may draw its lines.
-The dialog has a choice of the kind of line to draw: straight, a 90-degree [turn](#turns) with horizontal and vertical legs or with diagonal ones, or a 45-degree turn.
+The dialog has a choice of the kind of line to draw: straight, a 90-degree [turn](#turns) with horizontal and vertical legs or with diagonal ones, or a 45- or 135-degree turn.
 
 1. A toast shows directing the user to click on the starting bullet.
 1. After the user clicks on a bullet, that bullet becomes the starting point. A new toast directs the user to select the second bullet,
-   and a ghost of the line follows the cursor. While drawing a turn, pressing F flips it to start the other way.
+   and a ghost of the line follows the cursor. While drawing a turn, pressing F flips it to start the other way,
+   or for a 135-degree turn, goes on to the next of the ways it can take.
 1. When the second bullet is clicked, the line is placed in the service's color and line style, and the user may draw another.
 
 Placing a line overwrites the symbols of its two bullets, and of every bullet its straight parts pass exactly through the center of,
@@ -633,7 +634,7 @@ Closing the service's dialog, or exiting the tool in the usual ways, keeps all c
 
 #### Turns
 
-Turns may be either a 90-degrees or a 45-degrees.
+Turns may be 45, 90 or 135 degrees.
 They have a constant width throughout the turn.
 Parallel turns have a constant distance between centers.
 Turns have a start and end point like other segments in a line.
@@ -647,9 +648,14 @@ A 45-degree turn has a diagonal leg and a straight one, joined by an eighth of a
 The diagonal leg goes all of the shorter way between the bullets, horizontally or vertically,
 and the straight leg goes the rest of the longer way. Either leg may come first.
 
+A 135-degree turn doubles back (e.g. the A between Broad Channel and Beach 67 St).
+It has a diagonal leg and a straight one, joined by three eighths of a circle.
+There are up to six between two bullets, so the way each leg runs is stored.
+The legs keep to those ways when its bullets move, so it opens up to 45 degrees where they then meet at that angle.
+
 They are as tight as they can be:
 
-- A turn has radius 1, the minimum.
+- A turn has radius 1, the minimum, or 1.75 if it is 135 degrees, as on the MTA map.
 - A turn that goes around another of the same angle, one cell farther out on both legs, has a radius one larger than it.
   Lines that run side by side therefore turn around the same center, which keeps them the same distance apart.
 - Where its bullets are too close to its corner for that radius, a turn has the largest radius that fits.
@@ -657,6 +663,7 @@ They are as tight as they can be:
 The radius is worked out from the lines on the map, not stored, so it changes as lines beside it are added or removed.
 A turn whose bullets are in the same row or column is drawn straight, until they move apart again,
 unless both of its legs are diagonal. A turn with a diagonal leg is drawn straight when its bullets are on the same diagonal.
+A 135-degree turn is drawn straight only when its bullets are in line with one of its legs.
 
 A new 90-degree turn starts at a right angle to the row of bullets it leaves, going by the arm its bullet is on in an L-shaped station.
 Where there is no such row (a single bullet on its anchor, the corner of an L, or a diagonal station),
@@ -668,6 +675,9 @@ Where neither station is diagonal, it starts along the diagonal that goes down t
 A new 45-degree turn follows the same idea: it leaves a diagonal station by its diagonal leg,
 and a horizontal or vertical row by its straight leg, unless that would run along the row.
 Where there is no row to leave, it goes by the row it arrives at, or else starts with the straight leg.
+
+A new 135-degree turn leaves the row it starts at as close to a right angle as it can, then arrives as close to one as it can,
+and otherwise takes the shortest way.
 
 The user can flip any of them while drawing.
 

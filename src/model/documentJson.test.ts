@@ -24,6 +24,7 @@ const map = createMapDocument(
         { ...createLine(a.bullets[1], b.bullets[0]), layer: -2, lineStyle: "striped" },
         createLine(b.bullets[0], a.bullets[0], { kind: "turn45", first: "diagonal" }),
         createLine(a.bullets[1], b.bullets[0], { kind: "turn", first: "rising" }),
+        createLine(a.bullets[1], b.bullets[0], { kind: "turn135", first: "rising", last: "vertical" }),
     ],
     [
         { ...A, bigBullets: [{ x: -4, y: 0 }], lineStyle: "striped", bulletShape: "diamond" },
@@ -69,6 +70,10 @@ describe("parseDocument", () => {
 
     it("opens version 9 as the current version", () => {
         expect(parseDocument(withValue(["version"], 9))).toEqual(map);
+    });
+
+    it("rejects a 135-degree turn whose legs are both diagonal", () => {
+        expect(() => parseDocument(withValue(["lines", 4, "shape", "last"], "falling"))).toThrow("lines[4].shape");
     });
 
     it("puts lines without a layer, as before version 11, on the default one", () => {

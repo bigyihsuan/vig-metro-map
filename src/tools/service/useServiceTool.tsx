@@ -7,6 +7,7 @@ import {
     diagonalTurnStart,
     linePaths,
     snapToBullet,
+    turn135Options,
     turn45Start,
     turnStart,
 } from "../../model/line";
@@ -35,9 +36,10 @@ type ServiceOptions = {
  * Clicking a bullet starts a line there, drawn translucent out to the pointer;
  * clicking a second one adds the line in the service's color and line style, gives them and
  * every bullet on its way the service's symbol and bullet shape, dividing it there, and starts over for the next line.
- * The dialog has a choice of straight lines, 90-degree turns with straight or diagonal legs, or 45-degree turns. A straight line snaps to
+ * The dialog has a choice of straight lines, 90-degree turns with straight or diagonal legs, or 45- or 135-degree turns. A straight line snaps to
  * the nearest multiple of 45 degrees, and only joins bullets at one (see `snapToBullet`). A turn starts across
  * its station's row of bullets (see `turnStart`, `diagonalTurnStart` and `turn45Start`), until the flip key turns it the other way.
+ * For a 135-degree turn, the flip key goes through all of the ways it can take (see `turn135Options`).
  * The dialog also starts the Add Big Bullet tool for the service.
  * The dialog's Delete button deletes the service, once the user confirms it in a pop-up.
  */
@@ -53,15 +55,17 @@ export default function useServiceTool(
 
     /** Kind of line to draw. Kept from one line, and one service, to the next. */
     const [lineKind, setLineKind] = useState<LineKind>("straight");
-    /** Whether the turn in progress starts the other way than it would by itself. */
-    const [flipped, setFlipped] = useState(false);
+    /** How many times the turn in progress has been flipped from the way it would take by itself. */
+    const [flips, setFlips] = useState(0);
+    /** For turns with only two ways to take: whether it takes the other one. */
+    const flipped = flips % 2 === 1;
 
     if (!active && startId) setStartId(null);
-    if (!startId && flipped) setFlipped(false);
+    if (!startId && flips > 0) setFlips(0);
     if (!active && deleting) setDeleting(false);
 
     const canFlip = active && startId !== null && lineKind !== "straight" && !deleting;
-    useFlipKey(canFlip, setFlipped);
+    useFlipKey(canFlip, () => setFlips((n) => n + 1));
 
     const service = serviceId === null ? undefined : getService(document, serviceId);
     if (!active || !service) return {};
@@ -69,8 +73,13 @@ export default function useServiceTool(
     /** The shape of a line from the starting bullet to the one with this ID, or to the pointer if there is none yet. */
     const shapeTo = (id?: string): LineShape => {
         if (startId === null || lineKind === "straight") return STRAIGHT;
+        const to = id === undefined ? hoverPosition : bulletPosition(document, id);
+        if (lineKind === "turn135") {
+            const options = to ? turn135Options(document, startId, to, id) : [];
+            // There are none to where it starts.
+            return options.length > 0 ? options[flips % options.length] : STRAIGHT;
+        }
         if (lineKind === "turn45") {
-            const to = id === undefined ? hoverPosition : bulletPosition(document, id);
             const leg = to ? turn45Start(document, startId, to, id) : "straight";
             return { kind: "turn45", first: flipped ? otherLeg(leg) : leg };
         }
@@ -111,7 +120,10 @@ export default function useServiceTool(
                 service={service}
                 onChange={(next) => updateDocument((doc) => editService(doc, next))}
                 lineKind={lineKind}
-                onLineKindChange={setLineKind}
+                onLineKindChange={(kind) => {
+                    setLineKind(kind);
+                    setFlips(0);
+                }}
                 onAddBigBullet={onAddBigBullet}
                 onDone={onExit}
                 onDelete={() => setDeleting(true)}

@@ -17,6 +17,7 @@ import {
     setLineStyle,
     snapToBullet,
     splitLines,
+    turn135Options,
     turn45Start,
     turnStart,
     type Line,
@@ -464,5 +465,37 @@ describe("90-degree turns with diagonal legs in the document", () => {
         expect(start(rising, falling)).toBe("falling");
         expect(start(column, rising)).toBe("rising");
         expect(start(column)).toBe("falling");
+    });
+});
+
+describe("135-degree turns in the document", () => {
+    const shape: LineShape = { kind: "turn135", first: "falling", last: "vertical" };
+
+    it("divides at bullets on both legs, leaving one turn", () => {
+        const [start, a, b, end] = [stop(0, 0), stop(3, 3), stop(10, 5), stop(10, 2)];
+        const line = createLine(start.bullets[0], end.bullets[0], shape);
+        const out = addLine(createMapDocument([start, a, b, end]), line);
+        expect(routes(out)).toEqual(["0,0 - 3,3", "3,3 - 10,5", "10,5 - 10,2"]);
+        expect(out.lines.map((l) => l.shape)).toEqual([STRAIGHT, shape, STRAIGHT]);
+        expect(linePaths(out).get(out.lines[1].id)!.arc!.corner).toEqual({ x: 10, y: 10 });
+    });
+
+    it("leaves and arrives across rows if it can", () => {
+        // As at Broad Channel, a diagonal station.
+        const broad = createStation({ name: "Broad Channel", point: { x: 0, y: 0 } }, [
+            createBulletAppearance({ x: 0, y: 0 }, "A"),
+            createBulletAppearance({ x: -1, y: 1 }, "S"),
+        ]);
+        const beach = stop(8, 3);
+        const row = createStation({ name: "Row", point: { x: 20, y: 0 } }, [
+            createBulletAppearance({ x: 20, y: 1 }, "A"),
+            createBulletAppearance({ x: 21, y: 1 }, "C"),
+        ]);
+        const map = createMapDocument([broad, beach, row]);
+        const best = (from: typeof broad, to: { x: number; y: number }, toId?: string) =>
+            turn135Options(map, from.bullets[0].id, to, toId)[0];
+        expect(best(broad, { x: 8, y: 3 }, beach.bullets[0].id)).toEqual(shape);
+        expect(best(beach, { x: 20, y: 1 }, row.bullets[0].id).last).toBe("vertical");
+        expect(best(row, { x: 8, y: 3 }).first).toBe("vertical");
     });
 });

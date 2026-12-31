@@ -2,7 +2,7 @@ import { v4 as uuidv4 } from "uuid";
 import { BulletShape, isValidSymbol, type Bullet } from "./bullet";
 import { MAP_DOCUMENT_VERSION, type MapDocument } from "./document";
 import { DEFAULT_LAYER, DEFAULT_LINE_STYLE, type Line, type LineStyle } from "./line";
-import { HEADINGS, STRAIGHT, type LineShape } from "./linePath";
+import { HEADINGS, isDiagonal, STRAIGHT, type LineShape } from "./linePath";
 import type { Point } from "./point";
 import type { Service } from "./service";
 import { isValidStationName, type LabelAlign, type Station, type StationLabel } from "./station";
@@ -17,8 +17,8 @@ import { MAX_BEND, type Transfer, type TransferKind } from "./transfer";
  * of lines, version 15 the bullet shapes of services, which are circles if they
  * do not say, version 16 the transfers between stations, of which there are none if there is
  * no list, version 17 dotted transfers, version 18 blob ones, version 19
- * hidden station labels, which are shown if they do not say, and version 20
- * 90-degree turns with diagonal legs. Services without an ID get a new one, and lines that do not say belong to
+ * hidden station labels, which are shown if they do not say, version 20
+ * 90-degree turns with diagonal legs, and version 21 135-degree turns. Services without an ID get a new one, and lines that do not say belong to
  * the service whose symbol both their bullets have, as they did before, so documents
  * of version 9 are valid as they are.
  */
@@ -205,10 +205,14 @@ function parseLineStyle(value: unknown, path: string): LineStyle {
 
 function parseShape(value: unknown, path: string): LineShape {
     const shape = record(value, path);
-    const kind = oneOf<LineShape["kind"]>(shape.kind, `${path}.kind`, ["straight", "turn", "turn45"]);
+    const kind = oneOf<LineShape["kind"]>(shape.kind, `${path}.kind`, ["straight", "turn", "turn45", "turn135"]);
     if (kind === "straight") return STRAIGHT;
     if (kind === "turn45") return { kind, first: oneOf(shape.first, `${path}.first`, ["straight", "diagonal"]) };
-    return { kind, first: oneOf(shape.first, `${path}.first`, HEADINGS) };
+    const first = oneOf(shape.first, `${path}.first`, HEADINGS);
+    if (kind === "turn") return { kind, first };
+    const last = oneOf(shape.last, `${path}.last`, HEADINGS);
+    if (isDiagonal(first) === isDiagonal(last)) fail(path, "must have one diagonal leg and one that is not");
+    return { kind, first, last };
 }
 
 function parseService(value: unknown, path: string): Service {

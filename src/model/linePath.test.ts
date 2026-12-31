@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
     isSnapped,
     reverseShape,
+    sharpTurns,
     snapEnd,
     STRAIGHT,
     straightLegs,
@@ -313,5 +314,79 @@ describe("90-degree turns with diagonal legs", () => {
         expect(paths[0].arc!.radius).toBeCloseTo(2);
         expect(paths[1].arc!.radius).toBeCloseTo(1);
         expect(center(paths[0])).toEqual(near(center(paths[1])));
+    });
+});
+
+describe("135-degree turns", () => {
+    const SHARP: LineShape = { kind: "turn135", first: "falling", last: "vertical" };
+    const near = ({ x, y }: { x: number; y: number }) => ({
+        x: expect.closeTo(x) as number,
+        y: expect.closeTo(y) as number,
+    });
+
+    it("goes past the end and doubles back, as the A does from Broad Channel to Beach 67 St", () => {
+        const to = { x: 8, y: 3 };
+        const arc = traceLine({ from: origin, to }, SHARP).arc!;
+        expect(arc).toMatchObject({ corner: { x: 8, y: 8 }, radius: 1.75, clockwise: false });
+        // The center is one radius left of the vertical leg, level with the arc's end.
+        const middle = { x: 8 - 1.75, y: arc.end.y };
+        expect(arc.end.x).toBeCloseTo(8);
+        expect(Math.hypot(arc.start.x - middle.x, arc.start.y - middle.y)).toBeCloseTo(1.75);
+        expect(arc.start.x).toBeCloseTo(arc.start.y);
+        expect(arc.end.y).toBeGreaterThan(to.y);
+    });
+
+    it("turns no wider than its shorter leg", () => {
+        const arc = traceLine({ from: origin, to: { x: 8, y: 6 } }, SHARP).arc!;
+        expect(arc.radius).toBeCloseTo(2 / (1 + Math.SQRT2));
+        expect(arc.end).toEqual(near({ x: 8, y: 6 }));
+    });
+
+    it("has no arc along either of its legs", () => {
+        expect(traceLine({ from: origin, to: { x: 4, y: 4 } }, SHARP).arc).toBeNull();
+        expect(traceLine({ from: origin, to: { x: 0, y: -4 } }, SHARP).arc).toBeNull();
+        expect(traceLine({ from: origin, to: { x: 4, y: 0 } }, SHARP).arc).not.toBeNull();
+    });
+
+    it("takes the same way from the other end", () => {
+        const [from, to] = [origin, { x: 8, y: 3 }];
+        const there = traceLine({ from, to }, SHARP).arc!;
+        const back = traceLine({ from: to, to: from }, reverseShape(SHARP)).arc!;
+        expect(back.corner).toEqual(near(there.corner));
+        expect(back.start).toEqual(near(there.end));
+        expect(back.end).toEqual(near(there.start));
+        expect(back.clockwise).toBe(true);
+    });
+
+    it("turns lines side by side around the same center", () => {
+        // One cell farther out from both legs.
+        const line = (k: number) => ({
+            ends: { from: { x: -k * Math.SQRT1_2, y: k * Math.SQRT1_2 }, to: { x: 12 + k, y: 2 } },
+            shape: SHARP,
+        });
+        const paths = traceLines([line(1), line(0)]);
+        expect(paths.map((p) => p.arc!.radius)).toEqual([2.75, 1.75]);
+        expect(paths[0].arc!.end.y).toBeCloseTo(paths[1].arc!.end.y);
+    });
+
+    it("lists every sharp way between two positions, shortest first", () => {
+        for (const to of [
+            { x: 8, y: 3 },
+            { x: -3, y: 8 },
+        ]) {
+            const turns = sharpTurns(origin, to);
+            expect(turns).toHaveLength(6);
+            const lengths = turns.map((shape) => {
+                const { corner, start, end } = traceLine({ from: origin, to }, shape).arc!;
+                const [a, b] = [start, end].map((p) => ({ x: p.x - corner.x, y: p.y - corner.y }));
+                // The legs are 45 degrees apart.
+                expect((a.x * b.x + a.y * b.y) / Math.hypot(a.x, a.y) / Math.hypot(b.x, b.y)).toBeCloseTo(Math.SQRT1_2);
+                return Math.hypot(corner.x, corner.y) + Math.hypot(to.x - corner.x, to.y - corner.y);
+            });
+            for (const [i, length] of lengths.slice(1).entries()) expect(length).toBeGreaterThan(lengths[i] - 1e-6);
+        }
+        expect(sharpTurns(origin, { x: 5, y: 0 })).toHaveLength(4);
+        expect(sharpTurns(origin, { x: 5, y: 5 })).toHaveLength(4);
+        expect(sharpTurns(origin, origin)).toEqual([]);
     });
 });

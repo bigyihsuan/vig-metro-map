@@ -175,6 +175,20 @@ describe("turning lines", () => {
         ]);
     });
 
+    it("turns both legs of a 135-degree turn", () => {
+        const [line] = doc.lines;
+        const sharp = {
+            ...doc,
+            lines: [{ ...line, shape: { kind: "turn135", first: "falling", last: "vertical" } as const }],
+        };
+        const turned = [1, 2, -1].map((steps) => rotateStations(sharp, both, origin, steps)!.lines[0].shape);
+        expect(turned).toEqual([
+            { kind: "turn135", first: "vertical", last: "rising" },
+            { kind: "turn135", first: "rising", last: "horizontal" },
+            { kind: "turn135", first: "horizontal", last: "falling" },
+        ]);
+    });
+
     it("leaves a line to a station that stays", () => {
         expect(first(2, new Set([p.id]))).toBe("horizontal");
     });

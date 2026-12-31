@@ -83,7 +83,7 @@ export default function useAddTransferTool(
     if (stale && (picked || via || flipped)) reset();
 
     const start: Start | null = picked ?? (branchOf === null ? null : { kind: "transfer", id: branchOf });
-    useFlipKey(active && start?.kind === "bullet", setFlipped);
+    useFlipKey(active && start?.kind === "bullet", () => setFlipped((f) => !f));
 
     if (!active) return {};
 

@@ -4,12 +4,14 @@ import type { MapDocument } from "./document";
 import { getBullet, getBulletStation } from "./elementRef";
 import {
     headingAcross,
+    HEADINGS,
     isSnapped,
     otherLeg,
     reverseShape,
     ROUNDING,
     runsStraight,
     sameShape,
+    sharpTurns,
     snapEnd,
     STRAIGHT,
     straightLegs,
@@ -21,6 +23,7 @@ import {
     type LineEnds,
     type LinePath,
     type LineShape,
+    type SharpTurn,
 } from "./linePath";
 import { distance, otherAxis, type Axis, type Position } from "./point";
 import { bulletPositions, isDiagonalStation, slotAxis, slotDiagonal, slotPosition } from "./station";
@@ -179,6 +182,34 @@ export function turn45Start(doc: MapDocument, fromId: string, to: Position, toId
     if (leaves) return leaves;
     const arrives = toId === undefined ? null : legAcross(doc, toId, straight);
     return arrives ? otherLeg(arrives) : "straight";
+}
+
+/**
+ * The 135-degree turns from a bullet to a position, best first: by how squarely
+ * they leave the row of bullets they start at, then by how squarely they arrive at the
+ * one they end at, and then the shortest way first. `toId` is the bullet at the position, if there is one.
+ */
+export function turn135Options(doc: MapDocument, fromId: string, to: Position, toId?: string): SharpTurn[] {
+    const from = bulletPosition(doc, fromId);
+    if (!from) return [];
+    const leaves = bulletHeading(doc, fromId);
+    const arrives = toId === undefined ? null : bulletHeading(doc, toId);
+    return sharpTurns(from, to).sort(
+        (a, b) =>
+            offSquare(leaves, a.first) - offSquare(leaves, b.first) ||
+            offSquare(arrives, a.last) - offSquare(arrives, b.last),
+    );
+}
+
+/** How many eighth-turns a leg is from a right angle to a row of bullets: 0 to 2. 0 if there is no row. */
+function offSquare(row: Heading | null, leg: Heading): number {
+    if (!row) return 0;
+    return Math.abs(2 - Math.abs(HEADINGS.indexOf(row) - HEADINGS.indexOf(leg)));
+}
+
+/** Which way the station of the bullet with this ID runs at the bullet, diagonal or not. Null if there is no one way. */
+function bulletHeading(doc: MapDocument, id: string): Heading | null {
+    return bulletAxis(doc, id) ?? bulletDiagonal(doc, id);
 }
 
 /**
