@@ -23,11 +23,18 @@ export const SIDEBAR_MAX_WIDTH = SIDEBAR_MIN_WIDTH * 2;
 const HANDLE_PX = 8;
 /** Width change per arrow-key press on the focused handle. */
 const KEYBOARD_STEP_PX = 16;
+/** How long (ms) the panel's drawer takes to slide out and back in when switching to another panel. */
+const PANEL_SWITCH_DURATION = { exit: 100, enter: 150 };
 
 const clamp = (w: number, min: number) => Math.min(SIDEBAR_MAX_WIDTH, Math.max(min, w));
 
 /** A dialog shown in a drawer over the bottom half of the sidebar. */
 export type SidebarPanel = {
+    /**
+     * Identifies what the dialog is about. When it changes, the drawer closes and
+     * reopens with the new dialog, whose content starts afresh.
+     */
+    id: string;
     title: string;
     content: ReactNode;
     /** Called when the user closes the dialog: its close button, right-clicking away, or collapsing the sidebar. */
@@ -305,26 +312,40 @@ export default function Sidebar({ title = "Tools", children, panel = null }: Sid
 /**
  * A drawer over the bottom half of the sidebar, with a header and close button.
  * Slides up from the bottom when given a panel, and back down once it is gone.
+ * When given a panel with another ID, it quickly slides down with the old one and up with the new.
  */
 function SidebarPanelDrawer({ panel }: { panel: SidebarPanel | null }): JSX.Element {
-    /** The last panel given, still shown while the drawer slides out. */
-    const [lastPanel, setLastPanel] = useState(panel);
-    if (panel && panel !== lastPanel) setLastPanel(panel);
+    /** The panel in the drawer. Kept while the drawer slides out, whether to close or to switch to another panel. */
+    const [shown, setShown] = useState(panel);
+    /** Whether the drawer is switching panels: from when it starts to slide out until it is back in. */
+    const [switching, setSwitching] = useState(false);
 
-    const shown = panel ?? lastPanel;
+    const outdated = panel !== null && shown !== null && panel.id !== shown.id;
+    if (outdated && !switching) setSwitching(true);
+    if (panel && !outdated && panel !== shown) setShown(panel);
+
+    const open = panel !== null && !outdated;
 
     return (
         <Drawer
             variant="persistent"
             anchor="bottom"
-            open={panel !== null}
+            open={open}
+            transitionDuration={switching ? PANEL_SWITCH_DURATION : undefined}
             slotProps={{
-                transition: { onExited: () => setLastPanel(null) },
+                transition: {
+                    onEntered: () => setSwitching(false),
+                    onExited: () => {
+                        // Makes way for the next panel, if there is one.
+                        setShown(null);
+                        if (!panel) setSwitching(false);
+                    },
+                },
                 paper: {
                     role: "dialog",
                     "aria-labelledby": "sidebar-panel-title",
                     // Takes no input while sliding out.
-                    inert: panel === null,
+                    inert: !open,
                     // Placed in the sidebar instead of MUI's default `position: fixed`.
                     sx: { position: "absolute", height: "66%" },
                 },
@@ -354,7 +375,12 @@ function SidebarPanelDrawer({ panel }: { panel: SidebarPanel | null }): JSX.Elem
                         </Tooltip>
                     </Box>
                     <Divider />
-                    <Box sx={{ flex: 1, minHeight: 0, overflowY: "auto" }}>{shown.content}</Box>
+                    <Box
+                        key={shown.id}
+                        sx={{ flex: 1, minHeight: 0, overflowY: "auto" }}
+                    >
+                        {shown.content}
+                    </Box>
                 </>
             )}
         </Drawer>

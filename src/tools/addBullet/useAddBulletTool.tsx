@@ -155,6 +155,7 @@ export default function useAddBulletTool(
             />
         ),
         sidebarPanel: station && {
+            id: `addBullet:${station.id}`,
             title: "Add Bullet",
             onClose: onExit,
             content: (

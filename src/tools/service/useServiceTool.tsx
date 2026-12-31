@@ -116,12 +116,11 @@ export default function useServiceTool(
     };
 
     const sidebarPanel = {
+        id: `service:${service.id}`,
         title: "Service",
         onClose: onExit,
         content: (
-            // Keyed by service, so opening another while the drawer slides out starts the fields afresh.
             <ServiceEditor
-                key={service.id}
                 service={service}
                 onChange={(next) => updateDocument((doc) => editService(doc, next))}
                 lineKind={lineKind}

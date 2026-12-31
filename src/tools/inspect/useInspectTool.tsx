@@ -125,12 +125,11 @@ export default function useInspectTool(
             />
         ),
         sidebarPanel: selected && {
+            id: `inspect:${encodeSelection(selected)}`,
             title: TITLES[selected.kind],
             onClose: close,
             content: (
-                // Keyed by selection, so switching starts the fields afresh.
                 <Inspector
-                    key={encodeSelection(selected)}
                     document={document}
                     selected={selected}
                     updateDocument={updateDocument}
