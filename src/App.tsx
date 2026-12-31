@@ -104,7 +104,7 @@ export default function App(): JSX.Element {
         }
     };
 
-    /** Opens a service's dialog over the sidebar, to edit it and draw its lines. */
+    /** Opens a service's dialog over the sidebar, to edit it, and draw its lines from there. */
     const openService = (id: string) => {
         setServiceId(id);
         setActiveTool(Tool.SERVICE);
@@ -186,28 +186,36 @@ export default function App(): JSX.Element {
         [Tool.DELETE]: useDeleteTool(toolContext(Tool.DELETE)),
     };
     const active = tools[activeTool];
+    const { exitMode } = active;
+    /** Whether nothing is in progress on the map: in Inspect, the default, or a service's dialog while not drawing. */
+    const idle = activeTool === Tool.INSPECT || (activeTool === Tool.SERVICE && !exitMode && !active.popupOpen);
     /**
-     * The active tool's directions; every tool but Inspect, the default, also
-     * says how to leave it, or how to leave its pop-up while one is open.
+     * The active tool's directions; unless idle, they also say
+     * how to leave it or its mode, or how to leave its pop-up while one is open.
      */
-    const hint =
-        activeTool === Tool.INSPECT
-            ? active.hint
-            : [...(active.hint ?? []), active.popupOpen ? STR_TOOL_EXIT_POPUP : STR_TOOL_EXIT];
+    const hint = idle ? active.hint : [...(active.hint ?? []), active.popupOpen ? STR_TOOL_EXIT_POPUP : STR_TOOL_EXIT];
 
     /** The tool that leaving the active one goes back to: the service's dialog that started it, or else Inspect. */
     const exitTo = activeTool === Tool.ADD_BIG_BULLET ? Tool.SERVICE : Tool.INSPECT;
 
-    // Escape exits the active tool. A tool's open pop-up
+    // Escape exits the active tool, or only its mode if it is in one. A tool's open pop-up
     // swallows Escape itself, so there Escape only closes the pop-up.
     useEffect(() => {
         if (activeTool === Tool.INSPECT) return;
         const onKeyDown = (e: KeyboardEvent) => {
-            if (e.key === "Escape") setActiveTool(exitTo);
+            if (e.key !== "Escape") return;
+            if (exitMode) exitMode();
+            else setActiveTool(exitTo);
         };
         window.addEventListener("keydown", onKeyDown);
         return () => window.removeEventListener("keydown", onKeyDown);
-    }, [activeTool, exitTo]);
+    }, [activeTool, exitTo, exitMode]);
+
+    /** Right-clicking exits as Escape does, but leaves open a dialog with nothing in progress, as it does in Inspect. */
+    const onRightClick = () => {
+        if (exitMode) exitMode();
+        else if (!idle) setActiveTool(exitTo);
+    };
 
     /** Shows another document in place of the current one, leaving any tool that was at work on that. */
     const openDocument = (doc: MapDocument) => {
@@ -388,7 +396,7 @@ export default function App(): JSX.Element {
                     <InfiniteGrid
                         onHover={setHoverPosition}
                         onCellClick={active.onCellClick}
-                        onRightClick={() => setActiveTool(exitTo)}
+                        onRightClick={onRightClick}
                         cursor={active.cursor}
                         showGrid={showGrid}
                     >

@@ -17,9 +17,9 @@ const LABEL_BULLET_PX = 20;
 type ServiceEditorProps = {
     service: Service;
     onChange: (service: Service) => void;
-    /** Kind of line being drawn. Not a property of the service. */
-    lineKind: LineKind;
-    onLineKindChange: (kind: LineKind) => void;
+    /** Kind of line being drawn, or null while not drawing. Not a property of the service. */
+    lineKind: LineKind | null;
+    onLineKindChange: (kind: LineKind | null) => void;
     /** Called when the user presses the Add Big Bullet button. */
     onAddBigBullet: () => void;
     /** Called when the user confirms, with Enter or the Done button. */
@@ -31,7 +31,7 @@ type ServiceEditorProps = {
 /**
  * A service's editable properties. The name, color, line style and bullet shape change live; the symbol
  * changes on leaving its field or the dialog, since a half-typed symbol
- * could divide lines at bullets that happen to match it. Also chooses the kind of line to draw for it.
+ * could divide lines at bullets that happen to match it. Also starts and stops drawing lines for it.
  */
 export default function ServiceEditor({
     service,

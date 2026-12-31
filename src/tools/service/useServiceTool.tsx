@@ -32,8 +32,9 @@ type ServiceOptions = {
 
 /**
  * Service tool, for the service clicked in the sidebar: shows a dialog over the
- * sidebar for its properties, and draws its lines on the map meanwhile.
- * Clicking a bullet starts a line there, drawn translucent out to the pointer;
+ * sidebar for its properties, and draws its lines on the map once a kind of line is chosen there.
+ * Escape, right-clicking or the kind's button again stops drawing, but keeps the dialog open.
+ * While drawing, clicking a bullet starts a line there, drawn translucent out to the pointer;
  * clicking a second one adds the line in the service's color and line style, gives them and
  * every bullet on its way the service's symbol and bullet shape, dividing it there, and starts over for the next line.
  * The dialog has a choice of straight lines, 90-degree turns with straight or diagonal legs, or 45- or 135-degree turns. A straight line snaps to
@@ -53,18 +54,19 @@ export default function useServiceTool(
     /** Whether the pop-up that confirms deleting the service is open. */
     const [deleting, setDeleting] = useState(false);
 
-    /** Kind of line to draw. Kept from one line, and one service, to the next. */
-    const [lineKind, setLineKind] = useState<LineKind>("straight");
+    /** Kind of line to draw, or null while not drawing. Kept from one line to the next, until the tool is left. */
+    const [lineKind, setLineKind] = useState<LineKind | null>(null);
     /** How many times the turn in progress has been flipped from the way it would take by itself. */
     const [flips, setFlips] = useState(0);
     /** For turns with only two ways to take: whether it takes the other one. */
     const flipped = flips % 2 === 1;
 
-    if (!active && startId) setStartId(null);
+    if (!active && lineKind) setLineKind(null);
+    if (!lineKind && startId) setStartId(null);
     if (!startId && flips > 0) setFlips(0);
     if (!active && deleting) setDeleting(false);
 
-    const canFlip = active && startId !== null && lineKind !== "straight" && !deleting;
+    const canFlip = active && startId !== null && lineKind !== null && lineKind !== "straight" && !deleting;
     useFlipKey(canFlip, () => setFlips((n) => n + 1));
 
     const service = serviceId === null ? undefined : getService(document, serviceId);
@@ -72,7 +74,7 @@ export default function useServiceTool(
 
     /** The shape of a line from the starting bullet to the one with this ID, or to the pointer if there is none yet. */
     const shapeTo = (id?: string): LineShape => {
-        if (startId === null || lineKind === "straight") return STRAIGHT;
+        if (startId === null || lineKind === null || lineKind === "straight") return STRAIGHT;
         const to = id === undefined ? hoverPosition : bulletPosition(document, id);
         if (lineKind === "turn135") {
             const options = to ? turn135Options(document, startId, to, id) : [];
@@ -147,6 +149,9 @@ export default function useServiceTool(
         />
     );
     if (deleting) return { popupOpen: true, sidebarPanel, overlay };
+    if (!lineKind) return { sidebarPanel, overlay };
+
+    const exitMode = () => setLineKind(null);
 
     const hovered = hoverPosition ? bulletAt(document, hoverPosition) : undefined;
     if (!from) {
@@ -154,6 +159,7 @@ export default function useServiceTool(
             onCellClick,
             hint: [STR_SERVICE_START],
             cursor: hovered ? "pointer" : undefined,
+            exitMode,
             sidebarPanel,
             overlay,
         };
@@ -173,6 +179,7 @@ export default function useServiceTool(
         onCellClick,
         hint: canFlip ? [STR_SERVICE_END, STR_FLIP] : [STR_SERVICE_END],
         cursor: end ? "pointer" : hovered ? "not-allowed" : "crosshair",
+        exitMode,
         gridLayer: (
             <>
                 <LineGhost

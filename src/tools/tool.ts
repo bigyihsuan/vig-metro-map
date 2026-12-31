@@ -78,6 +78,10 @@ export type ToolController = {
     hint?: readonly string[];
     /** Whether a pop-up of the tool's is open, so Escape closes it rather than leaving the tool. */
     popupOpen?: boolean;
+    /**
+     * Leaves the mode the tool is in, but not the tool. While given, Escape and right-clicking do this instead of leaving the tool.
+     */
+    exitMode?: () => void;
     /** A dialog shown over the sidebar, opening the sidebar while it is shown. */
     sidebarPanel?: SidebarPanel | null;
 };

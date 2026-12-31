@@ -17,11 +17,12 @@ const OPTIONS: readonly { kind: LineKind; name: string }[] = [
 ];
 
 type LineKindFieldProps = {
-    kind: LineKind;
-    onChange: (kind: LineKind) => void;
+    /** Null while not drawing. */
+    kind: LineKind | null;
+    onChange: (kind: LineKind | null) => void;
 };
 
-/** Chooses the kind of line that drawing on the map adds. */
+/** Starts drawing lines of a kind on the map, or stops if that kind's button is clicked again. */
 export default function LineKindField({ kind, onChange }: LineKindFieldProps): JSX.Element {
     return (
         <Box>
@@ -39,8 +40,8 @@ export default function LineKindField({ kind, onChange }: LineKindFieldProps): J
                 color="primary"
                 aria-label="Draw lines"
                 value={kind}
-                // Null when the chosen one is clicked again, which changes nothing.
-                onChange={(_e, next: LineKind | null) => next && onChange(next)}
+                // Null when the chosen one is clicked again.
+                onChange={(_e, next: LineKind | null) => onChange(next)}
                 // In two rows, as they do not fit in one, so each button gets its own border back.
                 sx={{
                     mt: 0.5,

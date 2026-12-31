@@ -609,14 +609,17 @@ The user may edit properties of the service:
 - Bullet shape: circle (the default) or diamond. All of the service's bullets take the new shape, and so do its [big bullets](#big-bullets).
   A station's bullet may be given another shape in its inspector afterwards.
 
-While a service is selected, the user may draw its lines.
-The dialog has a choice of the kind of line to draw: straight, a 90-degree [turn](#turns) with horizontal and vertical legs or with diagonal ones, or a 45- or 135-degree turn.
+The user may draw the service's lines from its dialog. Nothing is drawn until the user starts line drawing mode,
+by clicking the button in the dialog for the kind of line to draw: straight, a 90-degree [turn](#turns) with horizontal and vertical legs or with diagonal ones, or a 45- or 135-degree turn.
 
 1. A toast shows directing the user to click on the starting bullet.
 1. After the user clicks on a bullet, that bullet becomes the starting point. A new toast directs the user to select the second bullet,
    and a ghost of the line follows the cursor. While drawing a turn, pressing F flips it to start the other way,
    or for a 135-degree turn, goes on to the next of the ways it can take.
 1. When the second bullet is clicked, the line is placed in the service's color and line style, and the user may draw another.
+
+Pressing Escape, right-clicking on the canvas, or clicking the same button again exits line drawing mode, dropping any line in progress.
+The dialog stays open. Clicking another kind's button switches to that kind.
 
 Placing a line overwrites the symbols of its two bullets, and of every bullet its straight parts pass exactly through the center of,
 with the service's symbol, whatever they were before. The line is divided at each of them.
@@ -630,7 +633,8 @@ Deleting a service deletes its lines, whatever their color or symbol, as service
 The service's bullets stay, with their symbol made empty,
 except those that lines of another service with the same symbol also join. Other lines at those bullets stay as they are.
 
-Closing the service's dialog, or exiting the tool in the usual ways, keeps all changes and returns to the Inspect tool.
+Closing the service's dialog keeps all changes and returns to the Inspect tool.
+While not drawing, Escape also closes it, as it does an inspector, and right-clicking does nothing.
 
 #### Turns
 
