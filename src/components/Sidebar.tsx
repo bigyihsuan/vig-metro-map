@@ -326,7 +326,7 @@ function SidebarPanelDrawer({ panel }: { panel: SidebarPanel | null }): JSX.Elem
                     // Takes no input while sliding out.
                     inert: panel === null,
                     // Placed in the sidebar instead of MUI's default `position: fixed`.
-                    sx: { position: "absolute", height: "50%" },
+                    sx: { position: "absolute", height: "66%" },
                 },
             }}
         >
