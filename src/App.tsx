@@ -211,10 +211,11 @@ export default function App(): JSX.Element {
         return () => window.removeEventListener("keydown", onKeyDown);
     }, [activeTool, exitTo, exitMode]);
 
-    /** Right-clicking exits as Escape does, but leaves open a dialog with nothing in progress, as it does in Inspect. */
+    /** Right-clicking exits as Escape does; with nothing in progress, it closes the sidebar's dialog, if one is open. */
     const onRightClick = () => {
         if (exitMode) exitMode();
         else if (!idle) setActiveTool(exitTo);
+        else active.sidebarPanel?.onClose();
     };
 
     /** Shows another document in place of the current one, leaving any tool that was at work on that. */

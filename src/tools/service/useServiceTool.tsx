@@ -33,7 +33,8 @@ type ServiceOptions = {
 /**
  * Service tool, for the service clicked in the sidebar: shows a dialog over the
  * sidebar for its properties, and draws its lines on the map once a kind of line is chosen there.
- * Escape, right-clicking or the kind's button again stops drawing, but keeps the dialog open.
+ * Escape, right-clicking or the kind's button again stops drawing, but keeps the dialog open;
+ * Escape or right-clicking while not drawing closes it.
  * While drawing, clicking a bullet starts a line there, drawn translucent out to the pointer;
  * clicking a second one adds the line in the service's color and line style, gives them and
  * every bullet on its way the service's symbol and bullet shape, dividing it there, and starts over for the next line.

@@ -30,7 +30,7 @@ const clamp = (w: number, min: number) => Math.min(SIDEBAR_MAX_WIDTH, Math.max(m
 export type SidebarPanel = {
     title: string;
     content: ReactNode;
-    /** Called when the user closes the dialog: its close button, or collapsing the sidebar. */
+    /** Called when the user closes the dialog: its close button, right-clicking away, or collapsing the sidebar. */
     onClose: () => void;
 };
 
@@ -207,6 +207,10 @@ export default function Sidebar({ title = "Tools", children, panel = null }: Sid
                         {/* Darkens the tools, but not the header, whose collapse button still works. */}
                         <Backdrop
                             open={panel !== null}
+                            onContextMenu={(e) => {
+                                e.preventDefault();
+                                panel?.onClose();
+                            }}
                             // Covers the tools instead of MUI's default `position: fixed`.
                             sx={{ position: "absolute" }}
                         />
