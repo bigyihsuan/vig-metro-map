@@ -44,6 +44,8 @@
 
 ![transfer-blob-herald](img/specimens/transfer-blob-herald.png)
 
+![curve-sharp](img/specimens/curve-sharp.png)
+
 ## Tennesine's App Flow
 
 ### Stations
