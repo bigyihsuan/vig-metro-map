@@ -2,6 +2,7 @@ import ChevronLeftIcon from "@mui/icons-material/ChevronLeft";
 import ChevronRightIcon from "@mui/icons-material/ChevronRight";
 import CloseIcon from "@mui/icons-material/Close";
 import AppBar from "@mui/material/AppBar";
+import Backdrop from "@mui/material/Backdrop";
 import Box from "@mui/material/Box";
 import Divider from "@mui/material/Divider";
 import Drawer from "@mui/material/Drawer";
@@ -25,7 +26,7 @@ const KEYBOARD_STEP_PX = 16;
 
 const clamp = (w: number, min: number) => Math.min(SIDEBAR_MAX_WIDTH, Math.max(min, w));
 
-/** A dialog shown over the sidebar's tools. */
+/** A dialog shown in a drawer over the bottom half of the sidebar. */
 export type SidebarPanel = {
     title: string;
     content: ReactNode;
@@ -37,7 +38,7 @@ type SidebarProps = {
     title?: ReactNode;
     children?: ReactNode;
     /**
-     * A dialog to show over the tools. The sidebar is held open while it is
+     * A dialog to show in a drawer over the tools. The sidebar is held open while it is
      * shown, and goes back to being collapsed afterwards if it was collapsed before.
      */
     panel?: SidebarPanel | null;
@@ -149,11 +150,14 @@ export default function Sidebar({ title = "Tools", children, panel = null }: Sid
                     sx={{
                         width,
                         flexShrink: 0,
-                        "& .MuiDrawer-paper": {
+                        // Only this drawer's own paper, not that of the panel's drawer inside it.
+                        "& > .MuiDrawer-paper": {
                             width,
                             // Keep the paper in normal flow instead of MUI's default `position: fixed`.
                             position: "relative",
                             boxSizing: "border-box",
+                            // Clips the panel while it slides in from below; the tools scroll by themselves.
+                            overflow: "hidden",
                         },
                     }}
                 >
@@ -195,13 +199,19 @@ export default function Sidebar({ title = "Tools", children, panel = null }: Sid
                         <Stack
                             sx={{ flex: 1, overflowY: "auto" }}
                             divider={<Divider flexItem />}
-                            // Out of reach while a panel covers it.
+                            // Out of reach while a panel is open over it.
                             inert={panel !== null}
                         >
                             {children}
                         </Stack>
-                        {panel && <SidebarPanelView panel={panel} />}
+                        {/* Darkens the tools, but not the header, whose collapse button still works. */}
+                        <Backdrop
+                            open={panel !== null}
+                            // Covers the tools instead of MUI's default `position: fixed`.
+                            sx={{ position: "absolute" }}
+                        />
                     </Box>
+                    <SidebarPanelDrawer panel={panel} />
                 </Drawer>
             </Box>
 
@@ -288,44 +298,62 @@ export default function Sidebar({ title = "Tools", children, panel = null }: Sid
     );
 }
 
-/** A panel laid over the sidebar's tools, with a header and close button. */
-function SidebarPanelView({ panel }: { panel: SidebarPanel }): JSX.Element {
+/**
+ * A drawer over the bottom half of the sidebar, with a header and close button.
+ * Slides up from the bottom when given a panel, and back down once it is gone.
+ */
+function SidebarPanelDrawer({ panel }: { panel: SidebarPanel | null }): JSX.Element {
+    /** The last panel given, still shown while the drawer slides out. */
+    const [lastPanel, setLastPanel] = useState(panel);
+    if (panel && panel !== lastPanel) setLastPanel(panel);
+
+    const shown = panel ?? lastPanel;
+
     return (
-        <Box
-            role="dialog"
-            aria-labelledby="sidebar-panel-title"
-            sx={{
-                position: "absolute",
-                inset: 0,
-                display: "flex",
-                flexDirection: "column",
-                bgcolor: "background.paper",
+        <Drawer
+            variant="persistent"
+            anchor="bottom"
+            open={panel !== null}
+            slotProps={{
+                transition: { onExited: () => setLastPanel(null) },
+                paper: {
+                    role: "dialog",
+                    "aria-labelledby": "sidebar-panel-title",
+                    // Takes no input while sliding out.
+                    inert: panel === null,
+                    // Placed in the sidebar instead of MUI's default `position: fixed`.
+                    sx: { position: "absolute", height: "50%" },
+                },
             }}
         >
-            <Box sx={{ display: "flex", alignItems: "center", gap: 1, pl: 2, pr: 1, py: 0.5 }}>
-                <Typography
-                    id="sidebar-panel-title"
-                    variant="subtitle1"
-                    component="h3"
-                    noWrap
-                    sx={{ flex: 1 }}
-                >
-                    {panel.title}
-                </Typography>
-                <Tooltip title="Close">
-                    <IconButton
-                        aria-label="Close"
-                        size="small"
-                        data-action="close"
-                        onClick={panel.onClose}
-                    >
-                        <CloseIcon fontSize="small" />
-                    </IconButton>
-                </Tooltip>
-            </Box>
-            <Divider />
-            <Box sx={{ flex: 1, overflowY: "auto" }}>{panel.content}</Box>
-        </Box>
+            {shown && (
+                <>
+                    <Box sx={{ display: "flex", alignItems: "center", gap: 1, pl: 2, pr: 1, py: 0.5 }}>
+                        <Typography
+                            id="sidebar-panel-title"
+                            variant="subtitle1"
+                            component="h3"
+                            noWrap
+                            sx={{ flex: 1 }}
+                        >
+                            {shown.title}
+                        </Typography>
+                        <Tooltip title="Close">
+                            <IconButton
+                                aria-label="Close"
+                                size="small"
+                                data-action="close"
+                                onClick={shown.onClose}
+                            >
+                                <CloseIcon fontSize="small" />
+                            </IconButton>
+                        </Tooltip>
+                    </Box>
+                    <Divider />
+                    <Box sx={{ flex: 1, minHeight: 0, overflowY: "auto" }}>{shown.content}</Box>
+                </>
+            )}
+        </Drawer>
     );
 }
 

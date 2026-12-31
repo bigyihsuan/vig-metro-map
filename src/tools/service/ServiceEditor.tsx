@@ -53,7 +53,6 @@ export default function ServiceEditor({
             <TextField
                 label="Symbol"
                 size="small"
-                autoFocus
                 // Selected, so typing replaces it, such as a new service's placeholder.
                 onFocus={(e) => e.target.select()}
                 value={symbol}

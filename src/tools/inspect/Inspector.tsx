@@ -280,7 +280,6 @@ export default function Inspector({
             <BulletFields
                 bullet={bullet}
                 onChange={(next) => updateDocument((doc) => replaceBullet(doc, next))}
-                autoFocusSymbol
             />
             {station && (
                 <LinkSection label="Station">
@@ -374,7 +373,6 @@ function StationInspector({
                         label="Station name"
                         size="small"
                         fullWidth
-                        autoFocus
                         multiline
                         value={name}
                         error={!valid}
